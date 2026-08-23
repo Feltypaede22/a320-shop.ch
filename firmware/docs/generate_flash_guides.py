@@ -31,33 +31,37 @@ class Marker:
     label: str = ""
 
 
-# Approximate click targets on 980x720 updater window screenshots
+# Marker positions calibrated for 980x720 window screenshots
 MARKERS: dict[str, list[Marker]] = {
     "01_updates_de.png": [
-        Marker(0.52, 0.19, label="1"),
-        Marker(0.78, 0.19, label="2"),
-        Marker(0.92, 0.42, label="3"),
-        Marker(0.92, 0.52, label="4"),
+        Marker(0.58, 0.16, label="1"),   # Tab Updates
+        Marker(0.71, 0.24, label="2"),   # Updates pruefen
+        Marker(0.88, 0.24, label="3"),   # Alle Updates laden
+        Marker(0.84, 0.49, label="4"),   # Laden (ACP row)
+        Marker(0.94, 0.43, label="5"),   # Desktop (RMP row)
     ],
     "02_flash_de.png": [
-        Marker(0.22, 0.28, label="1"),
-        Marker(0.78, 0.38, label="2"),
-        Marker(0.35, 0.48, label="3"),
-        Marker(0.18, 0.58, label="4"),
+        Marker(0.42, 0.16, label="1"),   # Tab Flashen
+        Marker(0.35, 0.30, label="2"),   # Panel dropdown
+        Marker(0.18, 0.42, label="3"),   # Auf Desktop speichern
+        Marker(0.88, 0.52, label="4"),   # Ports aktualisieren
+        Marker(0.22, 0.58, label="5"),   # Flashen button
     ],
     "03_updates_en.png": [
-        Marker(0.52, 0.19, label="1"),
-        Marker(0.78, 0.19, label="2"),
-        Marker(0.92, 0.42, label="3"),
+        Marker(0.58, 0.16, label="1"),
+        Marker(0.71, 0.24, label="2"),
+        Marker(0.88, 0.24, label="3"),
+        Marker(0.84, 0.49, label="4"),
     ],
     "04_flash_en.png": [
-        Marker(0.22, 0.28, label="1"),
-        Marker(0.78, 0.38, label="2"),
-        Marker(0.18, 0.58, label="3"),
+        Marker(0.42, 0.16, label="1"),
+        Marker(0.35, 0.30, label="2"),
+        Marker(0.88, 0.52, label="3"),
+        Marker(0.22, 0.58, label="4"),
     ],
     "05_app_overview_en.png": [
-        Marker(0.34, 0.17, label="Updates"),
-        Marker(0.48, 0.17, label="Flash"),
+        Marker(0.42, 0.16, label="Flash"),
+        Marker(0.58, 0.16, label="Updates"),
     ],
 }
 
