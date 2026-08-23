@@ -2,7 +2,21 @@
 
 Firmware-Dateien für den Shop-Download und den **SkyPanel Firmware Updater**.
 
-## Struktur
+## Struktur (GitHub-Ordner: `firmware/`)
+
+Der **Hauptordner heisst `firmware/`** — darin liegen Manifest, Panel-Dateien und Dokumentation.
+Der Unterordner **`panels/`** enthält die einzelnen Paneele (je Slug ein Ordner mit `.hex`/`.uf2`).
+
+```
+firmware/
+  manifest.json
+  docs/                  ← PDF-Anleitungen + Screenshots
+  panels/                ← Panel-Firmware (RMP, ACP, …)
+```
+
+**SkyPanel funktioniert nur mit Fenix A320 (MSFS).**
+
+## Struktur (Detail)
 
 ```
 firmware/

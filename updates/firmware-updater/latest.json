@@ -1,12 +1,12 @@
 {
-  "version": "1.0.0",
+  "version": "1.0.1",
   "channel": "stable",
   "stable": {
-    "version": "1.0.0",
+    "version": "1.0.1",
     "channel": "stable",
-    "changelog": "SkyPanel Firmware Updater 1.0.0",
-    "download_url": "https://github.com/Feltypaede22/a320-shop.ch/releases/download/v1.0.0/SkyPanelFirmwareUpdater_1.0.0.zip",
-    "sha256": "2b72c9a3739c2470e5584ffc5b839f0488d482085cc15b1693c2bea7196d5648",
-    "size": 169207487
+    "changelog": "SkyPanel Firmware Updater 1.0.1",
+    "download_url": "https://github.com/Feltypaede22/a320-shop.ch/releases/download/v1.0.1/SkyPanelFirmwareUpdater_1.0.1.zip",
+    "sha256": "bc67244e203f0ee6b03d25f78981d0493316ac8e79a53832e8008146a1dd9a06",
+    "size": 169234275
   }
 }
