@@ -1,0 +1,30 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+*.egg-info/
+
+# Logs & locks
+*.log
+*.lock
+crash_*.log
+bridge_*_run*.log
+
+# IDE / OS
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
+
+# Build artifacts (firmware dev trees)
+**/.pio/
+**/node_modules/
+
+# Secrets
+.env
+*.env
+**/credentials*
+
+# Large local-only trees (optional — remove lines if you want them in git)
+ped software/firmware/**/.pio/

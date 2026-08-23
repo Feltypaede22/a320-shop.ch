@@ -1,0 +1,46 @@
+{
+  "version": "2026.08.23",
+  "repo": "Feltypaede22/a320-shop.ch",
+  "panels": [
+    {
+      "slug": "rmp",
+      "title": "RMP (Captain)",
+      "panel_name": "RMP",
+      "filename": "RMP.hex",
+      "version": "2.0",
+      "description": "Radio Management Panel Captain — Pro Micro HEX von GitHub firmware/panels/rmp/RMP.hex"
+    },
+    {
+      "slug": "acp",
+      "title": "ACP Firmware",
+      "panel_name": "ACP",
+      "filename": "ACP.hex",
+      "version": "2.0",
+      "description": "Audio Control Panel — Pro Micro HEX"
+    },
+    {
+      "slug": "atc-tcas",
+      "title": "ATC-TCAS Firmware",
+      "panel_name": "ATC-TCAS",
+      "filename": "ATC-TCAS.hex",
+      "version": "1.0",
+      "description": "ATC / TCAS Panel — Pro Micro HEX"
+    },
+    {
+      "slug": "ped-wxr",
+      "title": "PED-WXR Firmware",
+      "panel_name": "PED-WXR",
+      "filename": "PED-WXR.hex",
+      "version": "1.0",
+      "description": "Weather Radar Panel — Pro Micro HEX"
+    },
+    {
+      "slug": "ped-ecam-sw",
+      "title": "PED-ECAM-SW Firmware",
+      "panel_name": "PED-ECAM-SW",
+      "filename": "PED-ECAM-SW.hex",
+      "version": "1.0",
+      "description": "ECAM Switch Panel — Pro Micro HEX"
+    }
+  ]
+}
