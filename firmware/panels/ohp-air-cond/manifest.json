@@ -1,7 +1,0 @@
-{
-  "panel_name": "OHP-AIR-COND",
-  "profile_key": "ohp_air_cond",
-  "controller": "pico",
-  "filename": "OHP-AIR-COND.uf2",
-  "project_dir": "firmware/firmware-air-cond"
-}

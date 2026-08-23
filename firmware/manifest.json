@@ -8,39 +8,71 @@
       "panel_name": "RMP",
       "filename": "RMP.hex",
       "version": "2.0",
-      "description": "Radio Management Panel Captain — Pro Micro HEX von GitHub firmware/panels/rmp/RMP.hex"
+      "description": "Radio Management Panel Captain — Pro Micro"
     },
     {
       "slug": "acp",
-      "title": "ACP Firmware",
+      "title": "ACP",
       "panel_name": "ACP",
       "filename": "ACP.hex",
       "version": "2.0",
-      "description": "Audio Control Panel — Pro Micro HEX"
+      "description": "Audio Control Panel — Pro Micro"
     },
     {
       "slug": "atc-tcas",
-      "title": "ATC-TCAS Firmware",
+      "title": "ATC-TCAS",
       "panel_name": "ATC-TCAS",
       "filename": "ATC-TCAS.hex",
       "version": "1.0",
-      "description": "ATC / TCAS Panel — Pro Micro HEX"
+      "description": "ATC / TCAS Panel — Pro Micro"
     },
     {
       "slug": "ped-wxr",
-      "title": "PED-WXR Firmware",
+      "title": "PED-WXR",
       "panel_name": "PED-WXR",
       "filename": "PED-WXR.hex",
       "version": "1.0",
-      "description": "Weather Radar Panel — Pro Micro HEX"
+      "description": "Weather Radar Panel — Pro Micro"
     },
     {
       "slug": "ped-ecam-sw",
-      "title": "PED-ECAM-SW Firmware",
+      "title": "PED-ECAM-SW",
       "panel_name": "PED-ECAM-SW",
       "filename": "PED-ECAM-SW.hex",
       "version": "1.0",
-      "description": "ECAM Switch Panel — Pro Micro HEX"
+      "description": "ECAM Switch Panel — Pro Micro"
+    },
+    {
+      "slug": "mip-hyd-prs",
+      "title": "MIP-HYD-PRS",
+      "panel_name": "MIP-HYD-PRS",
+      "filename": "MIP-HYD-PRS.hex",
+      "version": "1.0",
+      "description": "MIP Accumulator / Hydraulic Pressure — Pro Micro"
+    },
+    {
+      "slug": "chrono",
+      "title": "Chrono",
+      "panel_name": "Chrono",
+      "filename": "Chrono.hex",
+      "version": "1.0",
+      "description": "Chrono Display Panel — Pro Micro"
+    },
+    {
+      "slug": "hyd-fuel",
+      "title": "Hyd Fuel",
+      "panel_name": "Hyd Fuel",
+      "filename": "Hyd Fuel.uf2",
+      "version": "1.0",
+      "description": "Hydraulic / Fuel Panel — Raspberry Pi Pico UF2"
+    },
+    {
+      "slug": "ohp-light",
+      "title": "OHP Light",
+      "panel_name": "OHP-LIGHT",
+      "filename": "OHP_LIGHT.uf2",
+      "version": "1.0",
+      "description": "Overhead Light Panel — Raspberry Pi Pico UF2"
     }
   ]
 }
