@@ -1,0 +1,102 @@
+{
+  "module_name": "ATC-TCAS",
+  "power_saving_time": 600,
+  "source_file": "e:\\MSFS\\Dateien msfs\\config mobi\\Ped\\ATC-TCAS.mfmc",
+  "controller": "pro_micro",
+  "devices": [
+    {
+      "name": "ALT_RPTG_OFF",
+      "type": "button",
+      "pins": {
+        "pin": "8"
+      }
+    },
+    {
+      "name": "ALT_RPTG_ON",
+      "type": "button",
+      "pins": {
+        "pin": "9"
+      }
+    },
+    {
+      "name": "XPDR_1",
+      "type": "button",
+      "pins": {
+        "pin": "10"
+      }
+    },
+    {
+      "name": "IDENT",
+      "type": "button",
+      "pins": {
+        "pin": "14"
+      }
+    },
+    {
+      "name": "MS_AUTO",
+      "type": "button",
+      "pins": {
+        "pin": "15"
+      }
+    },
+    {
+      "name": "CLR",
+      "type": "button",
+      "pins": {
+        "pin": "16"
+      }
+    },
+    {
+      "name": "MS_STBY",
+      "type": "button",
+      "pins": {
+        "pin": "18"
+      }
+    },
+    {
+      "name": "Backlight_Brt",
+      "type": "led",
+      "pins": {
+        "pin": "3"
+      }
+    },
+    {
+      "name": "LED_ATC_FAIL",
+      "type": "led",
+      "pins": {
+        "pin": "7"
+      }
+    },
+    {
+      "name": "Backlight",
+      "type": "shift_register",
+      "pins": {
+        "latchpin": "4",
+        "clockpin": "5",
+        "datapin": "6",
+        "nummodules": "1"
+      }
+    },
+    {
+      "name": "InputShifter",
+      "type": "input_shift_register",
+      "pins": {
+        "latchpin": "21",
+        "clockpin": "20",
+        "datapin": "19",
+        "nummodules": "2"
+      }
+    },
+    {
+      "name": "LedDisplay",
+      "type": "led_module",
+      "pins": {
+        "dinpin": "1",
+        "clspin": "0",
+        "clkpin": "2",
+        "brightness": "15",
+        "nummodules": "1"
+      }
+    }
+  ]
+}

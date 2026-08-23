@@ -1,0 +1,75 @@
+{
+  "project_name": "Speed Brake",
+  "module_name": "SPEED-BRAKE",
+  "pilot_seat": "CPT",
+  "seat_label": "Captain — Speed Brake (links)",
+  "source_file": "c:\\Users\\skytycoon\\Desktop\\speed.mfmc",
+  "inputs": [
+    {
+      "name": "SPD-BRK-RETRACT",
+      "device": "Button",
+      "module": "speed",
+      "hardware_name": "Button",
+      "action_on": "MSFS2020CustomInputAction | 0 (>L:A_FC_SPEEDBRAKE) (>H:PED_SPEEDBRAKE_RETRACT)",
+      "action_off": "",
+      "action_left": "",
+      "action_right": "",
+      "device_type": "Button",
+      "active": true
+    },
+    {
+      "name": "SPD-BRK-ROT",
+      "device": "Analog Input",
+      "module": "speed",
+      "hardware_name": "Analog Input",
+      "action_on": "MSFS2020CustomInputAction | 0 (>L:A_FC_SPEEDBRAKE)",
+      "action_off": "",
+      "action_left": "",
+      "action_right": "",
+      "device_type": "AnalogInput",
+      "active": true
+    },
+    {
+      "name": "SPD-BRK-ENC",
+      "device": "ENC",
+      "module": "speed",
+      "hardware_name": "ENC1",
+      "action_on": "",
+      "action_off": "",
+      "action_left": "MSFS2020CustomInputAction | (L:A_FC_SPEEDBRAKE) -- (>L:A_FC_SPEEDBRAKE)",
+      "action_right": "MSFS2020CustomInputAction | (L:A_FC_SPEEDBRAKE) ++ (>L:A_FC_SPEEDBRAKE)",
+      "device_type": "Encoder",
+      "active": true
+    }
+  ],
+  "outputs": [
+    {
+      "name": "SPD-BRK-BLT-BRT",
+      "device": "Backlight-BRT",
+      "module": "speed",
+      "source": "(L:A_PED_LIGHTING_PEDESTAL) 100 *",
+      "device_type": "Output",
+      "pin": "Backlight_BRT",
+      "transform": "$",
+      "compare_if": "",
+      "compare_else": "",
+      "compare_operand": "",
+      "compare_value": "",
+      "active": true
+    },
+    {
+      "name": "SPD-BRK-ANNU-BRT",
+      "device": "Annu-BRT",
+      "module": "speed",
+      "source": "(L:A_PED_LIGHTING_PEDESTAL) 100 *",
+      "device_type": "Output",
+      "pin": "Annu_BRT",
+      "transform": "$",
+      "compare_if": "",
+      "compare_else": "",
+      "compare_operand": "",
+      "compare_value": "",
+      "active": true
+    }
+  ]
+}

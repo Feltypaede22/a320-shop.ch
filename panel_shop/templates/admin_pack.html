@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <title>Packzettel #{{ order.id }}</title>
+  <style>
+    body { font-family: "Segoe UI", sans-serif; margin: 24px; color: #111; }
+    h1 { font-size: 1.3rem; }
+    pre { background: #f4f4f5; padding: 12px; white-space: pre-wrap; font-size: 0.82rem; }
+    table { width: 100%; border-collapse: collapse; margin: 12px 0; }
+    td, th { border-bottom: 1px solid #ddd; padding: 6px 4px; text-align: left; }
+    .muted { color: #555; }
+    @media print { .noprint { display: none; } }
+  </style>
+</head>
+<body>
+  <p class="noprint"><button onclick="window.print()">Drucken / PDF</button> · <a href="{{ url_for('admin') }}">Zurück</a></p>
+  <h1>Lieferschein {{ pack_barcode }}</h1>
+  <p class="muted">Kundennummer und Auftragsnummer stecken im Barcode. Fertigung: einmal scannen → Kunde sieht «In Bearbeitung».</p>
+  <div style="margin:12px 0;padding:10px;border:1px solid #111;display:inline-block;">
+    <div style="font-size:0.75rem;font-weight:700;">Shop-Barcode — zuerst scannen</div>
+    {{ pack_barcode_svg|safe }}
+    <div style="text-align:center;font-family:monospace;">{{ pack_barcode }}</div>
+  </div>
+  <p class="muted">{{ order.created_at }} · {{ order.status }} · Zahlung {{ order.payment_method or '—' }}</p>
+  <p>
+    <strong>Empfänger</strong><br>
+    {{ order.ship_name }}<br>
+    {{ order.ship_street }}<br>
+    {{ order.ship_city }}<br>
+    {{ order.ship_country }}
+  </p>
+  {% if order.notes %}<p><strong>Notiz:</strong> {{ order.notes }}</p>{% endif %}
+  <table>
+    <thead><tr><th>Panel</th><th>Menge</th><th>kg</th><th>CHF</th></tr></thead>
+    <tbody>
+      {% for i in order.lines %}
+      <tr>
+        <td>{{ i.name }}</td>
+        <td>{{ i.quantity }}</td>
+        <td>{{ "%.2f"|format(i.weight_kg) }}</td>
+        <td>{{ (i.unit_price_chf * i.quantity)|chf }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  <p>Waren {{ order.price_eur|chf }} CHF · Versand {{ (order.shipping_chf or 0)|chf }} CHF · Paket {{ "%.2f"|format(order.package_weight_kg or 0) }} kg</p>
+  <p><strong>Sendungsnummer:</strong> {{ order.tracking_number or '—' }}</p>
+
+  <h2>Versandetikett</h2>
+  <pre>{{ label_text or '(noch kein Etikett — Status Verpackt oder manuell drucken)' }}</pre>
+
+  <h2>Zoll {{ customs.form_type if customs else '(kein Formular / CH)' }}</h2>
+  {% if customs %}
+  <p>{{ customs.item_description }} · {{ customs.item_value_eur|chf }} CHF · {{ customs.item_weight_kg }} kg · HS {{ customs.hs_code }}</p>
+  <pre>{{ customs.content_json }}</pre>
+  {% endif %}
+</body>
+</html>

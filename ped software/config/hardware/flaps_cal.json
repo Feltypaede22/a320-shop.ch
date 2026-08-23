@@ -1,0 +1,20 @@
+{
+  "module_name": "ACP",
+  "device": "ACP1-MUX2",
+  "mapping": "PED-ACP1-SW-FLAPS",
+  "fenix_lvar": "L:S_FC_FLAPS",
+  "fenix_hevents": [
+    "H:PED_FLAPS_UP",
+    "H:PED_FLAPS_1",
+    "H:PED_FLAPS_2",
+    "H:PED_FLAPS_3",
+    "H:PED_FLAPS_FULL"
+  ],
+  "raw_up": null,
+  "raw_full": null,
+  "sim_up": 0,
+  "sim_full": 4,
+  "invert": false,
+  "quantize_detents": true,
+  "note": "Hall ohne Anschlag (ACP Flaps): UP und FULL manuell im Tab Flaps Kal. speichern. Fenix L:S_FC_FLAPS = 0 … 4"
+}

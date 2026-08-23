@@ -1,0 +1,95 @@
+{% extends "shop_base.html" %}
+{% block title %}Vorschau — Retouren{% endblock %}
+
+{% block extra_css %}
+<style>
+  .preview-banner-shop {
+    background: linear-gradient(90deg, #1e3a8a 0%, #2563eb 100%);
+    border-bottom: 2px solid #60a5fa;
+    color: #dbeafe;
+    padding: 12px 20px;
+    font-size: 0.9rem;
+    margin: -24px -24px 24px;
+  }
+  .preview-banner-shop strong { color: #fff; letter-spacing: 0.08em; }
+  .preview-banner-shop a { color: #fff; font-weight: 600; margin-left: 12px; }
+  .return-timeline {
+    display: flex;
+    justify-content: space-between;
+    margin: 24px 0 16px;
+    position: relative;
+  }
+  .return-timeline::before {
+    content: "";
+    position: absolute;
+    top: 14px;
+    left: 8%;
+    right: 8%;
+    height: 3px;
+    background: var(--border);
+    z-index: 0;
+  }
+  .return-step {
+    flex: 1;
+    text-align: center;
+    position: relative;
+    z-index: 1;
+    font-size: 0.75rem;
+    color: var(--muted);
+    padding: 0 4px;
+  }
+  .return-step .dot {
+    width: 28px; height: 28px; border-radius: 50%;
+    background: var(--surface);
+    border: 2px solid var(--border);
+    margin: 0 auto 8px;
+    display: flex; align-items: center; justify-content: center;
+    font-weight: 700; font-size: 0.7rem;
+  }
+  .return-step.done .dot {
+    background: var(--accent-soft);
+    border-color: var(--accent);
+    color: var(--accent-dark);
+  }
+  .return-step.done { color: var(--text); font-weight: 600; }
+  .return-step .date { font-size: 0.7rem; color: var(--muted); font-weight: 400; margin-top: 2px; }
+  @media (max-width: 600px) {
+    .return-timeline { flex-direction: column; gap: 12px; }
+    .return-timeline::before { display: none; }
+    .return-step { text-align: left; display: flex; gap: 12px; align-items: center; }
+    .return-step .dot { margin: 0; flex-shrink: 0; }
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+{% include "preview/_shop_banner.html" %}
+
+<h1 class="page-title">Meine Retouren</h1>
+<p class="page-sub">Status deiner Rücksendungen — Vorschau mit Beispieldaten</p>
+
+<div class="card">
+  <h2 style="margin:0 0 4px;font-size:1.1rem;">Retoure {{ ret.ref }} · Auftrag {{ ret.order }}</h2>
+  <p style="margin:0 0 20px;color:var(--muted);font-size:0.9rem;">
+    Aktuell: <strong style="color:var(--accent-dark);">{{ ret.status_label }}</strong>
+  </p>
+
+  <div class="return-timeline" aria-label="Retouren-Fortschritt">
+    {% for step in ret.steps %}
+    <div class="return-step {% if step.done %}done{% endif %}">
+      <div class="dot">{% if step.done %}✓{% else %}○{% endif %}</div>
+      <div>{{ step.label }}{% if step.date %}<div class="date">{{ step.date }}</div>{% endif %}</div>
+    </div>
+    {% endfor %}
+  </div>
+
+  <div style="padding:16px;background:var(--accent-soft);border-radius:10px;border:1px solid #bfdbfe;font-size:0.9rem;line-height:1.6;">
+    <strong>Nächster Schritt:</strong> Bitte sende die Ware an SkyPanel (Adresse in der E-Mail).
+    Nach Wareneingang erstellen wir die Erstattung von <strong>{{ ret.refund_chf|chf }} CHF</strong> über PayPal.
+  </div>
+</div>
+
+<p style="margin-top:20px;font-size:0.85rem;color:var(--muted);">
+  <a href="{{ url_for('preview.hub') }}">← Vorschau-Übersicht (Admin)</a>
+</p>
+{% endblock %}

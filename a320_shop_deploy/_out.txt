@@ -1,0 +1,5 @@
+{'id': 7, 'status': 'ignored', 'qty': 0, 'print_key': '', 'detail': 'NICHT übernommen — Dateiname «ACP ENCORDER 1+.stl + ACP ENCORDER 1+.stl + ACP ENCORDER 1+.stl + ACP ENCORDER 1+.stl + ACP ENCOR...» ungültig. Erwartet: Name Stückzahl+.stl z. B. AC'}
+{'id': 8, 'status': 'booked', 'qty': 20, 'print_key': 'airbus_a320_beleuchtungsknopf', 'detail': '+20 Stück laut Dateiname -> Airbus A320 Beleuchtungsknopf (jetzt 20) · Shop «Airbus A320 Beleuchtungsknopf» jetzt 40'}
+{'id': 10, 'status': 'booked', 'qty': 5, 'print_key': 'acp_encorder', 'detail': 'P1S Drucker: +5 -> ACP Encoder (3D-Druck) (jetzt 26) · Shop «ACP Encoder (3D-Druck)» = 26 · 5 Platten addiert'}
+STOCK {'name': 'Rmp ENCORDER', 'qty': 0}
+JOB9 None

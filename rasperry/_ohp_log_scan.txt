@@ -1,0 +1,137 @@
+2026-08-09 10:20:44,902 [INFO] app.services.fenix_bridge: [Bridge] [OHP] ISR=0x00D0 chg_bits=[4]
+2026-08-09 10:20:44,962 [INFO] app.services.fenix_bridge: [Bridge] HW <<< OHP-LIGHT/Seatbelt (Seatbelt)
+2026-08-09 10:20:44,962 [INFO] app.services.fenix_bridge: [Bridge] [OHP] Seatbelt ON -> 1 (>L:S_OH_SIGNS)
+2026-08-09 10:20:44,963 [INFO] app.services.fenix_bridge: [Bridge] Sim >>> OHP-LIGHT/Seatbelt
+2026-08-09 10:20:45,653 [INFO] app.services.fenix_bridge: [Bridge] [OHP] ISR=0x00C0 chg_bits=[4]
+2026-08-09 10:20:45,712 [INFO] app.services.fenix_bridge: [Bridge] [OHP] Seatbelt OFF -> 0 (>L:S_OH_SIGNS)
+2026-08-09 10:20:45,713 [INFO] app.services.fenix_bridge: [Bridge] Sim >>> OHP-LIGHT/Seatbelt
+2026-08-09 10:20:46,363 [INFO] app.services.fenix_bridge: [Bridge] [OHP] ISR=0x00D0 chg_bits=[4]
+2026-08-09 10:20:46,424 [INFO] app.services.fenix_bridge: [Bridge] HW <<< OHP-LIGHT/Seatbelt (Seatbelt)
+2026-08-09 10:20:46,425 [INFO] app.services.fenix_bridge: [Bridge] [OHP] Seatbelt ON -> 1 (>L:S_OH_SIGNS)
+2026-08-09 10:20:46,426 [INFO] app.services.fenix_bridge: [Bridge] Sim >>> OHP-LIGHT/Seatbelt
+2026-08-09 10:20:46,933 [INFO] app.services.fenix_bridge: [Bridge] [OHP] ISR=0x00C0 chg_bits=[4]
+2026-08-09 10:20:46,993 [INFO] app.services.fenix_bridge: [Bridge] [OHP] Seatbelt OFF -> 0 (>L:S_OH_SIGNS)
+2026-08-09 10:20:46,994 [INFO] app.services.fenix_bridge: [Bridge] Sim >>> OHP-LIGHT/Seatbelt
+2026-08-09 10:20:47,323 [INFO] app.services.fenix_bridge: [Bridge] [OHP] ISR=0x0080 chg_bits=[6]
+2026-08-09 10:20:47,362 [INFO] app.services.fenix_bridge: [Bridge] [OHP] No Smoking On OFF -> 1 (>L:S_OH_SIGNS_SMOKING)
+2026-08-09 10:20:47,362 [INFO] app.services.fenix_bridge: [Bridge] Sim >>> OHP-LIGHT/No Smoking On
+2026-08-09 10:20:47,362 [INFO] app.services.fenix_bridge: [Bridge] HW <<< OHP-LIGHT/No Smoking Off (No Smoking Off)
+2026-08-09 10:20:47,363 [INFO] app.services.fenix_bridge: [Bridge] [OHP] No Smoking Off ON -> 1 (>L:S_OH_SIGNS_SMOKING)
+2026-08-09 10:20:47,363 [INFO] app.services.fenix_bridge: [Bridge] Sim >>> OHP-LIGHT/No Smoking Off
+2026-08-09 10:20:47,547 [INFO] app.services.fenix_bridge: [Bridge] [OHP] ISR=0x00A0 chg_bits=[5]
+2026-08-09 10:20:48,373 [INFO] app.services.fenix_bridge: [Bridge] [OHP] ISR=0x0080 chg_bits=[5]
+2026-08-09 10:20:48,725 [INFO] app.services.fenix_bridge: [Bridge] [OHP] ISR=0x00C0 chg_bits=[6]
+2026-08-09 10:20:48,764 [INFO] app.services.fenix_bridge: [Bridge] [OHP] No Smoking Off OFF -> 0 (>L:S_OH_SIGNS_SMOKING)
+2026-08-09 10:20:48,764 [INFO] app.services.fenix_bridge: [Bridge] Sim >>> OHP-LIGHT/No Smoking Off
+2026-08-09 10:20:48,765 [INFO] app.services.fenix_bridge: [Bridge] HW <<< OHP-LIGHT/No Smoking On (No Smoking On)
+2026-08-09 10:20:48,766 [INFO] app.services.fenix_bridge: [Bridge] [OHP] No Smoking On ON -> 2 (>L:S_OH_SIGNS_SMOKING)
+2026-08-09 10:20:48,766 [INFO] app.services.fenix_bridge: [Bridge] Sim >>> OHP-LIGHT/No Smoking On
+2026-08-09 10:20:49,295 [INFO] app.services.fenix_bridge: [Bridge] [OHP] ISR=0x04C0 chg_bits=[10]
+2026-08-09 10:20:49,698 [INFO] app.services.fenix_bridge: [Bridge] [OHP] ISR=0x00C0 chg_bits=[10]
+2026-08-09 10:20:49,869 [INFO] app.services.fenix_bridge: [Bridge] [OHP] ISR=0x04C0 chg_bits=[10]
+2026-08-09 10:20:50,093 [INFO] app.services.fenix_bridge: [Bridge] [OHP] ISR=0x00C0 chg_bits=[10]
+2026-08-09 10:20:50,470 [INFO] app.services.fenix_bridge: [Bridge] [OHP] ISR=0x02C0 chg_bits=[9]
+2026-08-09 10:20:50,509 [INFO] app.services.fenix_bridge: [Bridge] HW <<< OHP-LIGHT/Emer Exit Arm (Emer Exit Arm)
+2026-08-09 10:20:50,509 [INFO] app.services.fenix_bridge: [Bridge] [OHP] Emer Exit Arm ON -> 0 (>L:S_OH_INT_LT_EMER)
+2026-08-09 10:20:50,510 [INFO] app.services.fenix_bridge: [Bridge] Sim >>> OHP-LIGHT/Emer Exit Arm
+2026-08-09 10:20:50,730 [INFO] app.services.fenix_bridge: [Bridge] [OHP] ISR=0x00C0 chg_bits=[9]
+2026-08-09 10:20:50,771 [INFO] app.services.fenix_bridge: [Bridge] [OHP] Emer Exit Arm OFF -> 1 (>L:S_OH_INT_LT_EMER)
+2026-08-09 10:20:50,772 [INFO] app.services.fenix_bridge: [Bridge] Sim >>> OHP-LIGHT/Emer Exit Arm
+2026-08-09 10:20:50,956 [INFO] app.services.fenix_bridge: [Bridge] [OHP] ISR=0x04C0 chg_bits=[10]
+2026-08-09 10:20:51,478 [INFO] app.services.fenix_bridge: [Bridge] [OHP] ISR=0x00C0 chg_bits=[10]
+2026-08-09 10:20:51,729 [INFO] app.services.fenix_bridge: [Bridge] [OHP] ISR=0x02C0 chg_bits=[9]
+2026-08-09 10:20:51,770 [INFO] app.services.fenix_bridge: [Bridge] HW <<< OHP-LIGHT/Emer Exit Arm (Emer Exit Arm)
+2026-08-09 10:20:51,771 [INFO] app.services.fenix_bridge: [Bridge] [OHP] Emer Exit Arm ON -> 0 (>L:S_OH_INT_LT_EMER)
+2026-08-09 10:20:51,771 [INFO] app.services.fenix_bridge: [Bridge] Sim >>> OHP-LIGHT/Emer Exit Arm
+2026-08-09 10:20:52,065 [INFO] app.services.fenix_bridge: [Bridge] [OHP] ISR=0x00C0 chg_bits=[9]
+2026-08-09 10:20:52,103 [INFO] app.services.fenix_bridge: [Bridge] [OHP] Emer Exit Arm OFF -> 1 (>L:S_OH_INT_LT_EMER)
+2026-08-09 10:20:52,103 [INFO] app.services.fenix_bridge: [Bridge] Sim >>> OHP-LIGHT/Emer Exit Arm
+2026-08-09 10:20:52,836 [INFO] app.services.fenix_bridge: [Bridge] [OHP] ISR=0x00D0 chg_bits=[4]
+2026-08-09 10:20:52,896 [INFO] app.services.fenix_bridge: [Bridge] HW <<< OHP-LIGHT/Seatbelt (Seatbelt)
+2026-08-09 10:20:52,897 [INFO] app.services.fenix_bridge: [Bridge] [OHP] Seatbelt ON -> 1 (>L:S_OH_SIGNS)
+2026-08-09 10:20:52,897 [INFO] app.services.fenix_bridge: [Bridge] Sim >>> OHP-LIGHT/Seatbelt
+2026-08-09 10:20:53,376 [INFO] app.services.fenix_bridge: [Bridge] [OHP] ISR=0x00C0 chg_bits=[4]
+2026-08-09 10:20:53,439 [INFO] app.services.fenix_bridge: [Bridge] [OHP] Seatbelt OFF -> 0 (>L:S_OH_SIGNS)
+2026-08-09 10:20:53,439 [INFO] app.services.fenix_bridge: [Bridge] Sim >>> OHP-LIGHT/Seatbelt
+2026-08-09 10:20:54,077 [INFO] app.services.fenix_bridge: [Bridge] [OHP] ISR=0x00D0 chg_bits=[4]
+2026-08-09 10:20:54,137 [INFO] app.services.fenix_bridge: [Bridge] HW <<< OHP-LIGHT/Seatbelt (Seatbelt)
+2026-08-09 10:20:54,138 [INFO] app.services.fenix_bridge: [Bridge] [OHP] Seatbelt ON -> 1 (>L:S_OH_SIGNS)
+2026-08-09 10:20:54,138 [INFO] app.services.fenix_bridge: [Bridge] Sim >>> OHP-LIGHT/Seatbelt
+2026-08-09 10:20:54,467 [INFO] app.services.fenix_bridge: [Bridge] [OHP] ISR=0x00C0 chg_bits=[4]
+2026-08-09 10:20:54,527 [INFO] app.services.fenix_bridge: [Bridge] [OHP] Seatbelt OFF -> 0 (>L:S_OH_SIGNS)
+2026-08-09 10:20:54,527 [INFO] app.services.fenix_bridge: [Bridge] Sim >>> OHP-LIGHT/Seatbelt
+2026-08-09 10:20:54,838 [INFO] app.services.fenix_bridge: [Bridge] [OHP] ISR=0x00D0 chg_bits=[4]
+2026-08-09 10:20:54,899 [INFO] app.services.fenix_bridge: [Bridge] HW <<< OHP-LIGHT/Seatbelt (Seatbelt)
+2026-08-09 10:20:54,902 [INFO] app.services.fenix_bridge: [Bridge] [OHP] Seatbelt ON -> 1 (>L:S_OH_SIGNS)
+2026-08-09 10:20:54,902 [INFO] app.services.fenix_bridge: [Bridge] Sim >>> OHP-LIGHT/Seatbelt
+2026-08-09 10:20:55,114 [INFO] app.services.fenix_bridge: [Bridge] [OHP] ISR=0x00C0 chg_bits=[4]
+2026-08-09 10:20:55,174 [INFO] app.services.fenix_bridge: [Bridge] [OHP] Seatbelt OFF -> 0 (>L:S_OH_SIGNS)
+2026-08-09 10:20:55,179 [INFO] app.services.fenix_bridge: [Bridge] Sim >>> OHP-LIGHT/Seatbelt
+2026-08-09 10:21:15,746 [INFO] app.services.fenix_bridge: [Bridge] [OHP] ISR=0x0080 chg_bits=[6]
+2026-08-09 10:21:15,775 [INFO] app.services.fenix_bridge: [Bridge] [OHP] ISR=0x00A0 chg_bits=[5]
+2026-08-09 10:21:15,783 [INFO] app.services.fenix_bridge: [Bridge] [OHP] No Smoking On OFF -> 1 (>L:S_OH_SIGNS_SMOKING)
+2026-08-09 10:21:15,784 [INFO] app.services.fenix_bridge: [Bridge] Sim >>> OHP-LIGHT/No Smoking On
+2026-08-09 10:21:15,786 [INFO] app.services.fenix_bridge: [Bridge] HW <<< OHP-LIGHT/No Smoking Off (No Smoking Off)
+2026-08-09 10:21:15,786 [INFO] app.services.fenix_bridge: [Bridge] [OHP] No Smoking Off ON -> 1 (>L:S_OH_SIGNS_SMOKING)
+2026-08-09 10:21:15,786 [INFO] app.services.fenix_bridge: [Bridge] Sim >>> OHP-LIGHT/No Smoking Off
+2026-08-09 10:21:25,042 [INFO] app.services.fenix_bridge: [Bridge] [OHP] ISR=0x01A0 chg_bits=[8]
+2026-08-09 10:21:25,083 [INFO] app.services.fenix_bridge: [Bridge] HW <<< OHP-LIGHT/Emer Exit On (Emer Exit On)
+2026-08-09 10:21:25,084 [INFO] app.services.fenix_bridge: [Bridge] [OHP] Emer Exit On ON -> 2 (>L:S_OH_INT_LT_EMER)
+2026-08-09 10:21:25,086 [INFO] app.services.fenix_bridge: [Bridge] Sim >>> OHP-LIGHT/Emer Exit On
+2026-08-09 10:21:25,350 [INFO] app.services.fenix_bridge: [Bridge] [OHP] ISR=0x00A0 chg_bits=[8]
+2026-08-09 10:21:26,336 [INFO] app.services.fenix_bridge: [Bridge] [OHP] ISR=0x01A0 chg_bits=[8]
+2026-08-09 10:21:26,378 [INFO] app.services.fenix_bridge: [Bridge] HW <<< OHP-LIGHT/Emer Exit On (Emer Exit On)
+2026-08-09 10:21:26,380 [INFO] app.services.fenix_bridge: [Bridge] [OHP] Emer Exit On ON -> 2 (>L:S_OH_INT_LT_EMER)
+2026-08-09 10:21:26,380 [INFO] app.services.fenix_bridge: [Bridge] Sim >>> OHP-LIGHT/Emer Exit On
+2026-08-09 10:21:26,601 [INFO] app.services.fenix_bridge: [Bridge] [OHP] ISR=0x00A0 chg_bits=[8]
+2026-08-09 10:21:34,170 [INFO] app.services.fenix_bridge: [Bridge] [OHP] ISR=0x04A0 chg_bits=[10]
+2026-08-09 10:21:34,494 [INFO] app.services.fenix_bridge: [Bridge] [OHP] ISR=0x00A0 chg_bits=[10]
+2026-08-09 10:21:34,729 [INFO] app.services.fenix_bridge: [Bridge] [OHP] ISR=0x02A0 chg_bits=[9]
+2026-08-09 10:21:34,770 [INFO] app.services.fenix_bridge: [Bridge] HW <<< OHP-LIGHT/Emer Exit Arm (Emer Exit Arm)
+2026-08-09 10:21:34,770 [INFO] app.services.fenix_bridge: [Bridge] [OHP] Emer Exit Arm ON -> 0 (>L:S_OH_INT_LT_EMER)
+2026-08-09 10:21:34,770 [INFO] app.services.fenix_bridge: [Bridge] Sim >>> OHP-LIGHT/Emer Exit Arm
+2026-08-09 10:21:35,112 [INFO] app.services.fenix_bridge: [Bridge] [OHP] ISR=0x00A0 chg_bits=[9]
+2026-08-09 10:21:35,152 [INFO] app.services.fenix_bridge: [Bridge] [OHP] Emer Exit Arm OFF -> 1 (>L:S_OH_INT_LT_EMER)
+2026-08-09 10:21:35,152 [INFO] app.services.fenix_bridge: [Bridge] Sim >>> OHP-LIGHT/Emer Exit Arm
+2026-08-09 10:21:35,488 [INFO] app.services.fenix_bridge: [Bridge] [OHP] ISR=0x02A0 chg_bits=[9]
+2026-08-09 10:21:35,527 [INFO] app.services.fenix_bridge: [Bridge] HW <<< OHP-LIGHT/Emer Exit Arm (Emer Exit Arm)
+2026-08-09 10:21:35,527 [INFO] app.services.fenix_bridge: [Bridge] [OHP] Emer Exit Arm ON -> 0 (>L:S_OH_INT_LT_EMER)
+2026-08-09 10:21:35,527 [INFO] app.services.fenix_bridge: [Bridge] Sim >>> OHP-LIGHT/Emer Exit Arm
+2026-08-09 10:21:35,891 [INFO] app.services.fenix_bridge: [Bridge] [OHP] ISR=0x00A0 chg_bits=[9]
+2026-08-09 10:21:35,931 [INFO] app.services.fenix_bridge: [Bridge] [OHP] Emer Exit Arm OFF -> 1 (>L:S_OH_INT_LT_EMER)
+2026-08-09 10:21:35,931 [INFO] app.services.fenix_bridge: [Bridge] Sim >>> OHP-LIGHT/Emer Exit Arm
+2026-08-09 10:21:54,871 [INFO] app.services.fenix_bridge: [Bridge] [OHP] ISR=0x00B0 chg_bits=[4]
+2026-08-09 10:21:54,931 [INFO] app.services.fenix_bridge: [Bridge] HW <<< OHP-LIGHT/Seatbelt (Seatbelt)
+2026-08-09 10:21:54,931 [INFO] app.services.fenix_bridge: [Bridge] [OHP] Seatbelt ON -> 1 (>L:S_OH_SIGNS)
+2026-08-09 10:21:54,931 [INFO] app.services.fenix_bridge: [Bridge] Sim >>> OHP-LIGHT/Seatbelt
+2026-08-09 10:21:55,311 [INFO] app.services.fenix_bridge: [Bridge] [OHP] ISR=0x00A0 chg_bits=[4]
+2026-08-09 10:21:55,372 [INFO] app.services.fenix_bridge: [Bridge] [OHP] Seatbelt OFF -> 0 (>L:S_OH_SIGNS)
+2026-08-09 10:21:55,372 [INFO] app.services.fenix_bridge: [Bridge] Sim >>> OHP-LIGHT/Seatbelt
+2026-08-09 10:21:55,677 [INFO] app.services.fenix_bridge: [Bridge] [OHP] ISR=0x00B0 chg_bits=[4]
+2026-08-09 10:21:55,737 [INFO] app.services.fenix_bridge: [Bridge] HW <<< OHP-LIGHT/Seatbelt (Seatbelt)
+2026-08-09 10:21:55,737 [INFO] app.services.fenix_bridge: [Bridge] [OHP] Seatbelt ON -> 1 (>L:S_OH_SIGNS)
+2026-08-09 10:21:55,737 [INFO] app.services.fenix_bridge: [Bridge] Sim >>> OHP-LIGHT/Seatbelt
+2026-08-09 10:21:55,972 [INFO] app.services.fenix_bridge: [Bridge] [OHP] ISR=0x00A0 chg_bits=[4]
+2026-08-09 10:21:56,029 [INFO] app.services.fenix_bridge: [Bridge] [OHP] Seatbelt OFF -> 0 (>L:S_OH_SIGNS)
+2026-08-09 10:21:56,030 [INFO] app.services.fenix_bridge: [Bridge] Sim >>> OHP-LIGHT/Seatbelt
+2026-08-09 10:21:56,517 [INFO] app.services.fenix_bridge: [Bridge] [OHP] ISR=0x0080 chg_bits=[5]
+2026-08-09 10:21:56,573 [INFO] app.services.fenix_bridge: [Bridge] [OHP] ISR=0x00C0 chg_bits=[6]
+2026-08-09 10:21:56,613 [INFO] app.services.fenix_bridge: [Bridge] [OHP] No Smoking Off OFF -> 0 (>L:S_OH_SIGNS_SMOKING)
+2026-08-09 10:21:56,615 [INFO] app.services.fenix_bridge: [Bridge] Sim >>> OHP-LIGHT/No Smoking Off
+2026-08-09 10:21:56,615 [INFO] app.services.fenix_bridge: [Bridge] HW <<< OHP-LIGHT/No Smoking On (No Smoking On)
+2026-08-09 10:21:56,616 [INFO] app.services.fenix_bridge: [Bridge] [OHP] No Smoking On ON -> 2 (>L:S_OH_SIGNS_SMOKING)
+2026-08-09 10:21:56,616 [INFO] app.services.fenix_bridge: [Bridge] Sim >>> OHP-LIGHT/No Smoking On
+2026-08-09 10:21:57,016 [INFO] app.services.fenix_bridge: [Bridge] [OHP] ISR=0x0080 chg_bits=[6]
+2026-08-09 10:21:57,056 [INFO] app.services.fenix_bridge: [Bridge] [OHP] No Smoking On OFF -> 1 (>L:S_OH_SIGNS_SMOKING)
+2026-08-09 10:21:57,057 [INFO] app.services.fenix_bridge: [Bridge] Sim >>> OHP-LIGHT/No Smoking On
+2026-08-09 10:21:57,057 [INFO] app.services.fenix_bridge: [Bridge] HW <<< OHP-LIGHT/No Smoking Off (No Smoking Off)
+2026-08-09 10:21:57,058 [INFO] app.services.fenix_bridge: [Bridge] [OHP] No Smoking Off ON -> 1 (>L:S_OH_SIGNS_SMOKING)
+2026-08-09 10:21:57,058 [INFO] app.services.fenix_bridge: [Bridge] Sim >>> OHP-LIGHT/No Smoking Off
+2026-08-09 10:21:57,231 [INFO] app.services.fenix_bridge: [Bridge] [OHP] ISR=0x00A0 chg_bits=[5]
+2026-08-09 10:21:57,669 [INFO] app.services.fenix_bridge: [Bridge] [OHP] ISR=0x00B0 chg_bits=[4]
+2026-08-09 10:21:57,729 [INFO] app.services.fenix_bridge: [Bridge] HW <<< OHP-LIGHT/Seatbelt (Seatbelt)
+2026-08-09 10:21:57,730 [INFO] app.services.fenix_bridge: [Bridge] [OHP] Seatbelt ON -> 1 (>L:S_OH_SIGNS)
+2026-08-09 10:21:57,730 [INFO] app.services.fenix_bridge: [Bridge] Sim >>> OHP-LIGHT/Seatbelt
+2026-08-09 10:21:59,072 [INFO] app.services.fenix_bridge: [Bridge] [OHP] ISR=0x00A0 chg_bits=[4]
+2026-08-09 10:21:59,134 [INFO] app.services.fenix_bridge: [Bridge] [OHP] Seatbelt OFF -> 0 (>L:S_OH_SIGNS)
+2026-08-09 10:21:59,134 [INFO] app.services.fenix_bridge: [Bridge] Sim >>> OHP-LIGHT/Seatbelt

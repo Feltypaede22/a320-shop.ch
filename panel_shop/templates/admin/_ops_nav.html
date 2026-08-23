@@ -1,0 +1,4 @@
+<nav class="ops-subnav" aria-label="Admin-Übersicht">
+  <a href="{{ url_for('admin_ops.dashboard') }}" class="{% if ops_section == 'dashboard' %}active{% endif %}">Dashboard</a>
+  <a href="{{ url_for('admin_ops.backup') }}" class="{% if ops_section == 'backup' %}active{% endif %}">PDF-Backup</a>
+</nav>

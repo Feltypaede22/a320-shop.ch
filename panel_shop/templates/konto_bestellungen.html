@@ -1,0 +1,64 @@
+{% extends "shop_base.html" %}
+{% block title %}Meine Bestellungen — SkyPanel Store{% endblock %}
+
+{% block content %}
+<h1 class="page-title">{{ t('my_orders') }}</h1>
+<p class="page-sub">{{ t('my_orders_sub') }}</p>
+
+<div class="card">
+  {% if orders %}
+  <table style="width:100%;border-collapse:collapse;font-size:0.9rem;">
+    <thead>
+      <tr style="text-align:left;color:var(--muted);font-size:0.75rem;text-transform:uppercase;">
+        <th style="padding:10px 8px;border-bottom:1px solid var(--border);">Auftrag / Kunde</th>
+        <th style="padding:10px 8px;border-bottom:1px solid var(--border);">Datum</th>
+        <th style="padding:10px 8px;border-bottom:1px solid var(--border);">Produkt</th>
+        <th style="padding:10px 8px;border-bottom:1px solid var(--border);">Preis</th>
+        <th style="padding:10px 8px;border-bottom:1px solid var(--border);">Status</th>
+        <th style="padding:10px 8px;border-bottom:1px solid var(--border);">Sendung</th>
+        <th style="padding:10px 8px;border-bottom:1px solid var(--border);"></th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for o in orders %}
+      <tr>
+        <td style="padding:14px 8px;border-bottom:1px solid var(--border);font-weight:700;">
+          {{ o.order_number }}<div style="font-size:0.75rem;color:var(--muted);font-weight:500;">{{ o.customer_number }}</div>
+        </td>
+        <td style="padding:14px 8px;border-bottom:1px solid var(--border);color:var(--muted);font-size:0.85rem;">{{ o.created_at[:16] }}</td>
+        <td style="padding:14px 8px;border-bottom:1px solid var(--border);">{{ o.product_name }}</td>
+        <td style="padding:14px 8px;border-bottom:1px solid var(--border);">
+          {{ o.price_eur|chf }} CHF
+          {% if o.shipping_chf is not none %}
+            <div style="font-size:0.75rem;color:var(--muted);">+ Versand {{ o.shipping_chf|chf }} CHF</div>
+          {% endif %}
+        </td>
+        <td style="padding:14px 8px;border-bottom:1px solid var(--border);">
+          <span style="background:var(--accent-soft);color:var(--accent);padding:4px 10px;border-radius:999px;font-size:0.8rem;font-weight:600;">{{ status_label(o.status) }}</span>
+        </td>
+        <td style="padding:14px 8px;border-bottom:1px solid var(--border);font-size:0.85rem;">
+          {% if o.tracking_number %}
+          <code>{{ o.tracking_number }}</code>
+          <div><a href="{{ post_tracking_url(o.tracking_number) }}" target="_blank" rel="noopener noreferrer" style="font-size:0.78rem;font-weight:600;">Post CH ↗</a></div>
+          {% else %}—{% endif %}
+        </td>
+        <td style="padding:14px 8px;border-bottom:1px solid var(--border);">
+          <a href="{{ url_for('bestellung', order_id=o.id) }}" style="font-weight:600;">{{ t('open_track') }}</a>
+          <a href="{{ url_for('bestellung_rechnung', order_id=o.id) }}" style="font-weight:600;margin-left:8px;">{{ t('print_invoice') }}</a>
+          {% if o.status in ['Bestätigt', 'In Bearbeitung'] %}
+          <form action="{{ url_for('bestellung_stornieren', order_id=o.id) }}" method="post" style="display:inline;margin-left:8px;" onsubmit="return confirm('{{ t('confirm_cancel') }}');">
+            <input type="hidden" name="next" value="{{ url_for('konto_bestellungen') }}">
+            <button type="submit" style="background:none;border:none;color:#991b1b;font-weight:600;cursor:pointer;">{{ t('cancel') }}</button>
+          </form>
+          {% endif %}
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <p style="color:var(--muted);margin:0;">{{ t('no_orders') }}</p>
+  <p style="margin-top:12px;"><a href="{{ url_for('index') }}">{{ t('to_shop') }} →</a></p>
+  {% endif %}
+</div>
+{% endblock %}

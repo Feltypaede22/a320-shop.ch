@@ -1,0 +1,144 @@
+{% extends "shop_base.html" %}
+{% block title %}
+  {% if legal_page == 'impressum' %}{{ t('legal_impressum') }}
+  {% elif legal_page == 'agb' %}{{ t('legal_agb') }}
+  {% else %}{{ t('legal_privacy') }}{% endif %}
+  — SkyPanel Store
+{% endblock %}
+
+{% block extra_css %}
+<style>
+  .legal h2 { font-size: 1.05rem; margin: 28px 0 8px; }
+  .legal h2:first-child { margin-top: 0; }
+  .legal p, .legal li { color: var(--muted); font-size: 0.92rem; line-height: 1.65; }
+  .legal ul { padding-left: 20px; }
+  .legal .who { color: var(--text); }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="card legal">
+{% if lang == 'en' %}
+
+  {% if legal_page == 'impressum' %}
+  <h1 class="page-title">Legal notice</h1>
+  <p class="page-sub">Information pursuant to Swiss Unfair Competition Act (UWG) and e-commerce practice.</p>
+  <h2>Operator</h2>
+  <p class="who">{{ legal.operator }}</p>
+  <p>Email: {{ legal.email }}<br>
+  Website: <a href="{{ legal.url }}">{{ legal.url }}</a></p>
+  <h2>Commercial register / VAT</h2>
+  <p>Sole proprietorship, not entered in the commercial register unless a later entry is published here. Not VAT-registered unless the statutory Swiss VAT threshold is exceeded and a VAT number is stated here.</p>
+  <h2>Hosting</h2>
+  <p>Website hosted on a server in Europe (IONOS). The shop domain is {{ legal.url }}.</p>
+  <h2>Disclaimer</h2>
+  <p>Content is provided with care. No liability for completeness or uninterrupted availability. Products are flight-simulator hardware, not certified aviation equipment and not toys.</p>
+  {% elif legal_page == 'agb' %}
+  <h1 class="page-title">General Terms and Conditions (GTC)</h1>
+  <p class="page-sub">Swiss law applies. Version of 19 August 2026.</p>
+  <h2>1. Scope and applicable law</h2>
+  <p>These GTC govern contracts between {{ legal.operator }} and customers via {{ legal.url }}. The contract is governed by <strong>Swiss law</strong>, in particular the Swiss Code of Obligations (OR). The UN Convention on Contracts for the International Sale of Goods (CISG) is excluded. Mandatory consumer protection at the customer’s habitual residence remains reserved where it cannot be waived.</p>
+  <h2>2. Offer and conclusion</h2>
+  <p>The online catalogue is an invitation to treat, not a binding offer. The contract is formed when the order is confirmed (on-screen and by email). Stock, production times and prices in CHF may change until confirmation.</p>
+  <h2>3. Prices and payment</h2>
+  <p>Prices are in Swiss francs (CHF). Shipping is charged once per parcel according to Swiss Post rates from Switzerland. Payment is due immediately online via <strong>PayPal</strong> only (no purchase on account, no Twint, no card/Stripe). Set-off is only permitted with undisputed or legally established claims.</p>
+  <h2>4. Delivery, customs, tracking</h2>
+  <p>Goods are shipped from Switzerland. Delivery times are estimates. For destinations outside Switzerland a CN22/CN23 customs declaration is created. Import VAT, duties and formalities in the destination country are borne by the customer. A tracking number is sent by email when the status is “Shipped”.</p>
+  <h2>5. Cancellation before dispatch</h2>
+  <p>The customer may cancel while the order is “Confirmed” or “In progress”. Once packed or shipped, cancellation is excluded except by agreement. There is <strong>no statutory 14-day withdrawal right</strong> under Swiss distance-selling law comparable to EU consumer law. Custom-made or clearly personalised items are not returnable after production has started.</p>
+  <h2>6. Warranty (OR 197 ff.)</h2>
+  <p>The seller warrants that the goods are free from defects that cancel or materially reduce fitness for the agreed use (flight-sim hardware as described). Notice of defects must be given promptly after discovery (OR 201). The warranty period for movables is two years from delivery (OR 210), unless a defect was fraudulently concealed. Remedies follow the OR (repair, replacement, reduction or rescission as provided by law). Wear, improper assembly, modification or flight-sim software changes are not defects.</p>
+  <h2>7. Liability</h2>
+  <p>Liability for slight negligence is excluded to the extent permitted by law. Liability for intent, gross negligence, personal injury and under the Swiss Product Liability Act (PrHG) remains. The seller is not liable for loss of data, simulator downtime or lost flight hours.</p>
+  <h2>8. Retention of title</h2>
+  <p>Title remains with the seller until the price is paid in full (OR 715; registration in Switzerland if required for effectiveness against third parties).</p>
+  <h2>9. Data protection</h2>
+  <p>Personal data is processed as described in the Privacy Policy, in line with the Swiss Federal Act on Data Protection (nDSG).</p>
+  {% else %}
+  <h1 class="page-title">Privacy policy</h1>
+  <p class="page-sub">Swiss Federal Act on Data Protection (nDSG, in force since 1 September 2023).</p>
+  <h2>1. Controller</h2>
+  <p class="who">{{ legal.operator }},
+  {{ legal.email }}.</p>
+  <h2>2. Data processed</h2>
+  <p>We process name, email, address, order contents, payment method chosen, tracking numbers, language setting and technical session data (cookies necessary for login and cart). No profiling and no sale of data.</p>
+  <h2>3. Purposes and legal basis (nDSG)</h2>
+  <p>Processing is for contract performance (orders, shipping, customs, invoices), customer account, legal duties and IT security. This corresponds to processing in good faith and for specified purposes under the nDSG. Hosting, Swiss Post and, where used, payment providers process data as processors or independent controllers as applicable.</p>
+  <h2>4. Disclosure</h2>
+  <p>Data may be disclosed to Swiss Post (labels, CN22/CN23), the hosting provider, and authorities if legally required. Transfers abroad only with adequate protection (nDSG) or contractual safeguards.</p>
+  <h2>5. Retention</h2>
+  <p>Order and accounting data are kept as required by Swiss commercial and tax law (generally 10 years, OR 958f). Account data until the account is deleted plus legal retention.</p>
+  <h2>6. Your rights</h2>
+  <p>You may request access, rectification, deletion, restriction and data portability as provided by the nDSG, and object to processing based on legitimate interests. You may lodge a complaint with the Federal Data Protection and Information Commissioner (FDPIC), Feldeggweg 1, 3003 Bern, <a href="https://www.edoeb.admin.ch" target="_blank" rel="noopener">edoeb.admin.ch</a>.</p>
+  <h2>7. Cookies</h2>
+  <p>We use only technically necessary session cookies (cart, login, language). No advertising trackers.</p>
+  <h2>8. Security</h2>
+  <p>Transmission uses HTTPS. Access to the admin area is password-protected.</p>
+  {% endif %}
+
+{% else %}
+
+  {% if legal_page == 'impressum' %}
+  <h1 class="page-title">Impressum</h1>
+  <p class="page-sub">Angaben gemäss schweizerischem Recht (UWG) und gängiger E-Commerce-Praxis.</p>
+  <h2>Anbieter</h2>
+  <p class="who">{{ legal.operator }}</p>
+  <p>E-Mail: {{ legal.email }}<br>
+  Website: <a href="{{ legal.url }}">{{ legal.url }}</a></p>
+  <h2>Handelsregister / MWST</h2>
+  <p>Einzelunternehmen, nicht im Handelsregister eingetragen, solange hier nichts anderes steht. Nicht MWST-pflichtig, solange die gesetzliche Umsatzschwelle nach MWSTG nicht überschritten ist und hier keine MWST-Nummer angegeben wird.</p>
+  <h2>Hosting</h2>
+  <p>Die Website wird auf einem Server in Europa (IONOS) betrieben. Domain: {{ legal.url }}.</p>
+  <h2>Haftungshinweis</h2>
+  <p>Inhalte werden sorgfältig erstellt. Keine Gewähr für Vollständigkeit oder ununterbrochene Verfügbarkeit. Die Produkte sind Flight-Simulator-Hardware, kein zertifiziertes Luftfahrtgerät und kein Spielzeug.</p>
+  {% elif legal_page == 'agb' %}
+  <h1 class="page-title">Allgemeine Geschäftsbedingungen (AGB)</h1>
+  <p class="page-sub">Es gilt Schweizer Recht. Stand: 19. August 2026.</p>
+  <h2>1. Geltung und anwendbares Recht</h2>
+  <p>Diese AGB gelten für Verträge zwischen {{ legal.operator }} und Kundinnen/Kunden über {{ legal.url }}. Es gilt <strong>schweizerisches Recht</strong>, insbesondere das Obligationenrecht (OR). Das UN-Kaufrecht (CISG) wird ausgeschlossen. Zwingender Konsumentenschutz am Wohnsitz der Kundschaft bleibt vorbehalten, soweit er nicht abbedungen werden kann.</p>
+  <h2>2. Angebot und Vertragsschluss</h2>
+  <p>Der Online-Katalog ist unverbindlich (invitatio ad offerendum). Der Vertrag kommt mit Bestellbestätigung (Anzeige und E-Mail) zustande. Lager, Fertigungszeiten und Preise in CHF können bis zur Bestätigung ändern.</p>
+  <h2>3. Preise und Zahlung</h2>
+  <p>Preise in Schweizer Franken (CHF). Versand einmal pro Paket nach post.ch-Tarifen ab Schweiz. Zahlung erfolgt sofort online ausschliesslich über <strong>PayPal</strong> (kein Kauf auf Rechnung, kein Twint, keine Karte/Stripe). Verrechnung nur mit unbestrittenen oder rechtskräftig festgestellten Forderungen.</p>
+  <h2>4. Lieferung, Zoll, Sendungsnummer</h2>
+  <p>Versand ab Schweiz. Lieferzeiten sind Schätzungen. Bei Lieferungen ausserhalb der Schweiz wird eine Zolldeklaration CN22/CN23 erstellt. Einfuhr-MWST, Zölle und Formalitäten im Bestimmungsland trägt die Kundschaft. Die Sendungsnummer wird per E-Mail mitgeteilt, sobald der Status «Versendet» ist.</p>
+  <h2>5. Stornierung vor Versand</h2>
+  <p>Stornierung ist möglich, solange die Bestellung «Bestätigt» oder «In Bearbeitung» ist. Nach Verpacken oder Versand ist eine Stornierung ausgeschlossen, ausser bei Vereinbarung. Ein <strong>gesetzliches 14-tägiges Widerrufsrecht wie in der EU</strong> kennt das schweizerische Fernabsatzrecht nicht. Massgefertigte oder eindeutig personalisierte Ware ist nach Beginn der Fertigung nicht rückgabefähig.</p>
+  <h2>6. Gewährleistung (OR 197 ff.)</h2>
+  <p>Die Verkäuferin gewährleistet, dass die Sache frei von Mängeln ist, die die Tauglichkeit zum vorausgesetzten Gebrauch (Simulator-Hardware gemäss Beschreibung) aufheben oder erheblich mindern. Mängel sind nach Entdeckung umgehend anzuzeigen (OR 201). Die Verjährungsfrist für bewegliche Sachen beträgt zwei Jahre ab Ablieferung (OR 210), bei arglistig verschwiegenen Mängeln länger. Rechte richten sich nach OR (Nachbesserung, Ersatz, Minderung oder Wandelung soweit gesetzlich vorgesehen). Verschleiss, falsche Montage, Umbauten oder Softwareänderungen am Simulator sind keine Mängel.</p>
+  <h2>7. Haftung</h2>
+  <p>Die Haftung für leichte Fahrlässigkeit wird soweit gesetzlich zulässig ausgeschlossen. Haftung für Vorsatz, grobe Fahrlässigkeit, Personenschäden und nach Produktehaftpflichtgesetz (PrHG) bleibt. Keine Haftung für Datenverlust, Simulator-Ausfall oder entgangene Flugstunden.</p>
+  <h2>8. Eigentumsvorbehalt</h2>
+  <p>Das Eigentum bleibt bis zur vollständigen Zahlung beim Verkäufer (OR 715; Registereintrag in der Schweiz soweit für Drittwirkung nötig).</p>
+  <h2>9. Datenschutz</h2>
+  <p>Personendaten werden gemäss Datenschutzerklärung und dem Bundesgesetz über den Datenschutz (nDSG) bearbeitet.</p>
+  {% else %}
+  <h1 class="page-title">Datenschutzerklärung</h1>
+  <p class="page-sub">Bundesgesetz über den Datenschutz (nDSG, in Kraft seit 1. September 2023).</p>
+  <h2>1. Verantwortliche Person</h2>
+  <p class="who">{{ legal.operator }},
+  {{ legal.email }}.</p>
+  <h2>2. Bearbeitete Daten</h2>
+  <p>Wir bearbeiten Name, E-Mail, Adresse, Bestellinhalt, gewählte Zahlungsart, Sendungsnummern, Spracheinstellung sowie technische Sitzungsdaten (Cookies für Login und Warenkorb). Kein Profiling, kein Verkauf von Daten.</p>
+  <h2>3. Zwecke und Grundsätze (nDSG)</h2>
+  <p>Bearbeitung zur Vertragserfüllung (Bestellung, Versand, Zoll, Rechnung), Kundenkonto, gesetzliche Pflichten und IT-Sicherheit. Bearbeitung nach Treu und Glauben und für festgelegte Zwecke gemäss nDSG. Hosting, die Schweizerische Post und allenfalls Zahlungsanbieter bearbeiten Daten als Auftragsbearbeiter oder eigenständig Verantwortliche.</p>
+  <h2>4. Bekanntgabe</h2>
+  <p>Bekanntgabe an die Post (Etikett, CN22/CN23), den Hosting-Anbieter und Behörden, soweit gesetzlich vorgeschrieben. Bekanntgabe ins Ausland nur bei angemessenem Schutz (nDSG) oder vertraglichen Garantien.</p>
+  <h2>5. Aufbewahrung</h2>
+  <p>Bestell- und Buchhaltungsdaten gemäss schweizerischem Handels- und Steuerrecht (in der Regel 10 Jahre, OR 958f). Kontodaten bis zur Löschung plus gesetzliche Fristen.</p>
+  <h2>6. Rechte der betroffenen Personen</h2>
+  <p>Auskunft, Berichtigung, Löschung, Einschränkung und Datenherausgabe soweit das nDSG dies vorsieht, sowie Widerspruch gegen Bearbeitungen, die auf überwiegendem Interesse beruhen. Beschwerde beim Eidgenössischen Datenschutz- und Öffentlichkeitsbeauftragten (EDÖB), Feldeggweg 1, 3003 Bern, <a href="https://www.edoeb.admin.ch" target="_blank" rel="noopener">edoeb.admin.ch</a>.</p>
+  <h2>7. Cookies</h2>
+  <p>Nur technisch notwendige Session-Cookies (Warenkorb, Login, Sprache). Keine Werbe-Tracker.</p>
+  <h2>8. Sicherheit</h2>
+  <p>Übertragung per HTTPS. Der Admin-Bereich ist passwortgeschützt.</p>
+  {% endif %}
+
+{% endif %}
+  <p style="margin-top:28px;font-size:0.8rem;">
+    <a href="{{ url_for('impressum') }}">{{ t('legal_impressum') }}</a> ·
+    <a href="{{ url_for('agb') }}">{{ t('legal_agb') }}</a> ·
+    <a href="{{ url_for('datenschutz') }}">{{ t('legal_privacy') }}</a>
+  </p>
+</div>
+{% endblock %}

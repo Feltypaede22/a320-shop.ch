@@ -1,0 +1,65 @@
+{% extends "shop_base.html" %}
+{% block title %}{{ t('nav_downloads') }} — SkyPanel Store{% endblock %}
+
+{% block extra_css %}
+<style>
+  .dl-tabs { display: flex; gap: 8px; margin-bottom: 20px; flex-wrap: wrap; }
+  .dl-tabs a {
+    padding: 10px 18px; border-radius: 10px; border: 2px solid var(--border);
+    color: var(--muted); font-weight: 600; font-size: 0.9rem; text-decoration: none;
+  }
+  .dl-tabs a.active, .dl-tabs a:hover { border-color: var(--accent); color: var(--accent-dark); background: var(--accent-soft); }
+  .dl-panel { display: none; }
+  .dl-panel.active { display: block; }
+</style>
+{% endblock %}
+
+{% block content %}
+<h1 class="page-title">{{ t('nav_downloads') }}</h1>
+<p class="page-sub">{{ t('downloads_sub') }}</p>
+
+<div class="dl-tabs" role="tablist">
+  <a href="#software" class="active" data-dl-tab="software">{{ t('downloads_tab_software') }}</a>
+  <a href="#firmware" data-dl-tab="firmware">{{ t('downloads_tab_firmware') }}</a>
+</div>
+
+<div id="panel-software" class="dl-panel active">
+  <div class="card" style="margin-bottom:16px;overflow:hidden;">
+    <h2 style="margin:0 0 10px;font-size:1.05rem;">{{ t('downloads_preview_title') }}</h2>
+    <p style="color:var(--muted);margin:0 0 14px;font-size:0.9rem;">{{ t('downloads_preview_caption') }}</p>
+    <img
+      src="{{ url_for('static', filename='skypanel-software-preview.png') }}"
+      alt="SkyPanel Software"
+      style="display:block;width:100%;max-width:920px;height:auto;border-radius:10px;border:1px solid var(--border);"
+      loading="lazy"
+    >
+  </div>
+  {% with downloads=software_downloads, table_label=t('downloads_tab_software'), empty_text=t('downloads_empty') %}
+  {% include "downloads/_download_table.html" %}
+  {% endwith %}
+</div>
+
+<div id="panel-firmware" class="dl-panel">
+  <div class="card" style="margin-bottom:16px;border-color:#bfdbfe;background:var(--accent-soft);">
+    <p style="margin:0;font-size:0.9rem;line-height:1.6;color:var(--muted);">{{ t('downloads_firmware_hint') }}</p>
+  </div>
+  {% with downloads=firmware_downloads, table_label=t('downloads_tab_firmware'), empty_text=t('downloads_firmware_empty') %}
+  {% include "downloads/_download_table.html" %}
+  {% endwith %}
+</div>
+
+<script>
+(function() {
+  var tabs = document.querySelectorAll('[data-dl-tab]');
+  var panels = { software: document.getElementById('panel-software'), firmware: document.getElementById('panel-firmware') };
+  tabs.forEach(function(tab) {
+    tab.addEventListener('click', function(e) {
+      e.preventDefault();
+      var key = tab.getAttribute('data-dl-tab');
+      tabs.forEach(function(t) { t.classList.toggle('active', t === tab); });
+      Object.keys(panels).forEach(function(k) { panels[k].classList.toggle('active', k === key); });
+    });
+  });
+})();
+</script>
+{% endblock %}

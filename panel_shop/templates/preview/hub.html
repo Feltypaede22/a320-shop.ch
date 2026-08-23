@@ -1,0 +1,63 @@
+{% extends "admin_base.html" %}
+{% block title %}Vorschau — Übersicht{% endblock %}
+
+{% block extra_css %}
+{% include "preview/_styles.html" %}
+<style>
+  .preview-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 16px;
+  }
+  .preview-card {
+    background: var(--adm-surface);
+    border: 1px solid var(--adm-border);
+    border-radius: 12px;
+    padding: 20px;
+  }
+  .preview-card h3 { margin: 0 0 8px; font-size: 1.05rem; }
+  .preview-card p { margin: 0 0 14px; color: var(--adm-muted); font-size: 0.88rem; line-height: 1.5; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="preview-banner" role="status">
+  <strong>VORSCHAU-MODUS</strong> — Hier siehst du geplante Features mit Beispieldaten.
+  Nichts davon ist live. Wenn es passt, schalten wir es für alle frei.
+</div>
+
+{% include "preview/_nav.html" %}
+
+<h2>UI-Vorschau — was kommt als Nächstes?</h2>
+<p style="margin-top:-8px;color:var(--adm-muted);max-width:720px;">
+  Klicke durch die Mock-Seiten. Layout und Texte können wir noch anpassen, bevor wir den echten Code aktivieren.
+</p>
+
+<div class="preview-grid">
+  <div class="preview-card">
+    <h3>Admin-Dashboard</h3>
+    <p>Aufträge, Drucker, Low Stock, Retouren, Support und Backup auf einer Seite.</p>
+    <a class="btn btn-amber" href="{{ url_for('preview.dashboard') }}">Ansehen →</a>
+  </div>
+  <div class="preview-card">
+    <h3>PDF-Backup Status</h3>
+    <p>Raspi + PC grün/rot — siehst sofort ob beide abgeholt haben.</p>
+    <a class="btn btn-amber" href="{{ url_for('preview.backup_detail') }}">Ansehen →</a>
+  </div>
+  <div class="preview-card">
+    <h3>Shop · Retouren-Timeline</h3>
+    <p>Kunde sieht: eingereicht → geprüft → Ware senden → Erstattung.</p>
+    <a class="btn btn-amber" href="{{ url_for('preview.shop_returns') }}">Ansehen →</a>
+  </div>
+  <div class="preview-card">
+    <h3>Shop · FAQ erweitert</h3>
+    <p>Montage, Zoll, Lieferzeit, Retouren, Gast-Bestellung.</p>
+    <a class="btn btn-amber" href="{{ url_for('preview.shop_faq') }}">Ansehen →</a>
+  </div>
+  <div class="preview-card">
+    <h3>Shop · Bestellung finden</h3>
+    <p>Gast: E-Mail + Auftragsnr. — ohne Login zur Bestellung.</p>
+    <a class="btn btn-amber" href="{{ url_for('preview.shop_guest_order') }}">Ansehen →</a>
+  </div>
+</div>
+{% endblock %}

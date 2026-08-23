@@ -17,14 +17,22 @@ bridge_*_run*.log
 .DS_Store
 Thumbs.db
 
-# Build artifacts (firmware dev trees)
+# Build artifacts (reproducible)
 **/.pio/
 **/node_modules/
+ped software/build/staging/
+ped software/build/pyi-work/
+ped software/build/pyi-fw-work/
+ped software/build/pyinstaller/
+panel_shop/build_scanner/build_scanner/
 
-# Secrets
+# Secrets (keep local only)
 .env
 *.env
 **/credentials*
 
-# Large local-only trees (optional — remove lines if you want them in git)
+# Large binaries in repo root (installers live on Desktop / shop server)
+*.exe
+
+# Firmware dev trees
 ped software/firmware/**/.pio/

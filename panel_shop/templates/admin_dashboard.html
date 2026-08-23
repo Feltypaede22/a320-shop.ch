@@ -1,0 +1,142 @@
+{% extends "admin_base.html" %}
+{% block title %}Dashboard — Admin{% endblock %}
+
+{% block extra_css %}
+<style>
+  .ops-subnav {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 24px;
+    padding-bottom: 16px;
+    border-bottom: 1px solid var(--adm-border);
+  }
+  .ops-subnav a {
+    padding: 8px 14px;
+    border-radius: 8px;
+    background: var(--adm-surface);
+    border: 1px solid var(--adm-border);
+    color: var(--adm-muted);
+    font-size: 0.88rem;
+    text-decoration: none;
+  }
+  .ops-subnav a:hover, .ops-subnav a.active {
+    color: var(--adm-text);
+    border-color: var(--adm-accent);
+  }
+  .dash-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  @media (max-width: 900px) { .dash-grid { grid-template-columns: 1fr; } }
+  .mini-board { display: flex; flex-wrap: wrap; gap: 10px; font-size: 0.9rem; }
+  .mini-board span { background: #151821; padding: 6px 12px; border-radius: 8px; border: 1px solid var(--adm-border); }
+  .printer-row { display: flex; justify-content: space-between; padding: 10px 0; border-bottom: 1px solid var(--adm-border); font-size: 0.9rem; }
+  .printer-row:last-child { border-bottom: none; }
+  .dot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; margin-right: 8px; }
+  .dot-ok { background: var(--adm-ok); }
+  .dot-warn { background: #eab308; }
+  .dot-off { background: var(--adm-muted); }
+  .stat-card.warn .value { color: #eab308; }
+</style>
+{% endblock %}
+
+{% block content %}
+{% include "admin/_ops_nav.html" %}
+
+<h2>Übersicht</h2>
+<p style="margin-top:-8px;color:var(--adm-muted);">{{ today_label }}</p>
+
+<div class="stat-row">
+  <div class="stat-card">
+    <div class="label">Heute bestellt</div>
+    <div class="value">{{ stats.ordered }}</div>
+  </div>
+  <div class="stat-card">
+    <div class="label">Offen packen</div>
+    <div class="value">{{ stats.to_pack }}</div>
+  </div>
+  <div class="stat-card">
+    <div class="label">Heute versendet</div>
+    <div class="value">{{ stats.shipped }}</div>
+  </div>
+  <div class="stat-card">
+    <div class="label">Umsatz heute</div>
+    <div class="value">{{ stats.revenue_chf|chf }}</div>
+  </div>
+  <div class="stat-card warn">
+    <div class="label">Low Stock</div>
+    <div class="value">{{ stats.low_stock_count }}</div>
+  </div>
+</div>
+
+<div class="dash-grid">
+  <div class="adm-panel">
+    <h3>Heute fertigen</h3>
+    <div class="mini-board">
+      <span>Neu <strong>{{ board.neu }}</strong></span>
+      <span>Druck/Laser <strong>{{ board.fertigung }}</strong></span>
+      <span>Verpacken <strong>{{ board.pack }}</strong></span>
+      <span>Post <strong>{{ board.post }}</strong></span>
+    </div>
+    <p style="margin:14px 0 0;"><a class="btn btn-ghost btn-sm" href="{{ url_for('admin_auftraege') }}">→ Aufträge</a></p>
+  </div>
+
+  <div class="adm-panel">
+    <h3>Drucker</h3>
+    {% for p in printers %}
+    <div class="printer-row">
+      <span>
+        {% if p.ok %}<span class="dot dot-ok"></span>{% elif p.ok is none %}<span class="dot dot-off"></span>{% else %}<span class="dot dot-warn"></span>{% endif %}
+        {{ p.label }}
+      </span>
+      <span style="color:var(--adm-muted);">{{ p.state }}{% if p.file %} · {{ p.file }}{% endif %}</span>
+    </div>
+    {% endfor %}
+  </div>
+
+  <div class="adm-panel">
+    <h3>Kunden &amp; Support</h3>
+    <p style="margin:0 0 10px;">Retouren <strong style="color:var(--adm-accent);">{{ retouren_open }} neu</strong></p>
+    <p style="margin:0 0 10px;">Support <strong style="color:var(--adm-accent);">{{ support_open }} offen</strong></p>
+    <a class="btn btn-ghost btn-sm" href="{{ url_for('returns.admin_returns') }}">Retouren →</a>
+    &nbsp;
+    <a class="btn btn-ghost btn-sm" href="{{ url_for('support.admin_support') }}">Support →</a>
+  </div>
+
+  <div class="adm-panel">
+    <h3>PDF-Absicherung</h3>
+    <p style="margin:0 0 8px;">
+      <span class="dot {% if backup.raspi.ok %}dot-ok{% else %}dot-warn{% endif %}"></span>Raspi ·
+      <span class="dot {% if backup.pc.ok %}dot-ok{% else %}dot-warn{% endif %}"></span>PC
+      {% if backup.queue_pending == 0 %} · Queue leer{% else %} · {{ backup.queue_pending }} wartend{% endif %}
+    </p>
+    <a class="btn btn-ghost btn-sm" href="{{ url_for('admin_ops.backup') }}">Details →</a>
+  </div>
+</div>
+
+<div class="adm-panel">
+  <h3>Bald leer (Low Stock)</h3>
+  {% if low_stock %}
+  <table style="width:100%;border-collapse:collapse;font-size:0.88rem;">
+    <thead>
+      <tr style="color:var(--adm-muted);text-align:left;font-size:0.75rem;">
+        <th style="padding:8px 0;">Artikel</th>
+        <th>Bestand</th>
+        <th>Min</th>
+        <th></th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for row in low_stock %}
+      <tr style="border-top:1px solid var(--adm-border);">
+        <td style="padding:10px 0;">{{ row.name }}</td>
+        <td style="color:{% if row.shop <= 0 %}#fca5a5{% elif row.shop < row.min %}#fde047{% else %}inherit{% endif %};">{{ row.shop }}</td>
+        <td style="color:var(--adm-muted);">{{ row.min }}</td>
+        <td style="color:var(--adm-muted);font-size:0.82rem;">{{ row.printer }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <p style="margin:0;color:var(--adm-muted);">Keine kritischen Bestände.</p>
+  {% endif %}
+</div>
+{% endblock %}

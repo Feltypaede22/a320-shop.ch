@@ -1,0 +1,71 @@
+{% extends "admin_base.html" %}
+{% block title %}Retouren{% endblock %}
+
+{% block content %}
+<h2>Retouren-Anmeldungen</h2>
+<p style="color:var(--adm-muted);margin-top:-6px;">
+  Kunden melden Retouren unter <a href="{{ url_for('returns.konto_returns') }}">Shop → Retouren</a> (Lieferschein scannen). Offen: <strong>{{ unread }}</strong>
+  · Bearbeitung über «Retoure bearbeiten» (getrennt von Heute fertigen).
+</p>
+
+<div style="margin-bottom:16px;display:flex;gap:8px;flex-wrap:wrap;">
+  <a class="btn btn-ghost btn-sm" href="{{ url_for('returns.admin_returns') }}">Alle</a>
+  {% for st in statuses %}
+  <a class="btn btn-ghost btn-sm" href="{{ url_for('returns.admin_returns', status=st) }}">{{ status_labels[st] }}</a>
+  {% endfor %}
+</div>
+
+{% if not requests %}
+<p style="color:var(--adm-muted);">Keine Retouren{% if filter_status %} (Filter: {{ status_labels.get(filter_status, filter_status) }}){% endif %}.</p>
+{% else %}
+<table class="shop-table">
+  <thead>
+    <tr>
+      <th>Ref</th>
+      <th>Bestellung</th>
+      <th>Kunde</th>
+      <th>Grund</th>
+      <th>Artikel</th>
+      <th>Status</th>
+      <th>Datum</th>
+      <th></th>
+    </tr>
+  </thead>
+  <tbody>
+    {% for r in requests %}
+    <tr{% if r.admin_unread %} style="background:rgba(245,158,11,0.08);"{% endif %}>
+      <td><strong>{{ r.ref }}</strong>{% if r.admin_unread %} <span style="color:var(--adm-accent);">●</span>{% endif %}</td>
+      <td>
+        <a href="{{ url_for('returns.admin_return_process', order_id=r.order_id) }}">{{ r.order_number }}</a>
+        <div style="font-size:0.75rem;color:var(--adm-muted);">{{ r.order_status }}</div>
+      </td>
+      <td>
+        {{ r.ship_name or r.customer_name or '—' }}<br>
+        <span style="font-size:0.78rem;color:var(--adm-muted);">{{ r.guest_email or r.customer_email or '' }}</span>
+      </td>
+      <td>{{ return_reasons.get(r.reason, r.reason) }}</td>
+      <td style="font-size:0.85rem;">
+        {% for i in r.return_items %}{{ i.name }} ×{{ i.quantity }}{% if not loop.last %}<br>{% endif %}{% endfor %}
+        {% if r.message %}<div style="margin-top:4px;color:var(--adm-muted);">{{ r.message[:120] }}{% if r.message|length > 120 %}…{% endif %}</div>{% endif %}
+        {% if r.photos %}<div style="margin-top:4px;color:var(--adm-accent);">📷 {{ r.photos|length }} Foto{% if r.photos|length != 1 %}s{% endif %}</div>{% endif %}
+        {% if r.status == 'awaiting_return' and r.pending_refund_chf %}
+        <div style="margin-top:4px;color:#86efac;">⏳ {{ r.pending_refund_chf|chf }} CHF wartet auf Rücksendung</div>
+        {% endif %}
+      </td>
+      <td>{{ status_labels.get(r.status, r.status) }}</td>
+      <td style="font-size:0.8rem;white-space:nowrap;">{{ r.created_at[:16] }}</td>
+      <td style="white-space:nowrap;">
+        <a class="btn btn-amber btn-sm" href="{{ url_for('returns.admin_return_process', order_id=r.order_id) }}">Bearbeiten</a>
+        {% if r.admin_unread %}
+        <form action="{{ url_for('returns.admin_return_seen', request_id=r.id) }}" method="post" style="display:inline;">
+          <input type="hidden" name="next" value="{{ request.path }}">
+          <button type="submit" class="btn btn-ghost btn-sm">Gelesen</button>
+        </form>
+        {% endif %}
+      </td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% endif %}
+{% endblock %}

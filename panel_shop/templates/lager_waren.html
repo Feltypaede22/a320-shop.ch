@@ -1,0 +1,129 @@
+{% extends "admin_base.html" %}
+{% block title %}Waren Ein- und Ausgang{% endblock %}
+
+{% block extra_css %}
+<style>
+  .lager-head { display:flex; justify-content:space-between; align-items:flex-end; gap:16px; flex-wrap:wrap; margin-bottom:16px; }
+  .lager-head p { margin:0; color:var(--adm-muted); max-width:640px; }
+  .waren-grid {
+    display:grid;
+    grid-template-columns: 1.2fr 0.8fr;
+    gap:16px;
+    margin-bottom:20px;
+  }
+  @media (max-width: 980px) { .waren-grid { grid-template-columns: 1fr; } }
+  .scan-box {
+    background: #0b1220;
+    border: 1px solid #1e3a5f;
+    border-radius: 12px;
+    padding: 20px 22px 18px;
+    margin: 0;
+  }
+  .scan-box h3 { color: #93c5fd; margin: 0 0 12px; }
+  .scan-input {
+    font-size: 1.35rem !important;
+    font-family: ui-monospace, Consolas, monospace;
+    letter-spacing: 0.04em;
+    width: min(100%, 480px);
+    padding: 14px 16px !important;
+  }
+  .mode-toggle label {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    margin-right: 16px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .mode-in { color: #86efac; }
+  .mode-out { color: #fca5a5; }
+  .lager-hint { font-size: 0.85rem; color: #94a3b8; margin: 12px 0 0; line-height: 1.5; }
+  .new-code { border-color: var(--adm-accent); }
+  .scan-toast.ok { background: #142a1a; color: #86efac; }
+  .scan-toast.err { background: #2a1414; color: #fca5a5; }
+  .scan-toast {
+    margin-top: 12px;
+    padding: 10px 12px;
+    border-radius: 8px;
+    font-weight: 600;
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="lager-head">
+  <div>
+    <h2 style="margin:0 0 6px;">Waren Ein- und Ausgang</h2>
+    <p>Hier scannen: Wareneingang oder Ausgang. Bestände und Barcodes siehst du unter Lager Bestand.</p>
+  </div>
+  <div>
+    <a class="btn btn-ghost" href="{{ url_for('lager.dashboard') }}">Lager Bestand</a>
+    <a class="btn btn-ghost" href="{{ url_for('lager.station') }}">Scanner-Fenster</a>
+    <a class="btn btn-ghost" href="{{ url_for('lager.history') }}">Historie</a>
+  </div>
+</div>
+
+<div class="waren-grid">
+  <div class="scan-box" data-lager-tab="all">
+    <h3>Scannen</h3>
+    <form action="{{ url_for('lager.scan') }}" method="post" class="inline-form" id="scan-form" autocomplete="off">
+      <label class="mode-toggle mode-out"><input type="radio" name="mode" value="out" {% if scan_mode != 'in' %}checked{% endif %}> Ausgang</label>
+      <label class="mode-toggle mode-in"><input type="radio" name="mode" value="in" {% if scan_mode == 'in' %}checked{% endif %}> Wareneingang</label>
+      <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:12px;">
+        <input type="number" id="scan-qty" name="qty" min="1" max="99999" value="1" title="Stück auf einmal" style="width:96px;">
+        <input class="scan-input" id="scan-barcode" type="text" name="barcode" placeholder="Barcode scannen …" autofocus required>
+        <button type="submit" class="btn btn-amber">Buchen</button>
+      </div>
+    </form>
+    <div id="scan-toast" class="scan-toast" hidden></div>
+    <p class="lager-hint">Menge setzen, dann 1× scannen. Beispiel: 100 LEDs = Menge 100 + Wareneingang + einmal Scan. Alltag: Menge 1 und Ausgang.</p>
+  </div>
+
+  <div class="adm-panel{% if unknown_barcode %} new-code{% endif %}" style="margin:0;">
+    <h3>{% if unknown_barcode %}Unbekannter Code — anlegen{% else %}Neues Teil anlegen{% endif %}</h3>
+    <form action="{{ url_for('lager.create_part') }}" method="post">
+      <input type="hidden" name="next" value="waren">
+      <p><label>Kategorie<br>
+        <select name="category" required style="width:100%;">
+          {% for key, label in lager_tabs %}
+          <option value="{{ key }}" {% if key == 'sonstiges' %}selected{% endif %}>{{ label }}</option>
+          {% endfor %}
+        </select>
+      </label></p>
+      <p><label>Barcode (leer = automatisch SP…)<br>
+        <input type="text" name="barcode" placeholder="SP000001" value="{{ unknown_barcode }}" style="width:100%;">
+      </label></p>
+      <p><label>Name<br>
+        <input type="text" name="name" placeholder="z. B. Damper M4" required style="width:100%;">
+      </label></p>
+      <p><label>Startbestand<br>
+        <input type="number" name="qty" min="0" value="0" style="width:120px;">
+      </label></p>
+      <button type="submit" class="btn btn-amber">Speichern + Etikett</button>
+    </form>
+  </div>
+</div>
+
+{% if last_moves %}
+<div class="adm-panel">
+  <h3>Letzte Buchungen</h3>
+  <table>
+    <thead><tr><th>Zeit</th><th>Teil</th><th>Änderung</th><th>Danach</th></tr></thead>
+    <tbody>
+      {% for m in last_moves %}
+      <tr>
+        <td>{{ m.created_at }}</td>
+        <td>{{ m.part_name }}</td>
+        <td>{% if m.delta > 0 %}+{% endif %}{{ m.delta }}</td>
+        <td>{{ m.qty_after }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endif %}
+{% endblock %}
+
+{% block extra_js %}
+<script src="{{ url_for('static', filename='lager_scan.js') }}"></script>
+{% endblock %}

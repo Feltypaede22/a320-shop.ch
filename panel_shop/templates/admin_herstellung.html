@@ -1,0 +1,163 @@
+{% extends "admin_base.html" %}
+{% block title %}Herstellung{% endblock %}
+
+{% block extra_css %}
+<style>
+  .mfg-admin textarea { width: 100%; min-height: 120px; }
+  .mfg-admin input[type="text"], .mfg-admin input[type="number"] { width: 100%; max-width: 420px; }
+  .mfg-grid-admin {
+    display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 12px; margin-top: 12px;
+  }
+  .mfg-thumb {
+    background: #151821; border: 1px solid var(--adm-border); border-radius: 10px; padding: 8px;
+  }
+  .mfg-thumb img { width: 100%; aspect-ratio: 4/3; object-fit: cover; border-radius: 6px; display: block; }
+  .mfg-thumb form { margin-top: 8px; }
+  .mfg-thumb input { width: 100%; margin: 4px 0; }
+  .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  @media (max-width: 800px) { .two-col { grid-template-columns: 1fr; } }
+</style>
+{% endblock %}
+
+{% block content %}
+<h2>Herstellung</h2>
+<p style="margin-top:-6px;color:var(--adm-muted);max-width:820px;">
+  Infotext und Galerien für die Shop-Seite
+  <a href="{{ url_for('shop_herstellung') }}" target="_blank">/herstellung</a>.
+  Fotos erscheinen nach Upload sofort im Shop.
+</p>
+
+<div class="adm-panel mfg-admin" style="margin-bottom:22px;">
+  <h3 style="margin-top:0;">Infotext (was hergestellt wird)</h3>
+  <form method="post">
+    <input type="hidden" name="action" value="save_intro">
+    <div class="two-col">
+      <div>
+        <label>Titel DE</label>
+        <input type="text" name="title_de" value="{{ settings.title_de or '' }}">
+      </div>
+      <div>
+        <label>Titel EN</label>
+        <input type="text" name="title_en" value="{{ settings.title_en or '' }}">
+      </div>
+    </div>
+    <div class="two-col" style="margin-top:10px;">
+      <div>
+        <label>Text DE</label>
+        <textarea name="intro_de">{{ settings.intro_de or '' }}</textarea>
+      </div>
+      <div>
+        <label>Text EN</label>
+        <textarea name="intro_en">{{ settings.intro_en or '' }}</textarea>
+      </div>
+    </div>
+    <p style="margin-top:12px;"><button type="submit" class="btn btn-amber">Infotext speichern</button></p>
+  </form>
+</div>
+
+<div class="adm-panel mfg-admin" style="margin-bottom:22px;">
+  <h3 style="margin-top:0;">Neue Galerie</h3>
+  <form method="post">
+    <input type="hidden" name="action" value="create_gallery">
+    <div class="two-col">
+      <div>
+        <label>Name DE</label>
+        <input type="text" name="title_de" required placeholder="z.B. Laser / Pedestal">
+      </div>
+      <div>
+        <label>Name EN</label>
+        <input type="text" name="title_en" placeholder="e.g. Laser / Pedestal">
+      </div>
+    </div>
+    <div class="two-col" style="margin-top:10px;">
+      <div>
+        <label>Beschreibung DE</label>
+        <textarea name="description_de" style="min-height:70px;"></textarea>
+      </div>
+      <div>
+        <label>Beschreibung EN</label>
+        <textarea name="description_en" style="min-height:70px;"></textarea>
+      </div>
+    </div>
+    <p style="margin-top:12px;"><button type="submit" class="btn btn-amber">Galerie anlegen</button></p>
+  </form>
+</div>
+
+{% for g in galleries %}
+<div class="adm-panel mfg-admin" style="margin-bottom:22px;">
+  <h3 style="margin-top:0;">{{ g.title_de }} <span style="color:var(--adm-muted);font-weight:500;">#{{ g.id }} · {{ g.images|length }} Fotos</span></h3>
+  <form method="post" style="margin-bottom:14px;">
+    <input type="hidden" name="action" value="update_gallery">
+    <input type="hidden" name="gallery_id" value="{{ g.id }}">
+    <div class="two-col">
+      <div>
+        <label>Name DE</label>
+        <input type="text" name="title_de" value="{{ g.title_de }}">
+      </div>
+      <div>
+        <label>Name EN</label>
+        <input type="text" name="title_en" value="{{ g.title_en or '' }}">
+      </div>
+    </div>
+    <div class="two-col" style="margin-top:8px;">
+      <div>
+        <label>Beschreibung DE</label>
+        <textarea name="description_de" style="min-height:70px;">{{ g.description_de or '' }}</textarea>
+      </div>
+      <div>
+        <label>Beschreibung EN</label>
+        <textarea name="description_en" style="min-height:70px;">{{ g.description_en or '' }}</textarea>
+      </div>
+    </div>
+    <p style="margin-top:8px;display:flex;gap:12px;flex-wrap:wrap;align-items:center;">
+      <label><input type="checkbox" name="visible" value="1" {% if g.visible %}checked{% endif %}> im Shop sichtbar</label>
+      <label>Reihenfolge <input type="number" name="sort_order" value="{{ g.sort_order }}" style="width:80px;"></label>
+      <button type="submit" class="btn btn-amber">Galerie speichern</button>
+    </p>
+  </form>
+
+  <form method="post" enctype="multipart/form-data" style="margin-bottom:14px;padding:12px;border:1px dashed var(--adm-border);border-radius:8px;">
+    <input type="hidden" name="action" value="upload_images">
+    <input type="hidden" name="gallery_id" value="{{ g.id }}">
+    <strong>Fotos hochladen</strong>
+    <p style="margin:6px 0;"><input type="file" name="images" accept="image/png,image/jpeg,image/webp,image/gif" multiple required></p>
+    <div class="two-col">
+      <input type="text" name="caption_de" placeholder="Bildtext DE (optional, für alle in diesem Upload)">
+      <input type="text" name="caption_en" placeholder="Caption EN (optional)">
+    </div>
+    <p style="margin:10px 0 0;"><button type="submit" class="btn btn-amber">Hochladen</button></p>
+  </form>
+
+  {% if g.images %}
+  <div class="mfg-grid-admin">
+    {% for img in g.images %}
+    <div class="mfg-thumb">
+      <img src="{{ url_for('static', filename='uploads/' + img.filename) }}" alt="">
+      <form method="post">
+        <input type="hidden" name="action" value="update_image">
+        <input type="hidden" name="image_id" value="{{ img.id }}">
+        <input type="text" name="caption_de" value="{{ img.caption_de or '' }}" placeholder="Text DE">
+        <input type="text" name="caption_en" value="{{ img.caption_en or '' }}" placeholder="Text EN">
+        <input type="number" name="sort_order" value="{{ img.sort_order }}" title="Reihenfolge">
+        <button type="submit" class="btn btn-ghost" style="width:100%;margin-top:4px;">Speichern</button>
+      </form>
+      <form method="post" onsubmit="return confirm('Bild löschen?');">
+        <input type="hidden" name="action" value="delete_image">
+        <input type="hidden" name="image_id" value="{{ img.id }}">
+        <button type="submit" class="btn btn-ghost" style="width:100%;margin-top:4px;color:#fca5a5;">Löschen</button>
+      </form>
+    </div>
+    {% endfor %}
+  </div>
+  {% endif %}
+
+  <form method="post" style="margin-top:14px;" onsubmit="return confirm('Ganze Galerie inkl. Fotos löschen?');">
+    <input type="hidden" name="action" value="delete_gallery">
+    <input type="hidden" name="gallery_id" value="{{ g.id }}">
+    <button type="submit" class="btn btn-ghost" style="color:#fca5a5;">Galerie löschen</button>
+  </form>
+</div>
+{% else %}
+<p style="color:var(--adm-muted);">Noch keine Galerie — oben eine anlegen, dann Fotos hochladen.</p>
+{% endfor %}
+{% endblock %}

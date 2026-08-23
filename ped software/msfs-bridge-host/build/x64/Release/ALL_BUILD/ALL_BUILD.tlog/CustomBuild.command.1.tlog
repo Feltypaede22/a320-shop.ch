@@ -1,0 +1,10 @@
+^C:\USERS\SKYTYCOON\NEUER ORDNER\MSFS-BRIDGE-HOST\CMAKELISTS.TXT
+setlocal
+"C:\Program Files\CMake\bin\cmake.exe" "-SC:/Users/skytycoon/Neuer Ordner/msfs-bridge-host" "-BC:/Users/skytycoon/Neuer Ordner/msfs-bridge-host/build" --check-stamp-file "C:/Users/skytycoon/Neuer Ordner/msfs-bridge-host/build/CMakeFiles/generate.stamp"
+if %errorlevel% neq 0 goto :cmEnd
+:cmEnd
+endlocal & call :cmErrorLevel %errorlevel% & goto :cmDone
+:cmErrorLevel
+exit /b %1
+:cmDone
+if %errorlevel% neq 0 goto :VCEnd

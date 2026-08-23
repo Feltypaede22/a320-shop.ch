@@ -1,0 +1,12 @@
+[platformio]
+default_envs = promicro16
+src_dir = RMP
+
+[env:promicro16]
+platform = atmelavr
+board = sparkfun_promicro16
+framework = arduino
+monitor_speed = 115200
+upload_speed = 57600
+lib_deps =
+    wayoda/LedControl@^1.0.6

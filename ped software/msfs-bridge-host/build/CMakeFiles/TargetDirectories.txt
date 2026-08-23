@@ -1,0 +1,3 @@
+C:/Users/skytycoon/Neuer Ordner/msfs-bridge-host/build/CMakeFiles/fcp-bridge-host.dir
+C:/Users/skytycoon/Neuer Ordner/msfs-bridge-host/build/CMakeFiles/ALL_BUILD.dir
+C:/Users/skytycoon/Neuer Ordner/msfs-bridge-host/build/CMakeFiles/ZERO_CHECK.dir

@@ -1,0 +1,67 @@
+{
+  "_note": "MIP ACCU PRESS — Servos + Backlight. Bridge synct ACCU/BRKL/BRKR + BR (kein Feltypaede).",
+  "project_name": "fenix mip hyd prs",
+  "module_name": "MIP-HYD-PRS",
+  "pilot_seat": "CPT",
+  "seat_label": "MIP — ACCU PRESS",
+  "source_file": "config/mappings/mip_hyd_prs.json",
+  "inputs": [],
+  "outputs": [
+    {
+      "name": "ACCU HYD PRESS",
+      "device": "ACCU",
+      "module": "MIP-HYD-PRS",
+      "source": "(L:A32NX_HYD_BRAKE_ALTN_ACC_PRESS)",
+      "device_type": "Servo",
+      "pin": "ACCU",
+      "transform": "",
+      "compare_if": "",
+      "compare_else": "",
+      "compare_operand": "",
+      "compare_value": "",
+      "active": true
+    },
+    {
+      "name": "BRAKE PRESS LEFT",
+      "device": "BRKL",
+      "module": "MIP-HYD-PRS",
+      "source": "(L:A32NX_HYD_BRAKE_ALTN_LEFT_PRESS)",
+      "device_type": "Servo",
+      "pin": "BRKL",
+      "transform": "",
+      "compare_if": "",
+      "compare_else": "",
+      "compare_operand": "",
+      "compare_value": "",
+      "active": true
+    },
+    {
+      "name": "BRAKE PRESS RIGHT",
+      "device": "BRKR",
+      "module": "MIP-HYD-PRS",
+      "source": "(L:A32NX_HYD_BRAKE_ALTN_RIGHT_PRESS)",
+      "device_type": "Servo",
+      "pin": "BRKR",
+      "transform": "",
+      "compare_if": "",
+      "compare_else": "",
+      "compare_operand": "",
+      "compare_value": "",
+      "active": true
+    },
+    {
+      "name": "ACCU PRESS Backlight",
+      "device": "ACCU-BLT-BRT",
+      "module": "MIP-HYD-PRS",
+      "source": "(L:A_MIP_LIGHTING_INTEG_MAIN) 255 *",
+      "device_type": "Output",
+      "pin": "BR",
+      "transform": "",
+      "compare_if": "",
+      "compare_else": "",
+      "compare_operand": "",
+      "compare_value": "",
+      "active": true
+    }
+  ]
+}

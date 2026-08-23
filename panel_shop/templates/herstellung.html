@@ -1,0 +1,127 @@
+{% extends "shop_base.html" %}
+{% block title %}{{ page.title }} — SkyPanel Store{% endblock %}
+
+{% block extra_css %}
+<style>
+  .mfg-hero {
+    background: linear-gradient(145deg, #0f172a 0%, #1e293b 55%, #334155 100%);
+    color: #f8fafc;
+    border-radius: 16px;
+    padding: 28px 28px 32px;
+    margin-bottom: 28px;
+  }
+  .mfg-hero h1 { margin: 0 0 12px; font-size: clamp(1.6rem, 3vw, 2.1rem); }
+  .mfg-hero p {
+    margin: 0;
+    white-space: pre-line;
+    line-height: 1.55;
+    opacity: 0.92;
+    max-width: 70ch;
+  }
+  .mfg-gallery { margin-bottom: 36px; }
+  .mfg-gallery h2 { margin: 0 0 6px; font-size: 1.25rem; }
+  .mfg-gallery .desc { color: var(--muted); margin: 0 0 14px; max-width: 70ch; }
+  .mfg-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    gap: 12px;
+  }
+  .mfg-card {
+    margin: 0;
+    border-radius: 12px;
+    overflow: hidden;
+    background: #0b1220;
+    border: 1px solid var(--border);
+  }
+  .mfg-card a { display: block; }
+  .mfg-card img {
+    width: 100%;
+    aspect-ratio: 4/3;
+    object-fit: cover;
+    display: block;
+    transition: transform .25s ease;
+  }
+  .mfg-card a:hover img { transform: scale(1.03); }
+  .mfg-card figcaption {
+    padding: 8px 10px 10px;
+    font-size: 0.85rem;
+    color: var(--muted);
+  }
+  .mfg-empty { color: var(--muted); padding: 12px 0; }
+  .lightbox {
+    position: fixed; inset: 0; background: rgba(2,6,23,.88);
+    display: none; align-items: center; justify-content: center;
+    z-index: 80; padding: 24px;
+  }
+  .lightbox.open { display: flex; }
+  .lightbox img { max-width: min(1100px, 96vw); max-height: 90vh; border-radius: 8px; }
+</style>
+{% endblock %}
+
+{% block content %}
+<nav class="cat-tabs" aria-label="Katalog">
+  <a href="{{ url_for('index') }}">{{ t('nav_panels') }}</a>
+  <a href="{{ url_for('shop_mip') }}">{{ t('nav_mip') }}</a>
+  <a href="{{ url_for('shop_3d') }}">{{ t('nav_3d') }}</a>
+  <a href="{{ url_for('shop_zubehoer') }}">{{ t('nav_zubehoer') }}</a>
+  <a href="{{ url_for('shop_pcb') }}">{{ t('nav_pcb') }}</a>
+  <a href="{{ url_for('shop_herstellung') }}" class="active">{{ t('nav_herstellung') }}</a>
+</nav>
+
+<section class="mfg-hero">
+  <h1>{{ page.title }}</h1>
+  <p>{{ page.intro }}</p>
+</section>
+
+{% if not galleries %}
+<p class="mfg-empty">{{ t('mfg_empty') }}</p>
+{% endif %}
+
+{% for g in galleries %}
+<section class="mfg-gallery">
+  <h2>{{ g.title }}</h2>
+  {% if g.description %}<p class="desc">{{ g.description }}</p>{% endif %}
+  {% if g.images %}
+  <div class="mfg-grid">
+    {% for img in g.images %}
+    <figure class="mfg-card">
+      <a href="{{ url_for('static', filename='uploads/' + img.filename) }}" class="js-mfg-zoom" data-caption="{{ img.caption }}">
+        <img src="{{ url_for('static', filename='uploads/' + img.filename) }}" alt="{{ img.caption or g.title }}" loading="lazy">
+      </a>
+      {% if img.caption %}<figcaption>{{ img.caption }}</figcaption>{% endif %}
+    </figure>
+    {% endfor %}
+  </div>
+  {% else %}
+  <p class="mfg-empty">{{ t('mfg_no_photos') }}</p>
+  {% endif %}
+</section>
+{% endfor %}
+
+<div class="lightbox" id="mfg-lightbox" hidden>
+  <img src="" alt="">
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+(function () {
+  var box = document.getElementById('mfg-lightbox');
+  var img = box.querySelector('img');
+  document.querySelectorAll('.js-mfg-zoom').forEach(function (a) {
+    a.addEventListener('click', function (e) {
+      e.preventDefault();
+      img.src = a.getAttribute('href');
+      img.alt = a.dataset.caption || '';
+      box.hidden = false;
+      box.classList.add('open');
+    });
+  });
+  box.addEventListener('click', function () {
+    box.classList.remove('open');
+    box.hidden = true;
+    img.src = '';
+  });
+})();
+</script>
+{% endblock %}

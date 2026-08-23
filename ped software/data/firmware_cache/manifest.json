@@ -1,0 +1,74 @@
+{
+  "Hyd Fuel": {
+    "version": "1.0",
+    "filename": "Hyd Fuel.uf2",
+    "downloaded_at": "2026-08-23T09:16:27.386940+00:00",
+    "release_name": "manifest 2026.08.23",
+    "github_path": "firmware/panels/hyd-fuel/Hyd Fuel.uf2",
+    "source_repo": "Feltypaede22/a320-shop.ch"
+  },
+  "RMP": {
+    "version": "2.0",
+    "filename": "RMP.hex",
+    "downloaded_at": "2026-08-23T09:15:52.999261+00:00",
+    "release_name": "manifest 2026.08.23",
+    "github_path": "firmware/panels/rmp/RMP.hex",
+    "source_repo": "Feltypaede22/a320-shop.ch"
+  },
+  "ACP": {
+    "version": "2.0",
+    "filename": "ACP.hex",
+    "downloaded_at": "2026-08-23T09:15:56.048795+00:00",
+    "release_name": "manifest 2026.08.23",
+    "github_path": "firmware/panels/acp/ACP.hex",
+    "source_repo": "Feltypaede22/a320-shop.ch"
+  },
+  "ATC-TCAS": {
+    "version": "1.0",
+    "filename": "ATC-TCAS.hex",
+    "downloaded_at": "2026-08-23T09:15:56.997591+00:00",
+    "release_name": "manifest 2026.08.23",
+    "github_path": "firmware/panels/atc-tcas/ATC-TCAS.hex",
+    "source_repo": "Feltypaede22/a320-shop.ch"
+  },
+  "PED-ECAM-SW": {
+    "version": "1.0",
+    "filename": "PED-ECAM-SW.hex",
+    "downloaded_at": "2026-08-23T09:16:27.301167+00:00",
+    "release_name": "manifest 2026.08.23",
+    "github_path": "firmware/panels/ped-ecam-sw/PED-ECAM-SW.hex",
+    "source_repo": "Feltypaede22/a320-shop.ch"
+  },
+  "PED-WXR": {
+    "version": "1.0",
+    "filename": "PED-WXR.hex",
+    "downloaded_at": "2026-08-23T09:16:27.310988+00:00",
+    "release_name": "manifest 2026.08.23",
+    "github_path": "firmware/panels/ped-wxr/PED-WXR.hex",
+    "source_repo": "Feltypaede22/a320-shop.ch"
+  },
+  "Chrono": {
+    "version": "1.0",
+    "filename": "Chrono.hex",
+    "downloaded_at": "2026-08-23T09:16:27.318166+00:00",
+    "release_name": "manifest 2026.08.23",
+    "github_path": "firmware/panels/chrono/Chrono.hex",
+    "source_repo": "Feltypaede22/a320-shop.ch"
+  },
+  "MIP-HYD-PRS": {
+    "version": "1.0",
+    "filename": "MIP-HYD-PRS.hex",
+    "downloaded_at": "2026-08-23T09:16:27.324008+00:00",
+    "release_name": "manifest 2026.08.23",
+    "github_path": "firmware/panels/mip-hyd-prs/MIP-HYD-PRS.hex",
+    "source_repo": "Feltypaede22/a320-shop.ch"
+  },
+  "OHP-LIGHT": {
+    "version": "1.0",
+    "filename": "OHP_LIGHT.uf2",
+    "downloaded_at": "2026-08-23T09:16:27.380788+00:00",
+    "release_name": "manifest 2026.08.23",
+    "github_path": "firmware/panels/ohp-light/OHP_LIGHT.uf2",
+    "source_repo": "Feltypaede22/a320-shop.ch"
+  }
+}

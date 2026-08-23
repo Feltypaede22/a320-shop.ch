@@ -1,0 +1,46 @@
+[Unit]
+Description=Home Cockpit Door Display (PySide6)
+After=network-online.target graphical.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=pi
+Group=pi
+WorkingDirectory=/home/pi/cockpit-display
+
+# Grafik-Session (X11 / Wayland auf Raspberry Pi OS Bookworm)
+Environment=DISPLAY=:0
+Environment=WAYLAND_DISPLAY=wayland-0
+Environment=XAUTHORITY=/home/pi/.Xauthority
+Environment=QT_QPA_PLATFORM=xcb
+Environment=PYTHONUNBUFFERED=1
+# Produktiv: Shelly aktiv, keine PC-Bridge auf dem Pi
+Environment=HOME_COCKPIT_OFFLINE=0
+Environment=HOME_COCKPIT_AUTO_BRIDGE=0
+Environment=HOME_COCKPIT_FULLSCREEN=1
+Environment=HOME_COCKPIT_HIDE_CURSOR=1
+# Shelly-IP der Deckenlampe anpassen:
+Environment=SHELLY_IP=192.168.1.50
+Environment=SHELLY_FAN_IP=192.168.1.51
+# LAN-IP des Flusi-PCs (MSFS + Bridge) — EINFUNK vom Pi → COM1
+# Muss zur echten PC-IP passen (ipconfig). Pi-IP: hostname -I
+Environment=FLUSI_PC_IP=192.168.1.106
+Environment=BRIDGE_CMD_HOST=192.168.1.106
+Environment=BRIDGE_CMD_PORT=5006
+Environment=PI_DASHBOARD_IP=192.168.1.118
+Environment=DOOR_DISPLAY_HOSTS=192.168.1.118,127.0.0.1
+
+# Virtuelle Umgebung
+ExecStart=/home/pi/cockpit-display/.venv/bin/python /home/pi/cockpit-display/main.py
+
+Restart=always
+RestartSec=5
+TimeoutStopSec=15
+
+# Optional: Logs
+StandardOutput=journal
+StandardError=journal
+
+[Install]
+WantedBy=graphical.target

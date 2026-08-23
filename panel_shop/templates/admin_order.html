@@ -1,0 +1,151 @@
+{% extends "admin_base.html" %}
+{% block title %}Auftrag {{ order.order_number }}{% endblock %}
+
+{% block extra_css %}
+<style>
+  .work { max-width: 720px; }
+  .big-scan { font-size: 1.35rem !important; font-family: ui-monospace, Consolas, monospace; width: 100%; padding: 14px 16px !important; margin: 8px 0 12px; }
+  .panel { background: var(--adm-surface); border: 1px solid var(--adm-border); border-radius: 12px; padding: 18px 20px; margin-bottom: 16px; }
+  .panel h3 { margin: 0 0 8px; }
+  .muted { color: var(--adm-muted); font-size: 0.88rem; }
+  .ok { color: #86efac; font-weight: 700; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="work">
+<p class="muted" style="margin:0 0 10px;"><a href="{{ url_for('admin_auftraege') }}">← Aufträge</a></p>
+<h2 style="margin:0 0 4px;">{{ order.order_number }} · {{ order.customer_number }}</h2>
+<p class="muted">{{ order.ship_name or order.customer_name }} · {{ order.guest_email or order.customer_email }}<br>
+{{ order.ship_street }}, {{ order.ship_city }}, {{ order.ship_country or '—' }}</p>
+<p><span class="badge badge-status">{{ order.status }}</span>
+  {% if order.tracking_number %} · Sendung <code>{{ order.tracking_number }}</code>{% endif %}
+</p>
+
+
+<div class="panel">
+  <h3>Scanner / Barcode (hier auf dieser Seite)</h3>
+  <p class="muted">Cursor ins Feld, Lieferschein scannen oder Nummer tippen + Enter.</p>
+  <input class="big-scan" id="live-scan" type="text" autocomplete="off" autofocus placeholder="Lieferschein {{ order.job_barcode }}  oder  Post-Sendungsnummer">
+  <div id="scan-msg" class="muted"></div>
+  <p class="muted" style="margin-top:10px;">
+    <strong>Lieferschein-Code</strong> ({{ order.job_barcode }}) = Fertigung, Kunde sieht «In Bearbeitung».<br>
+    <strong>Post-Sendungsnummer</strong> = die Nummer von post.ch (Etikett). Du kannst auch eine eigene Nummer eintippen. Dann sieht der Kunde sie als Tracking.
+  </p>
+</div>
+
+<div class="panel">
+  <h3>1. Papiere</h3>
+  <a class="btn btn-amber" href="{{ url_for('admin_order_lieferschein', order_id=order.id) }}" target="_blank">Lieferschein drucken</a>
+  {% if customs %}
+  <a class="btn btn-amber" href="{{ url_for('admin_order_zoll_pdf', order_id=order.id) }}" target="_blank">Zoll {{ customs.form_type }} (UPU-Formular) drucken</a>
+  <p class="muted" style="margin:10px 0 0;">
+    Das PDF ist das offizielle UPU-Formular CN 22 (74×105 mm, 2 Kleber) bzw. CN 23.
+    Die Post nimmt Warensendungen nur mit elektronischer Deklaration:
+    <a href="https://www.post.ch/de/kundencenter/onlinedienste/vgk/begleitpapiere-kleinwaren-international/info" target="_blank" rel="noopener">Begleitpapiere Kleinwaren International</a>
+    (CN 22 bis 1000 CHF, darüber CN 23). Grüne Papier-CN22 nur noch für Dokumente.
+  </p>
+  {% endif %}
+  <a class="btn btn-ghost" href="{{ url_for('admin_order_rechnung', order_id=order.id) }}">Rechnung</a>
+  <form method="post" action="{{ url_for('lager.doc_print_enqueue', order_id=order.id) }}" style="display:inline;">
+    <input type="hidden" name="next" value="{{ request.path }}">
+    <button type="submit" class="btn btn-ghost">An Canon senden</button>
+  </form>
+  {% if order.job_barcode %}
+  <div style="background:#fff;display:inline-block;padding:8px 12px;border-radius:8px;margin:12px 0 0;vertical-align:middle;">
+    {{ barcode_svg(order.job_barcode, 36, 0.9)|safe }}
+  </div>
+  {% endif %}
+</div>
+
+<div class="panel">
+  <h3>2. Fertigung</h3>
+  {% if order.status == 'Bestätigt' %}
+  <form action="{{ url_for('admin_fertigung_start', order_id=order.id) }}" method="post">
+    <input type="hidden" name="next" value="{{ url_for('admin_order', order_id=order.id) }}">
+    <button class="btn btn-amber" type="submit">Ohne Scanner: In Bearbeitung setzen</button>
+  </form>
+  {% else %}
+  <p class="ok">Kunde sieht: {{ order.status }}</p>
+  {% endif %}
+</div>
+
+<div class="panel">
+  <h3>3. Sendungsnummer (post.ch oder eigene)</h3>
+  <p class="muted">Bei post.ch Paket aufgeben → Nummer vom Etikett hier eintragen. Oder eigene Nummer. Ein Knopf erledigt Tracking + «Versendet».</p>
+  <form action="{{ url_for('admin_order_meta', order_id=order.id) }}" method="post">
+    <input type="text" name="tracking_number" value="{{ order.tracking_number or '' }}" placeholder="z. B. 99.00.123456.12345678" style="width:100%;margin-bottom:8px;" required>
+    <input type="hidden" name="notes" value="{{ order.notes or '' }}">
+    <input type="hidden" name="ship" value="1">
+    <input type="hidden" name="next" value="{{ url_for('admin_order', order_id=order.id) }}">
+    <button class="btn btn-amber" type="submit">Sendung speichern — Kunde sieht Tracking</button>
+  </form>
+</div>
+
+<div class="panel">
+  <h3>Inhalt</h3>
+  <table>
+    <thead><tr><th>Artikel</th><th>Menge</th><th>kg</th><th>CHF</th></tr></thead>
+    <tbody>
+      {% for i in order.lines %}
+      <tr>
+        <td>{{ i.name }}</td>
+        <td>{{ i.quantity }}</td>
+        <td>{{ "%.2f"|format(i.weight_kg or 0) }}</td>
+        <td>{{ ((i.unit_price_chf or 0) * (i.quantity or 1))|chf }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+
+{% if order.status != 'Storniert' %}
+<div class="panel" style="border-color:var(--adm-err);">
+  <h3>Stornieren</h3>
+  <form action="{{ url_for('admin_order_stornieren', order_id=order.id) }}" method="post" onsubmit="return confirm('Auftrag wirklich stornieren? Bestand kommt zurück.');">
+    <input type="hidden" name="next" value="{{ url_for('admin_auftraege') }}">
+    <button type="submit" class="btn btn-danger">Auftrag stornieren</button>
+  </form>
+</div>
+{% endif %}
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+(function () {
+  const input = document.getElementById("live-scan");
+  const msg = document.getElementById("scan-msg");
+  const oid = {{ order.id }};
+  const job = "{{ order.job_barcode }}";
+  if (!input) return;
+  function say(t, ok) {
+    msg.textContent = t;
+    msg.style.color = ok ? "#86efac" : "#fca5a5";
+  }
+  function go(code) {
+    code = String(code || "").replace(/\s+/g, "").trim();
+    if (code.length < 3) return;
+    const isJob = /^K\d+A\d+$/i.test(code) || /^A\d+$/i.test(code) || code.toUpperCase() === job;
+    const url = isJob ? "{{ url_for('admin_fertigung_scan') }}" : "{{ url_for('admin_versand_scan') }}";
+    const body = isJob ? { code: code } : { code: code, pending_id: oid };
+    fetch(url, {
+      method: "POST",
+      headers: { Accept: "application/json", "Content-Type": "application/json" },
+      body: JSON.stringify(body),
+    })
+      .then(function (r) { return r.json().then(function (d) { return { r: r, d: d }; }); })
+      .then(function (pack) {
+        const d = pack.d || {};
+        if (!pack.r.ok || d.ok === false) { say(d.error || "Nicht erkannt", false); return; }
+        say(d.message || "OK", true);
+        setTimeout(function () { window.location.reload(); }, 400);
+      })
+      .catch(function () { say("Netzwerkfehler", false); });
+  }
+  input.addEventListener("keydown", function (e) {
+    if (e.key === "Enter") { e.preventDefault(); go(input.value); input.value = ""; }
+  });
+})();
+</script>
+{% endblock %}

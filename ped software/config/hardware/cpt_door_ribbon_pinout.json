@@ -1,0 +1,27 @@
+{
+  "_source": "Nutzer-Hardware + CPT_DOOR.ino",
+  "_chain": "FO-Panel ──Flachband──► Captain-Panel ──Flachband──► CPT-DOOR (USB, einziger Pro Micro)",
+  "_architecture": {
+    "hub": "CPT-DOOR ist die zentrale Verbindung zu BEIDEN Panels — kein separates Backlight-Kabel.",
+    "captain_fo": "Keine eigenen Backlight-Anschluesse, kein Treiber — alles ueber dasselbe Flachband zur Cockpit-Door.",
+    "door_panel": "Pro Micro + Shift-Register (D14/15/16) + 5916 + PWM D9 — steuert Door UND Capt/FO ueber Flachband",
+    "flachband": "EIN Kabelweg: Poti A0/A1/A2 UND Backlight Enable/PWM muessen auf den Ribbon-Steckern aller 3 PCBs durchgehen (Door ↔ Captain ↔ FO)"
+  },
+  "_verified_2026": "BL-Test: nur CPT-DOOR leuchtet (SR/PWM fehlt auf Ribbon). Poti-Probe COM24: A0~135 A1~732 A2~0 schwimmend, span<15 beim Drehen → Poti-Signal kommt NICHT vom Captain/FO zum Pro Micro.",
+  "door_panel_mcu_pins": {
+    "A0": {"signal": "Capt-Flood Poti", "ribbon": "vom Captain"},
+    "A1": {"signal": "INTEG Poti", "ribbon": "vom Captain"},
+    "A2": {"signal": "Main-Flood PED Poti (rechts)", "ribbon": "vom Captain via FO-Kette"},
+    "D9": {"signal": "PWM Backlight — muss am Door-Ribbon-Stecker Richtung Captain raus"},
+    "D14_D15_D16": {"signal": "SR/5916 Enable — muss am Door-Ribbon-Stecker Richtung Captain raus"},
+    "LED1": {"protocol": "MAQ", "signal": "8 Bits — 0xFF = alle Kanaele (Door + Capt + FO wenn verdrahtet)"}
+  },
+  "ribbon_debug_checklist": [
+    "CPT-DOOR PCB: Gehen D9 + SR/5916-Ausgaenge zum Flachband-Stecker (nicht nur zum lokalen Door-Faceplate)?",
+    "Captain PCB: Ribbon IN (von Door) ↔ Ribbon OUT (zu FO) — alle BL/SR-Pins durchverbunden?",
+    "FO PCB: Ribbon IN — Backlight-LEDs an den Leitungen vom Band?",
+    "Poti funktioniert aber BL nicht → typisch: Ribbon hat ADC+Power, BL-Leitungen auf PCB nicht geroutet",
+    "Bit-Walk: python scripts/cpt_door_bl_test.py COM17 --walk"
+  ],
+  "_software": "Fenix-Bridge + BL-Test senden korrekt LED1=0xFF BL=255 — Problem ist Ribbon-Verdrahtung/Passthrough auf den PCBs."
+}

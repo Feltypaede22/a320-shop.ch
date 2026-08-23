@@ -1,0 +1,18 @@
+{
+  "module_name": "SPEED-BRAKE",
+  "device": "Analog Input",
+  "mapping": "SPD-BRK-ROT",
+  "fenix_lvar": "L:A_FC_SPEEDBRAKE",
+  "fenix_hevents": [
+    "H:PED_SPEEDBRAKE_RETRACT",
+    "H:PED_SPEEDBRAKE_ARM",
+    "H:PED_SPEEDBRAKE_DETENT"
+  ],
+  "raw_retract": null,
+  "raw_full": null,
+  "sim_retract": 0,
+  "sim_full": 3,
+  "invert": false,
+  "quantize_detents": true,
+  "note": "Hall ohne Anschlag: RETRACT und FULL manuell im Tab Speed Brake Kal. speichern. Fenix L:A_FC_SPEEDBRAKE = 0 … 3"
+}

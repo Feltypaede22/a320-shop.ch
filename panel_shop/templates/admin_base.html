@@ -1,0 +1,408 @@
+﻿<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}Admin{% endblock %}</title>
+  <style>
+    :root {
+      --adm-bg: #111318;
+      --adm-sidebar: #0d0f14;
+      --adm-surface: #1a1d24;
+      --adm-border: #2a2f3a;
+      --adm-text: #e4e8ef;
+      --adm-muted: #7a8494;
+      --adm-accent: #f59e0b;
+      --adm-accent-hover: #fbbf24;
+      --adm-ok: #22c55e;
+      --adm-err: #ef4444;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "Segoe UI", system-ui, sans-serif;
+      background: var(--adm-bg);
+      color: var(--adm-text);
+      line-height: 1.5;
+      min-height: 100vh;
+    }
+    a { color: var(--adm-accent); text-decoration: none; }
+    a:hover { color: var(--adm-accent-hover); }
+
+    .admin-layout {
+      display: grid;
+      grid-template-columns: 220px 1fr;
+      min-height: 100vh;
+    }
+    @media (max-width: 768px) {
+      .admin-layout { grid-template-columns: 1fr; }
+      .admin-sidebar { padding: 16px; }
+    }
+
+    .admin-sidebar {
+      background: var(--adm-sidebar);
+      border-right: 1px solid var(--adm-border);
+      padding: 24px 16px;
+    }
+    .admin-badge {
+      display: inline-block;
+      background: var(--adm-accent);
+      color: #111;
+      font-size: 0.65rem;
+      font-weight: 800;
+      letter-spacing: 0.12em;
+      padding: 4px 8px;
+      border-radius: 4px;
+      margin-bottom: 12px;
+    }
+    .admin-sidebar h1 {
+      margin: 0 0 4px;
+      font-size: 1.1rem;
+      font-weight: 700;
+    }
+    .admin-sidebar .sub {
+      font-size: 0.8rem;
+      color: var(--adm-muted);
+      margin-bottom: 28px;
+    }
+    .admin-nav a {
+      display: block;
+      padding: 10px 12px;
+      margin-bottom: 4px;
+      border-radius: 6px;
+      color: var(--adm-muted);
+      font-size: 0.9rem;
+    }
+    .admin-nav a.active,
+    .admin-nav a:hover {
+      background: var(--adm-surface);
+      color: var(--adm-text);
+    }
+    .admin-nav a.active { border-left: 3px solid var(--adm-accent); }
+
+    .admin-nav-group { margin-bottom: 4px; }
+    .admin-nav-group > button {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      width: 100%;
+      padding: 10px 12px;
+      border: none;
+      border-radius: 6px;
+      background: transparent;
+      color: var(--adm-muted);
+      font-size: 0.9rem;
+      font-family: inherit;
+      cursor: pointer;
+      text-align: left;
+    }
+    .admin-nav-group > button:hover,
+    .admin-nav-group.open > button,
+    .admin-nav-group.has-active > button {
+      background: var(--adm-surface);
+      color: var(--adm-text);
+    }
+    .admin-nav-group.has-active > button {
+      border-left: 3px solid var(--adm-accent);
+    }
+    .admin-nav-group > button .chev {
+      font-size: 0.7rem;
+      opacity: 0.75;
+      transition: transform 0.15s ease;
+    }
+    .admin-nav-group.open > button .chev { transform: rotate(90deg); }
+    .admin-nav-sub {
+      display: none;
+      padding: 2px 0 6px 8px;
+    }
+    .admin-nav-group.open .admin-nav-sub { display: block; }
+    .admin-nav-sub a {
+      padding: 8px 12px;
+      font-size: 0.86rem;
+    }
+
+    .admin-content {
+      padding: 28px 32px 48px;
+      max-width: 1280px;
+    }
+    .admin-content h2 {
+      margin: 0 0 20px;
+      font-size: 1.35rem;
+      font-weight: 600;
+    }
+
+    .stat-row {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+      gap: 16px;
+      margin-bottom: 28px;
+    }
+    .stat-card {
+      background: var(--adm-surface);
+      border: 1px solid var(--adm-border);
+      border-radius: 10px;
+      padding: 18px 20px;
+    }
+    .stat-card .label {
+      font-size: 0.75rem;
+      color: var(--adm-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      margin-bottom: 6px;
+    }
+    .stat-card .value {
+      font-size: 1.75rem;
+      font-weight: 700;
+      color: var(--adm-accent);
+    }
+
+    .adm-panel {
+      background: var(--adm-surface);
+      border: 1px solid var(--adm-border);
+      border-radius: 10px;
+      padding: 22px 24px;
+      margin-bottom: 24px;
+    }
+    .adm-panel h3 {
+      margin: 0 0 16px;
+      font-size: 1rem;
+      color: var(--adm-muted);
+      font-weight: 600;
+    }
+
+    .flash {
+      padding: 12px 16px;
+      border-radius: 8px;
+      margin-bottom: 20px;
+      font-size: 0.9rem;
+    }
+    .flash.success { background: #142a1a; border: 1px solid var(--adm-ok); color: #86efac; }
+    .flash.error { background: #2a1414; border: 1px solid var(--adm-err); color: #fca5a5; }
+
+    .btn {
+      display: inline-block;
+      padding: 10px 18px;
+      border: none;
+      border-radius: 6px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      text-decoration: none;
+    }
+    .btn-amber { background: var(--adm-accent); color: #111; }
+    .btn-amber:hover { background: var(--adm-accent-hover); color: #111; }
+    .btn-ghost {
+      background: transparent;
+      color: var(--adm-muted);
+      border: 1px solid var(--adm-border);
+    }
+    .btn-ghost:hover { background: var(--adm-surface); color: var(--adm-text); }
+    .btn-danger {
+      background: #7f1d1d;
+      color: #fecaca;
+      border: 1px solid #ef4444;
+    }
+    .btn-danger:hover { background: #991b1b; color: #fff; }
+    .btn-sm { padding: 6px 10px; font-size: 0.78rem; }
+
+    .badge {
+      display: inline-block;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 600;
+    }
+    .badge-stock { background: #142a1a; color: var(--adm-ok); }
+    .badge-empty { background: #2a1414; color: var(--adm-err); }
+    .badge-status { background: #2a2214; color: var(--adm-accent); }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.88rem;
+    }
+    th, td {
+      padding: 12px 10px;
+      border-bottom: 1px solid var(--adm-border);
+      text-align: left;
+    }
+    th {
+      color: var(--adm-muted);
+      font-weight: 600;
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+    tr:hover td { background: rgba(255,255,255,0.02); }
+
+    select, input[type="number"], input[type="text"], input[type="search"], input[type="file"] {
+      background: var(--adm-bg);
+      border: 1px solid var(--adm-border);
+      color: var(--adm-text);
+      padding: 8px 10px;
+      border-radius: 6px;
+      font-size: 0.88rem;
+    }
+    .inline-form {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+    .thumb-prod {
+      width: 44px; height: 32px; object-fit: cover; border-radius: 4px;
+      vertical-align: middle; margin-right: 6px; border: 1px solid var(--adm-border);
+    }
+    .kunde-modal-bg {
+      display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.55);
+      z-index: 50; align-items: center; justify-content: center; padding: 20px;
+    }
+    .kunde-modal-bg.open { display: flex; }
+    .kunde-modal {
+      background: var(--adm-surface); border: 1px solid var(--adm-border);
+      border-radius: 12px; max-width: 640px; width: 100%; max-height: 86vh;
+      overflow: auto; padding: 20px 22px;
+    }
+    .kunde-modal h3 { margin: 0 0 8px; }
+    .kunde-modal .muted { color: var(--adm-muted); font-size: 0.88rem; margin: 0 0 16px; }
+  </style>
+  {% block extra_css %}{% endblock %}
+</head>
+<body>
+  <div class="admin-layout">
+    <aside class="admin-sidebar">
+      <span class="admin-badge">BACKEND</span>
+      <img src="{{ url_for('static', filename='skypanel-logo.png') }}" alt="SkyPanel" style="display:block;width:100%;max-width:180px;height:auto;border-radius:6px;margin:0 0 10px;">
+      <h1>Panel Shop</h1>
+      <p class="sub">Shop-Verwaltung</p>
+      <nav class="admin-nav">
+        <a href="{{ url_for('admin_ops.dashboard') }}" class="{% if request.endpoint in ['admin_ops.dashboard', 'admin_ops.backup'] %}active{% endif %}">Dashboard</a>
+        <a href="{{ url_for('lager.waren') }}" class="{% if request.endpoint in ['lager.waren', 'lager.scan', 'lager.station'] %}active{% endif %}">Waren Ein- und Ausgang</a>
+        <a href="{{ url_for('lager.dashboard') }}" class="{% if request.endpoint == 'lager.dashboard' or request.endpoint in ['lager.part_detail', 'lager.labels', 'lager.history'] %}active{% endif %}">Lager Bestand</a>
+        <a href="{{ url_for('lager.monthly_reports') }}" class="{% if request.endpoint in ['lager.monthly_reports', 'lager.monthly_report_download'] %}active{% endif %}">Monatsberichte</a>
+        {% set retouren_flow = request.endpoint in ['returns.admin_returns', 'returns.admin_return_process'] %}
+        <a href="{{ url_for('admin_auftraege') }}" class="{% if request.endpoint in ['admin_auftraege', 'admin_versand', 'admin_auftragseingang', 'admin_fertigung'] or (request.endpoint == 'admin_order' and not retouren_flow) %}active{% endif %}">Heute fertigen</a>
+        <a href="{{ url_for('admin') }}" class="{% if request.endpoint == 'admin' %}active{% endif %}">Shop / Lagerverkauf</a>
+        <a href="{{ url_for('admin_coming_soon') }}" class="{% if request.endpoint == 'admin_coming_soon' %}active{% endif %}">Coming Soon</a>
+        <a href="{{ url_for('admin_coupons') }}" class="{% if request.endpoint in ['admin_coupons', 'admin_coupons_create', 'admin_coupons_toggle'] %}active{% endif %}">Gutscheine</a>
+        <a href="{{ url_for('admin_herstellung') }}" class="{% if request.endpoint == 'admin_herstellung' %}active{% endif %}">Herstellung</a>
+        {% set drucker_open = request.endpoint in ['lager.printer_page', 'lager.laser_page', 'lager.doc_print_page', 'lager.label_print_page'] %}
+        <div class="admin-nav-group {% if drucker_open %}open has-active{% endif %}" id="nav-drucker">
+          <button type="button" id="nav-drucker-toggle" aria-expanded="{{ 'true' if drucker_open else 'false' }}">
+            <span>Drucker</span><span class="chev">›</span>
+          </button>
+          <div class="admin-nav-sub">
+            <a href="{{ url_for('lager.printer_page', printer_key='p1s') }}" class="{% if request.endpoint == 'lager.printer_page' and (request.view_args or {}).get('printer_key', 'p1s') == 'p1s' %}active{% endif %}">P1S</a>
+            <a href="{{ url_for('lager.printer_page', printer_key='p1p') }}" class="{% if request.endpoint == 'lager.printer_page' and (request.view_args or {}).get('printer_key') == 'p1p' %}active{% endif %}">P1P</a>
+            <a href="{{ url_for('lager.laser_page') }}" class="{% if request.endpoint == 'lager.laser_page' %}active{% endif %}">K40</a>
+            <a href="{{ url_for('lager.doc_print_page') }}" class="{% if request.endpoint == 'lager.doc_print_page' %}active{% endif %}">Canon</a>
+            <a href="{{ url_for('lager.label_print_page') }}" class="{% if request.endpoint == 'lager.label_print_page' %}active{% endif %}">Versandetikett</a>
+          </div>
+        </div>
+        {% set kunden_open = request.endpoint in ['admin_kunden', 'admin_kunde', 'admin_dokumente', 'admin_dokumente_kunde', 'admin_dokument_file', 'support.admin_support', 'support.admin_support_ticket', 'downloads.admin_downloads', 'returns.admin_returns', 'returns.admin_return_process'] %}
+        <div class="admin-nav-group {% if kunden_open %}open has-active{% endif %}" id="nav-kunden">
+          <button type="button" id="nav-kunden-toggle" aria-expanded="{{ 'true' if kunden_open else 'false' }}">
+            <span>Kunden</span><span class="chev">›</span>
+          </button>
+          <div class="admin-nav-sub">
+            <a href="{{ url_for('admin_kunden') }}" class="{% if request.endpoint in ['admin_kunden', 'admin_kunde'] %}active{% endif %}">Kundenliste</a>
+            <a href="{{ url_for('admin_dokumente') }}" class="{% if request.endpoint in ['admin_dokumente', 'admin_dokumente_kunde', 'admin_dokument_file'] %}active{% endif %}">Lieferscheine &amp; Rechnungen</a>
+            <a href="{{ url_for('downloads.admin_downloads') }}" class="{% if request.endpoint == 'downloads.admin_downloads' %}active{% endif %}">Software-Downloads</a>
+            <a href="{{ url_for('support.admin_support') }}" class="{% if request.endpoint in ['support.admin_support', 'support.admin_support_ticket'] %}active{% endif %}">Support{% if admin_support_unread %} ({{ admin_support_unread }}){% endif %}</a>
+            <a href="{{ url_for('returns.admin_returns') }}" class="{% if request.endpoint in ['returns.admin_returns', 'returns.admin_return_process'] %}active{% endif %}">Retouren{% if admin_returns_unread %} ({{ admin_returns_unread }}){% endif %}</a>
+          </div>
+        </div>
+        <a href="{{ url_for('index') }}">→ Zum Shop</a>
+        {% if admin_logged_in %}
+        <a href="{{ url_for('admin_logout') }}">Abmelden</a>
+        {% endif %}
+      </nav>
+    </aside>
+
+    <div class="admin-content">
+      {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+          {% for category, message in messages %}
+            <div class="flash {{ category }}">{{ message }}</div>
+          {% endfor %}
+        {% endif %}
+      {% endwith %}
+
+      {% block content %}{% endblock %}
+    </div>
+  </div>
+  <div class="kunde-modal-bg" id="kunde-modal" hidden>
+    <div class="kunde-modal">
+      <p style="margin:0 0 8px;text-align:right;"><button type="button" class="btn btn-ghost" id="kunde-modal-close">Schliessen</button></p>
+      <h3 id="kunde-modal-title">Kunde</h3>
+      <p class="muted" id="kunde-modal-meta"></p>
+      <div id="kunde-modal-body">Ladenâ€¦</div>
+    </div>
+  </div>
+  <script>
+  (function () {
+    function wireToggle(groupId, btnId) {
+      const group = document.getElementById(groupId);
+      const btn = document.getElementById(btnId);
+      if (!group || !btn) return;
+      btn.addEventListener('click', function () {
+        const open = group.classList.toggle('open');
+        btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+      });
+    }
+    wireToggle('nav-drucker', 'nav-drucker-toggle');
+    wireToggle('nav-kunden', 'nav-kunden-toggle');
+  })();
+  (function () {
+    const bg = document.getElementById('kunde-modal');
+    const title = document.getElementById('kunde-modal-title');
+    const meta = document.getElementById('kunde-modal-meta');
+    const body = document.getElementById('kunde-modal-body');
+    function close() {
+      bg.classList.remove('open');
+      bg.hidden = true;
+    }
+    document.getElementById('kunde-modal-close').addEventListener('click', close);
+    bg.addEventListener('click', (e) => { if (e.target === bg) close(); });
+    document.addEventListener('click', (e) => {
+      const a = e.target.closest('a.js-kunde-open');
+      if (!a) return;
+      e.preventDefault();
+      const id = a.dataset.kundeId;
+      bg.hidden = false;
+      bg.classList.add('open');
+      title.textContent = 'Kunde';
+      meta.textContent = '';
+      body.textContent = 'Ladenâ€¦';
+      fetch('/admin/api/kunde/' + id)
+        .then(r => r.json())
+        .then(d => {
+          title.textContent = d.name || 'Kunde';
+          meta.textContent = [d.email, d.street, d.city, d.country].filter(Boolean).join(' Â· ');
+          if (!d.orders || !d.orders.length) {
+            body.innerHTML = '<p>Keine Bestellungen.</p>';
+            return;
+          }
+          let html = '<table><thead><tr><th>#</th><th>Bestellt</th><th>Status</th><th></th></tr></thead><tbody>';
+          d.orders.forEach(o => {
+            const lines = (o.lines || []).map(l => l.name + ' Ã—' + l.quantity).join('<br>') || o.product_name;
+            let actions = '<a class="btn btn-amber" href="/admin/bestellung/' + o.id + '">Auftrag</a>';
+            if (o.can_cancel) {
+              actions += ' <form action="/admin/bestellung/' + o.id + '/stornieren" method="post" style="display:inline;" onsubmit="return confirm(\'Auftrag #' + o.id + ' stornieren?\');">' +
+                '<input type="hidden" name="next" value="' + location.pathname + location.search + '">' +
+                '<button type="submit" class="btn btn-danger btn-sm">Stornieren</button></form>';
+            }
+            html += '<tr><td>#' + o.id + '</td><td>' + lines +
+              '<div class="muted">' + (o.created_at || '') + '</div></td><td>' + o.status +
+              '</td><td>' + actions + '</td></tr>';
+          });
+          html += '</tbody></table>';
+          body.innerHTML = html;
+        })
+        .catch(() => { body.textContent = 'Konnte Kundendaten nicht laden.'; });
+    });
+  })();
+  </script>
+  {% block extra_js %}{% endblock %}
+</body>
+</html>

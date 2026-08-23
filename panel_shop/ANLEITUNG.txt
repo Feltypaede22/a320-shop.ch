@@ -1,0 +1,59 @@
+Panel Shop — lokale Installation & Start
+=========================================
+
+Ordner: panel_shop (Flask + SQLite Demo-Shop)
+
+Voraussetzungen
+---------------
+- Python 3.10 oder höher (https://www.python.org/downloads/)
+- Windows PowerShell oder Eingabeaufforderung
+
+Installation (einmalig)
+-----------------------
+1. Öffne PowerShell und wechsle in den Projektordner:
+
+   cd "C:\Users\skytycoon\Desktop\Test ordner\panel_shop"
+
+2. Virtuelle Umgebung anlegen:
+
+   python -m venv venv
+
+3. Virtuelle Umgebung aktivieren:
+
+   .\venv\Scripts\Activate.ps1
+
+   (Falls PowerShell die Ausführung blockiert:
+    Set-ExecutionPolicy -Scope CurrentUser RemoteSigned)
+
+4. Flask installieren:
+
+   pip install -r requirements.txt
+
+Starten
+-------
+Mit aktivierter venv im panel_shop-Ordner:
+
+   python app.py
+
+Im Browser öffnen:
+   Shop:    http://127.0.0.1:5000
+   Admin:   http://127.0.0.1:5000/admin
+
+Alternativ (Doppelklick):
+   start_shop.bat
+
+Funktionen testen
+-----------------
+1. Shop: «Kaufen» klickt → Bestand -1 → Weiterleitung zu /bestellung/<id>
+2. Bei Bestand 0: grauer Button «Ausverkauft» (nicht klickbar)
+3. Admin: Bestand auf 5 setzen, Status ändern (z. B. «Versendet»)
+4. Tracking-URL teilen: http://127.0.0.1:5000/bestellung/1
+
+Datenbank
+---------
+SQLite-Datei: shop.db (wird automatisch erstellt)
+Zum Zurücksetzen: shop.db löschen und app.py erneut starten.
+
+Beenden
+-------
+Im Terminal: Strg+C

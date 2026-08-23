@@ -1,0 +1,9 @@
+<nav class="preview-subnav" aria-label="Vorschau-Navigation">
+  <a href="{{ url_for('preview.hub') }}" class="{% if preview_section == 'hub' %}active{% endif %}">Übersicht</a>
+  <a href="{{ url_for('preview.dashboard') }}" class="{% if preview_section == 'dashboard' %}active{% endif %}">Dashboard</a>
+  <a href="{{ url_for('preview.backup_detail') }}" class="{% if preview_section == 'backup' %}active{% endif %}">PDF-Backup</a>
+  <span class="preview-subnav-sep">Shop</span>
+  <a href="{{ url_for('preview.shop_returns') }}" class="{% if preview_section == 'shop_returns' %}active{% endif %}">Retouren</a>
+  <a href="{{ url_for('preview.shop_faq') }}" class="{% if preview_section == 'shop_faq' %}active{% endif %}">FAQ</a>
+  <a href="{{ url_for('preview.shop_guest_order') }}" class="{% if preview_section == 'shop_guest' %}active{% endif %}">Bestellung finden</a>
+</nav>

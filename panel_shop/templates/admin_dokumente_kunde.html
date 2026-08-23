@@ -1,0 +1,73 @@
+{% extends "admin_base.html" %}
+{% block title %}Dokumente — {{ customer.name }}{% endblock %}
+
+{% block content %}
+<p><a href="{{ url_for('admin_dokumente') }}">← Alle Kunden (Lieferschein &amp; Rechnung)</a></p>
+<h2>{{ customer.name }}</h2>
+<p style="color:var(--adm-muted);">
+  Kundenkonto <code>K{{ '%06d'|format(customer.id) }}</code>
+  · {% if customer.is_guest %}<span style="color:#fbbf24;font-weight:600;">Gast</span>{% else %}<span style="color:#86efac;font-weight:600;">Registriert</span>{% endif %}
+  · {{ customer.email }}<br>
+  Synchron mit dem Shop — nur Dokumente dieses Kontos (<code>K{{ '%06d'|format(customer.id) }}</code>).
+</p>
+
+<div class="adm-panel">
+  <h3>Lieferscheine &amp; Rechnungen</h3>
+  {% if docs %}
+  <table>
+    <thead>
+      <tr>
+        <th>Typ</th>
+        <th>Dateiname</th>
+        <th>Grösse</th>
+        <th>Gespeichert</th>
+        <th></th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for d in docs %}
+      <tr>
+        <td>
+          {% if d.kind == 'lieferschein' %}Lieferschein
+          {% elif d.kind == 'rechnung' %}Rechnung
+          {% else %}PDF{% endif %}
+        </td>
+        <td><code style="font-size:0.78rem;">{{ d.filename }}</code></td>
+        <td>{{ d.size_kb }} KB</td>
+        <td>{{ d.mtime_label }}</td>
+        <td>
+          <a class="btn btn-ghost btn-sm" href="{{ url_for('admin_dokument_file', filename=d.filename) }}" target="_blank">Öffnen</a>
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <p style="margin:0;color:var(--adm-muted);">
+    Noch keine PDFs für diesen Kunden. Nach bezahlter Bestellung erscheinen sie hier automatisch.
+  </p>
+  {% endif %}
+</div>
+
+{% if orders %}
+<div class="adm-panel">
+  <h3>Bestellungen dieses Kunden</h3>
+  <table>
+    <thead><tr><th>#</th><th>Inhalt</th><th>Status</th><th>Direkt</th></tr></thead>
+    <tbody>
+      {% for o in orders %}
+      <tr>
+        <td>#{{ o.id }}</td>
+        <td>{{ o.product_name }}</td>
+        <td>{{ o.status }}</td>
+        <td>
+          <a class="btn btn-ghost btn-sm" href="{{ url_for('admin_order_lieferschein', order_id=o.id) }}" target="_blank">Lieferschein</a>
+          <a class="btn btn-ghost btn-sm" href="{{ url_for('admin_order_rechnung_pdf', order_id=o.id) }}" target="_blank">Rechnung</a>
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endif %}
+{% endblock %}

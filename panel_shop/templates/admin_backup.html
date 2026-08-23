@@ -1,0 +1,102 @@
+{% extends "admin_base.html" %}
+{% block title %}PDF-Backup — Admin{% endblock %}
+
+{% block extra_css %}
+<style>
+  .ops-subnav {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 24px;
+    padding-bottom: 16px;
+    border-bottom: 1px solid var(--adm-border);
+  }
+  .ops-subnav a {
+    padding: 8px 14px;
+    border-radius: 8px;
+    background: var(--adm-surface);
+    border: 1px solid var(--adm-border);
+    color: var(--adm-muted);
+    font-size: 0.88rem;
+    text-decoration: none;
+  }
+  .ops-subnav a:hover, .ops-subnav a.active {
+    color: var(--adm-text);
+    border-color: var(--adm-accent);
+  }
+  .backup-client {
+    display: flex;
+    gap: 16px;
+    align-items: flex-start;
+    padding: 16px 0;
+    border-bottom: 1px solid var(--adm-border);
+  }
+  .backup-client:last-of-type { border-bottom: none; }
+  .backup-icon {
+    width: 44px; height: 44px; border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1.4rem; flex-shrink: 0;
+  }
+  .backup-icon.ok { background: #142a1a; border: 1px solid var(--adm-ok); }
+  .backup-icon.wait { background: #422006; border: 1px solid #eab308; }
+  .backup-meta { font-size: 0.85rem; color: var(--adm-muted); margin-top: 4px; }
+  .kind-badge { font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--adm-muted); }
+</style>
+{% endblock %}
+
+{% block content %}
+{% include "admin/_ops_nav.html" %}
+
+<h2>PDF-Absicherung</h2>
+<p style="margin-top:-8px;color:var(--adm-muted);">Stand: {{ backup.updated }} · Archive nur Raspi + PC, IONOS leer</p>
+
+<div class="adm-panel">
+  <div class="backup-client">
+    <div class="backup-icon {% if backup.raspi.ok %}ok{% else %}wait{% endif %}">{% if backup.raspi.ok %}✓{% else %}!{% endif %}</div>
+    <div>
+      <strong>{{ backup.raspi.name }}</strong>
+      <div class="backup-meta">Zuletzt: {{ backup.raspi.last }} · {{ backup.raspi.detail }}</div>
+    </div>
+  </div>
+  <div class="backup-client">
+    <div class="backup-icon {% if backup.pc.ok %}ok{% else %}wait{% endif %}">{% if backup.pc.ok %}✓{% else %}!{% endif %}</div>
+    <div>
+      <strong>{{ backup.pc.name }}</strong>
+      <div class="backup-meta">Zuletzt: {{ backup.pc.last }} · {{ backup.pc.detail }}</div>
+    </div>
+  </div>
+  <p style="margin:16px 0 0;padding-top:16px;border-top:1px solid var(--adm-border);font-size:0.9rem;">
+    Server-Queue: <strong>{% if backup.queue_pending == 0 and backup.server_empty %}0 ausstehend — IONOS leer ✓{% elif backup.queue_pending == 0 %}0 ausstehend{% else %}{{ backup.queue_pending }} PDF(s) warten{% endif %}</strong>
+  </p>
+</div>
+
+<div class="adm-panel">
+  <h3>Letzte Backup-Jobs</h3>
+  {% if recent_jobs %}
+  <table style="width:100%;border-collapse:collapse;font-size:0.88rem;">
+    <thead>
+      <tr style="color:var(--adm-muted);text-align:left;font-size:0.75rem;">
+        <th style="padding:8px 0;">Art</th>
+        <th>Datei</th>
+        <th>Raspi</th>
+        <th>PC</th>
+        <th>Zeit</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for j in recent_jobs %}
+      <tr style="border-top:1px solid var(--adm-border);">
+        <td style="padding:10px 0;"><span class="kind-badge">{{ j.kind }}</span></td>
+        <td style="max-width:280px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;" title="{{ j.filename }}">{{ j.filename }}</td>
+        <td>{% if j.raspi %}<span style="color:var(--adm-ok);">✓</span>{% else %}<span style="color:#eab308;">—</span>{% endif %}</td>
+        <td>{% if j.pc %}<span style="color:var(--adm-ok);">✓</span>{% else %}<span style="color:#eab308;">offen</span>{% endif %}</td>
+        <td style="color:var(--adm-muted);white-space:nowrap;">{{ j.time }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <p style="margin:0;color:var(--adm-muted);">Noch keine Backup-Jobs.</p>
+  {% endif %}
+</div>
+{% endblock %}

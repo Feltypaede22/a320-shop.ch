@@ -1,0 +1,77 @@
+{% extends "admin_base.html" %}
+{% block title %}{{ customer.name }} — Admin{% endblock %}
+
+{% block content %}
+<p><a href="{{ url_for('admin_kunden') }}">← Alle Kunden</a></p>
+<h2>{{ customer.name }}</h2>
+<p style="color:var(--adm-muted);">
+  Kundenkonto K{{ '%06d'|format(customer.id) }} · {{ customer.email }}<br>
+  {{ customer.street }}<br>{{ customer.city }}<br>{{ customer.country }}
+</p>
+
+<div class="adm-panel">
+  <h3>Lieferscheine & Rechnungen</h3>
+  <p style="color:var(--adm-muted);margin:0 0 12px;font-size:0.9rem;">
+    Nur Dokumente dieses Kundenkontos (Dateiname enthält K{{ '%06d'|format(customer.id) }}).
+  </p>
+  {% if docs %}
+  <table>
+    <thead>
+      <tr><th>Typ</th><th>Dateiname</th><th>Grösse</th><th>Gespeichert</th><th></th></tr>
+    </thead>
+    <tbody>
+      {% for d in docs %}
+      <tr>
+        <td>
+          {% if d.kind == 'lieferschein' %}Lieferschein
+          {% elif d.kind == 'rechnung' %}Rechnung
+          {% else %}PDF{% endif %}
+        </td>
+        <td><code style="font-size:0.78rem;">{{ d.filename }}</code></td>
+        <td>{{ d.size_kb }} KB</td>
+        <td>{{ d.mtime_label }}</td>
+        <td><a class="btn btn-ghost btn-sm" href="{{ url_for('admin_dokument_file', filename=d.filename) }}" target="_blank">Öffnen</a></td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <p style="margin:0;color:var(--adm-muted);">Noch keine PDFs — erscheinen nach bezahlter Bestellung dieses Kunden.</p>
+  {% endif %}
+</div>
+
+<div class="adm-panel">
+  <h3>Bestellungen</h3>
+  {% if orders %}
+  <table>
+    <thead><tr><th>#</th><th>Inhalt</th><th>Land</th><th>Status</th><th>Sendung</th><th>Dokumente</th><th></th></tr></thead>
+    <tbody>
+      {% for o in orders %}
+      <tr>
+        <td>#{{ o.id }}</td>
+        <td>{{ o.product_name }}</td>
+        <td>{{ o.ship_country or '—' }}</td>
+        <td>{{ o.status }}</td>
+        <td style="font-size:0.8rem;">{{ o.tracking_number or '—' }}</td>
+        <td>
+          <a class="btn btn-ghost btn-sm" href="{{ url_for('admin_order_lieferschein', order_id=o.id) }}" target="_blank">Lieferschein</a>
+          <a class="btn btn-ghost btn-sm" href="{{ url_for('admin_order_rechnung_pdf', order_id=o.id) }}" target="_blank">Rechnung</a>
+        </td>
+        <td>
+          <a class="btn btn-amber" href="{{ url_for('admin_order', order_id=o.id) }}">Auftrag</a>
+          {% if o.status != 'Storniert' %}
+          <form action="{{ url_for('admin_order_stornieren', order_id=o.id) }}" method="post" style="display:inline;" onsubmit="return confirm('Auftrag #{{ o.id }} stornieren?');">
+            <input type="hidden" name="next" value="{{ url_for('admin_kunde', customer_id=customer.id) }}">
+            <button type="submit" class="btn btn-danger btn-sm">Stornieren</button>
+          </form>
+          {% endif %}
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <p>Keine Bestellungen.</p>
+  {% endif %}
+</div>
+{% endblock %}

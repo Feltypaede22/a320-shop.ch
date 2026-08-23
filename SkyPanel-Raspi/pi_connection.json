@@ -1,0 +1,12 @@
+{
+  "host": "192.168.1.116",
+  "host_alt": "192.168.1.119",
+  "user": "feltypaede",
+  "port": 22,
+  "auth": "ssh-key (~/.ssh/id_ed25519)",
+  "remote_dir": "~/SkyPanel-Raspi",
+  "fallback_hosts": ["192.168.1.199", "192.168.1.238"],
+  "source": "Desktop/test rasperry/deploy.bat + push_pi_fix_now.py",
+  "deploy_pc": "python a320_shop_deploy/_deploy_pi_bridge.py",
+  "note": "IP kann sich ändern — auf dem Pi: hostname -I. SSH muss aktiv sein (sudo systemctl enable --now ssh)."
+}

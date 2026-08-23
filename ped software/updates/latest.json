@@ -1,0 +1,11 @@
+{
+  "stable": {
+    "version": "0.5.0",
+    "channel": "stable",
+    "mandatory": false,
+    "changelog": "Erste SkyPanel-Version mit Update-System.",
+    "download_url": "",
+    "sha256": "",
+    "size": 0
+  }
+}

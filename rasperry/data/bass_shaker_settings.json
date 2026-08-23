@@ -1,0 +1,34 @@
+{
+  "outputs": [
+    {
+      "name": "Lautsprecher (High Definition Audio Device)",
+      "gain": 100
+    },
+    {
+      "name": null,
+      "gain": 100
+    },
+    {
+      "name": null,
+      "gain": 100
+    }
+  ],
+  "effects": {
+    "apu": {
+      "on": true,
+      "gain": 100
+    },
+    "eng": {
+      "on": true,
+      "gain": 99
+    },
+    "ground": {
+      "on": true,
+      "gain": 100
+    },
+    "touch": {
+      "on": true,
+      "gain": 100
+    }
+  }
+}

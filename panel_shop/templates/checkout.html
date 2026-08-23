@@ -1,0 +1,141 @@
+{% extends "shop_base.html" %}
+{% block title %}Kasse — SkyPanel Store{% endblock %}
+
+{% block extra_css %}
+<style>
+  .co-grid { display: grid; grid-template-columns: 1.2fr 0.8fr; gap: 24px; }
+  @media (max-width: 800px) { .co-grid { grid-template-columns: 1fr; } }
+  label { display: block; font-weight: 600; margin: 12px 0 4px; font-size: 0.88rem; }
+  input, select { width: 100%; padding: 10px 12px; border: 1px solid var(--border); border-radius: 8px; }
+  .pay { margin: 8px 0; }
+  .pay input { width: auto; margin-right: 8px; }
+  .btn-buy { width: 100%; padding: 12px; border: none; border-radius: 10px; background: var(--accent); color: #fff; font-weight: 700; cursor: pointer; }
+  .btn-buy:disabled { opacity: 0.5; cursor: not-allowed; }
+  .co-info {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    margin: 0 0 20px;
+  }
+  @media (max-width: 700px) { .co-info { grid-template-columns: 1fr; } }
+  .co-info .box {
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 14px 16px;
+    background: var(--surface);
+  }
+  .co-info h3 { margin: 0 0 6px; font-size: 0.95rem; }
+  .co-info p { margin: 0; font-size: 0.85rem; color: var(--muted); line-height: 1.45; }
+  .co-info .links { margin-top: 10px; font-size: 0.88rem; display: flex; flex-wrap: wrap; gap: 10px 14px; }
+</style>
+{% endblock %}
+
+{% block content %}
+<h1 class="page-title">{{ t('checkout_title') }}</h1>
+<p class="page-sub">{{ t('checkout_sub') }}</p>
+
+{% if customer %}
+<p class="page-sub" style="color:var(--accent);font-weight:600;">{{ t('checkout_logged_in', name=customer.name) }}</p>
+{% else %}
+<div class="co-info">
+  <div class="box">
+    <h3>{{ t('guest_checkout_title') }}</h3>
+    <p>{{ t('guest_checkout_p') }}</p>
+  </div>
+  <div class="box">
+    <h3>{{ t('account_optional_title') }}</h3>
+    <p>{{ t('account_optional_p') }}</p>
+    <div class="links">
+      <a href="{{ url_for('konto_login', next=url_for('checkout')) }}">{{ t('login_for_checkout') }}</a>
+      <a href="{{ url_for('konto_register', next=url_for('checkout')) }}">{{ t('nav_register') }}</a>
+    </div>
+  </div>
+</div>
+{% endif %}
+
+<div class="co-grid">
+  <form class="card" method="post">
+    <label>{{ t('name') }}</label>
+    <input name="name" required value="{{ customer.name if customer else '' }}">
+    <label>{{ t('email') }}</label>
+    <input name="email" type="email" required value="{{ customer.email if customer else '' }}">
+    <label>{{ t('street') }}</label>
+    <input name="street" required value="{{ customer.street if customer else '' }}">
+    <label>{{ t('city') }}</label>
+    <input name="city" required value="{{ customer.city if customer else '' }}">
+    <label>{{ t('country') }}</label>
+    {% set sel_country = customer.country if customer and customer.country else '' %}
+    <select name="country" id="co-country" required>
+      <option value="" disabled {% if not sel_country %}selected{% endif %}>{{ t('choose_country') }}</option>
+      {% for value, label in country_choices %}
+        <option value="{{ value }}" {% if sel_country == value %}selected{% endif %}>{{ label }}</option>
+      {% endfor %}
+    </select>
+    <div id="co-customs" class="box" style="margin-top:12px;display:none;border:1px solid var(--border);border-radius:10px;padding:12px 14px;background:var(--surface);">
+      <strong>{{ t('customs_box_title') }}</strong>
+      <p style="margin:6px 0 0;font-size:0.85rem;color:var(--muted);line-height:1.45;">
+        {{ t('customs_hint', hs=customs_hs_code) }}
+        {{ t('customs_box_extra') }}
+      </p>
+    </div>
+    <p style="margin-top:16px;font-weight:700;">{{ t('pay_demo') }}</p>
+    {% if cart.total_chf <= 0 %}
+    <label class="pay"><input type="radio" name="payment" value="gratis" required checked> Test / 0 CHF — sofort Auftragseingang</label>
+    {% else %}
+    {% if paypal_ready %}
+    <label class="pay"><input type="radio" name="payment" value="paypal" required checked> {{ t('pay_paypal') }}</label>
+    {% else %}
+    <p style="color:#991b1b;">{{ t('flash_pay_fail') }}</p>
+    {% endif %}
+    {% endif %}
+    <p style="font-size:0.82rem;color:var(--muted);">{{ t('pay_note') }}</p>
+    <label class="pay" style="font-weight:500;margin-top:16px;">
+      <input type="checkbox" name="accept_agb" value="1" required>
+      {{ t('accept_agb') }}
+      (<a href="{{ url_for('agb') }}" target="_blank" rel="noopener">{{ t('legal_agb') }}</a>,
+      <a href="{{ url_for('datenschutz') }}" target="_blank" rel="noopener">{{ t('legal_privacy') }}</a>)
+    </label>
+    <button class="btn-buy" type="submit" {% if cart.total_chf > 0 and not paypal_ready %}disabled{% endif %}>{{ t('place_order') }}</button>
+  </form>
+  <div class="card">
+    <h2 style="margin-top:0;">{{ t('package') }}</h2>
+    {% for line in cart.lines %}
+      <p>{{ line.product|locname }} ×{{ line.qty }} — {{ line.line_chf|chf }} CHF</p>
+    {% endfor %}
+    <p>{{ t('shipping') }} <span id="co-ship">{{ cart.shipping_chf|chf }} CHF</span></p>
+    {% if cart.discount_chf %}
+    <p style="color:var(--ok,#16a34a);">{{ t('coupon_discount') }} ({{ cart.coupon_code }}): -{{ cart.discount_chf|chf }} CHF</p>
+    {% endif %}
+    <p style="font-weight:800;">{{ t('total') }} <span id="co-total">{{ cart.total_chf|chf }} CHF</span></p>
+  </div>
+</div>
+<script>
+(function () {
+  var sel = document.getElementById('co-country');
+  var box = document.getElementById('co-customs');
+  var shipEl = document.getElementById('co-ship');
+  var totalEl = document.getElementById('co-total');
+  if (!sel) return;
+  function syncCustoms() {
+    if (!box) return;
+    var v = (sel.value || '').toLowerCase();
+    var ch = (v === 'schweiz' || v === 'switzerland' || v === 'ch');
+    box.style.display = (!v || ch) ? 'none' : 'block';
+  }
+  function syncShip() {
+    var country = sel.value || '';
+    if (!country || !shipEl || !totalEl) return;
+    fetch('/api/lieferzeit?country=' + encodeURIComponent(country), { headers: { 'Accept': 'application/json' } })
+      .then(function (r) { return r.json(); })
+      .then(function (d) {
+        if (d.cart_shipping_text) shipEl.textContent = d.cart_shipping_text;
+        if (d.cart_total_text) totalEl.textContent = d.cart_total_text;
+      })
+      .catch(function () {});
+  }
+  sel.addEventListener('change', function () { syncCustoms(); syncShip(); });
+  syncCustoms();
+  syncShip();
+})();
+</script>
+{% endblock %}

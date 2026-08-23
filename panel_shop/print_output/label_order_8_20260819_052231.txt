@@ -1,0 +1,28 @@
+================================================
+  VERSANDLABEL (Simulation)
+================================================
+
+Bestellung:     #8
+Sendungsnr.:    99.43.000008.85577808
+Produkt:        A320 FCU Panel
+
+ABSENDER:
+  SkyPanel Store
+  Werkstrasse 12
+  8005 Zürich, Schweiz
+
+EMPFÄNGER:
+  Kunde
+  
+  
+  Schweiz
+
+LIEFERZEIT:     1–2 Werktage (Schweiz (CH))
+                Versandfertig in 24h
+
+ZOLL: Kein CN22/CN23 (Inland Schweiz)
+
+================================================
+Erstellt: 2026-08-19 05:22:31 UTC
+================================================
+Trigger: bestellung

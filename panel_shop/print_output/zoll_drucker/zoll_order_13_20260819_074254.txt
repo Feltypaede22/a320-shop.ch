@@ -1,0 +1,35 @@
+================================================
+  CN22 ZOLLDEKLARATION
+================================================
+
+Bestellung:     #13
+Sendungsnr.:    99.43.000013.69510655
+
+ABSENDER (CH):
+  SkyPanel Store
+  Werkstrasse 12
+  8005 Zürich, Schweiz
+
+EMPFÄNGER:
+  Max Muster
+  Bahnhof 1
+  8000 Zuerich
+  Deutschland
+
+INHALT (automatisch aus Bestellung):
+------------------------------------------------
+  1× RMP (Radio Management Panel)
+     A320 flight-sim pedestal panel (hardware)
+     0.90 kg · 50.00 CHF · HS 9504.5000 · Ursprung CH
+  1× ACP (Audio Control Panel)
+     A320 flight-sim pedestal panel (hardware)
+     0.70 kg · 50.00 CHF · HS 9504.5000 · Ursprung CH
+------------------------------------------------
+Gesamt: 100.00 CHF · 1.60 kg
+Kategorie: Verkauf von Simulator-Hardware
+
+================================================
+Erstellt: 2026-08-19 07:42:54 UTC
+================================================
+Trigger: post_bestaetigt
+Drucker: SkyPanel Zoll

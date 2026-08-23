@@ -1,0 +1,183 @@
+{
+  "project_name": "WXR",
+  "module_name": "PED-WXR",
+  "pilot_seat": "CPT",
+  "seat_label": "Captain — Pedestal WXR",
+  "source_file": "c:\\Users\\skytycoon\\Desktop\\PED-Fenix_WXR.mfproj",
+  "inputs": [
+    {
+      "name": "PED-WX-TILT",
+      "device": "Tilt",
+      "module": "CTRL-WXR",
+      "hardware_name": "Tilt",
+      "action_on": "MSFS2020CustomInputAction | @ 34.1 / 15 - -15 max 15 min (>L:A_WR_TILT)",
+      "action_off": "",
+      "action_left": "",
+      "action_right": "",
+      "device_type": "AnalogInput",
+      "active": true
+    },
+    {
+      "name": "PED-WX-GAIN",
+      "device": "Gain",
+      "module": "CTRL-WXR",
+      "hardware_name": "Gain",
+      "action_on": "MSFS2020CustomInputAction | @ 113.6667 / 5 - -5 max 4 min (>L:A_WR_GAIN)",
+      "action_off": "",
+      "action_left": "",
+      "action_right": "",
+      "device_type": "AnalogInput",
+      "active": true
+    },
+    {
+      "name": "PED-WX-MODE-MAP",
+      "device": "MAP",
+      "module": "CTRL-WXR",
+      "hardware_name": "MAP",
+      "action_on": "MSFS2020CustomInputAction | 4 (>L:S_WR_MODE)",
+      "action_off": "",
+      "action_left": "",
+      "action_right": "",
+      "device_type": "Button",
+      "active": true
+    },
+    {
+      "name": "PED-WX-MODE-WX",
+      "device": "WX",
+      "module": "CTRL-WXR",
+      "hardware_name": "WX",
+      "action_on": "MSFS2020CustomInputAction | 0 (>L:S_WR_MODE)",
+      "action_off": "",
+      "action_left": "",
+      "action_right": "",
+      "device_type": "Button",
+      "active": true
+    },
+    {
+      "name": "PED-WX-MODE-WX-T",
+      "device": "WX+T",
+      "module": "CTRL-WXR",
+      "hardware_name": "WX+T",
+      "action_on": "MSFS2020CustomInputAction | 1 (>L:S_WR_MODE)",
+      "action_off": "",
+      "action_left": "",
+      "action_right": "",
+      "device_type": "Button",
+      "active": true
+    },
+    {
+      "name": "PED-WX-MODE-TURB",
+      "device": "TURB",
+      "module": "CTRL-WXR",
+      "hardware_name": "TURB",
+      "action_on": "MSFS2020CustomInputAction | 2 (>L:S_WR_MODE)",
+      "action_off": "",
+      "action_left": "",
+      "action_right": "",
+      "device_type": "Button",
+      "active": true
+    },
+    {
+      "name": "PED-WX-GCS-Auto",
+      "device": "GCS-Auto",
+      "module": "CTRL-WXR",
+      "hardware_name": "GCS-Auto",
+      "action_on": "",
+      "action_off": "",
+      "action_left": "",
+      "action_right": "",
+      "device_type": "Button",
+      "active": false
+    },
+    {
+      "name": "PED-WX-Multiscan-MAN",
+      "device": "MultiScan-MAN",
+      "module": "CTRL-WXR",
+      "hardware_name": "MultiScan-MAN",
+      "action_on": "",
+      "action_off": "",
+      "action_left": "",
+      "action_right": "",
+      "device_type": "Button",
+      "active": false
+    },
+    {
+      "name": "PED-WX-Multiscan",
+      "device": "MultiScan-AUTO",
+      "module": "CTRL-WXR",
+      "hardware_name": "MultiScan-AUTO",
+      "action_on": "",
+      "action_off": "",
+      "action_left": "",
+      "action_right": "",
+      "device_type": "Button",
+      "active": false
+    },
+    {
+      "name": "PED-WX-PWS-ON",
+      "device": "PWS-Auto",
+      "module": "CTRL-WXR",
+      "hardware_name": "PWS-Auto",
+      "action_on": "MSFS2020CustomInputAction | 1 (>L:S_WR_PRED_WS)",
+      "action_off": "MSFS2020CustomInputAction | 0 (>L:S_WR_PRED_WS)",
+      "action_left": "",
+      "action_right": "",
+      "device_type": "Button",
+      "active": true
+    },
+    {
+      "name": "PED-WX-SYS-1",
+      "device": "SYS-2",
+      "module": "CTRL-WXR",
+      "hardware_name": "SYS-2",
+      "action_on": "",
+      "action_off": "",
+      "action_left": "",
+      "action_right": "",
+      "device_type": "Button",
+      "active": false
+    },
+    {
+      "name": "PED-WX-SYS-2",
+      "device": "SYS-1",
+      "module": "CTRL-WXR",
+      "hardware_name": "SYS-1",
+      "action_on": "",
+      "action_off": "",
+      "action_left": "",
+      "action_right": "",
+      "device_type": "Button",
+      "active": false
+    }
+  ],
+  "outputs": [
+    {
+      "name": "PED-WXR-BLT",
+      "device": "ShiftRegister",
+      "module": "CTRL-WXR",
+      "source": "(L:A_PED_LIGHTING_PEDESTAL) 100 *",
+      "device_type": "ShiftRegister",
+      "pin": "Output 0|Output 1|Output 2|Output 3|Output 4|Output 5",
+      "transform": "",
+      "compare_if": "",
+      "compare_else": "",
+      "compare_operand": "",
+      "compare_value": "",
+      "active": true
+    },
+    {
+      "name": "PED-WXR-BLT-BRT",
+      "device": "Backlight_BRT",
+      "module": "CTRL-WXR",
+      "source": "(L:A_PED_LIGHTING_PEDESTAL) 100 *",
+      "device_type": "Output",
+      "pin": "Backlight_BRT",
+      "transform": "254-$*2.5",
+      "compare_if": "",
+      "compare_else": "",
+      "compare_operand": "",
+      "compare_value": "",
+      "active": true
+    }
+  ]
+}

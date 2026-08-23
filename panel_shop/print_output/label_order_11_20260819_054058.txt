@@ -1,0 +1,35 @@
+================================================
+  VERSANDLABEL (Simulation)
+================================================
+
+Bestellung:     #11
+Sendungsnr.:    99.43.000011.62384947
+Produkt:        RMP (Radio Management Panel)
+
+ABSENDER:
+  SkyPanel Store
+  Werkstrasse 12
+  8005 Zürich, Schweiz
+
+EMPFÄNGER:
+  Kunde
+  
+  
+  England
+
+LIEFERZEIT:     5–9 Werktage (England / UK)
+                Versandfertig in 24h
+VERSANDKOSTEN:  25.- CHF
+
+------------------------------------------------
+ZOLL: CN22 (simuliert)
+  Waren: RMP (Radio Management Panel)
+  Wert:  50.00 CHF
+  Gewicht: 0.90 kg
+  HS-Code: 9504.5000
+  -> Zolldokument DB #4
+
+================================================
+Erstellt: 2026-08-19 05:40:58 UTC
+================================================
+Trigger: bestellung

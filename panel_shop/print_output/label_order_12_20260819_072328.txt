@@ -1,0 +1,29 @@
+================================================
+  VERSANDLABEL (Simulation)
+================================================
+
+Bestellung:     #12
+Sendungsnr.:    99.43.000012.62059236
+Produkt:        RMP (Radio Management Panel) ×1, TCAS Panel ×1
+
+ABSENDER:
+  SkyPanel Store
+  Werkstrasse 12
+  8005 Zürich, Schweiz
+
+EMPFÄNGER:
+  Max Muster
+  Bahnhof 1
+  8000 Zuerich
+  Schweiz
+
+LIEFERZEIT:     1–2 Werktage (Schweiz (CH))
+                Versandfertig in 24h
+VERSANDKOSTEN:  7.50 CHF
+
+ZOLL: Kein CN22/CN23 (Inland Schweiz)
+
+================================================
+Erstellt: 2026-08-19 07:23:28 UTC
+================================================
+Trigger: bestellung

@@ -1,0 +1,112 @@
+{% extends "shop_base.html" %}
+{% block title %}Mein Konto — SkyPanel Store{% endblock %}
+
+{% block content %}
+<h1 class="page-title">{{ t('hello', name=customer.name.split()[0]) }}</h1>
+<p class="page-sub">{{ t('welcome') }}</p>
+
+<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:16px;margin-bottom:28px;">
+  <div class="card" style="margin:0;">
+    <div style="font-size:0.75rem;color:var(--muted);text-transform:uppercase;font-weight:600;">{{ t('orders') }}</div>
+    <div style="font-size:2rem;font-weight:800;color:var(--accent);">{{ orders|length }}{% if customer_order_count > 5 %} / {{ customer_order_count }}{% endif %}</div>
+  </div>
+  <div class="card" style="margin:0;">
+    <div style="font-size:0.75rem;color:var(--muted);text-transform:uppercase;font-weight:600;">Kundennummer</div>
+    <div style="font-size:0.95rem;font-weight:600;margin-top:8px;">{{ customer_number(customer.id) }}</div>
+    <div style="font-size:0.78rem;color:var(--muted);margin-top:6px;">{{ customer.email }}</div>
+  </div>
+  <div class="card" style="margin:0;">
+    <div style="font-size:0.75rem;color:var(--muted);text-transform:uppercase;font-weight:600;">{{ t('country') }}</div>
+    <div style="font-size:0.95rem;font-weight:600;margin-top:8px;">{{ customer.country or '—' }}</div>
+  </div>
+  <div class="card" style="margin:0;">
+    <div style="font-size:0.75rem;color:var(--muted);text-transform:uppercase;font-weight:600;">{{ t('shop_email') }}</div>
+    <div style="font-size:0.95rem;font-weight:600;margin-top:8px;">
+      {{ legal.email }}
+    </div>
+  </div>
+</div>
+
+<div class="card">
+  <h3 style="margin:0 0 16px;font-size:1rem;">{{ t('last_orders') }}</h3>
+  {% if orders %}
+  <table style="width:100%;border-collapse:collapse;font-size:0.9rem;">
+    <thead>
+      <tr style="text-align:left;color:var(--muted);font-size:0.75rem;">
+        <th style="padding:8px 0;border-bottom:1px solid var(--border);">Nr.</th>
+        <th style="padding:8px 0;border-bottom:1px solid var(--border);">Produkt</th>
+        <th style="padding:8px 0;border-bottom:1px solid var(--border);">Status</th>
+        <th style="padding:8px 0;border-bottom:1px solid var(--border);"></th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for o in orders %}
+      <tr>
+        <td style="padding:12px 0;border-bottom:1px solid var(--border);">{{ o.order_number }}</td>
+        <td style="padding:12px 0;border-bottom:1px solid var(--border);">{{ o.product_name }}</td>
+        <td style="padding:12px 0;border-bottom:1px solid var(--border);">
+          <span style="background:var(--accent-soft);color:var(--accent);padding:4px 10px;border-radius:999px;font-size:0.8rem;font-weight:600;">{{ status_label(o.status) }}</span>
+          {% if o.tracking_number %}
+          <div style="font-size:0.78rem;color:var(--muted);margin-top:4px;">{{ o.tracking_number }}</div>
+          {% endif %}
+        </td>
+        <td style="padding:12px 0;border-bottom:1px solid var(--border);">
+          <a href="{{ url_for('bestellung', order_id=o.id) }}">{{ t('open_track') }} →</a>
+          · <a href="{{ url_for('bestellung_rechnung', order_id=o.id) }}">{{ t('print_invoice') }}</a>
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% if customer_order_count > 5 %}
+  <p style="margin-top:16px;"><a href="{{ url_for('konto_bestellungen') }}">Alle {{ customer_order_count }} Bestellungen anzeigen →</a></p>
+  {% endif %}
+  {% else %}
+  <p style="color:var(--muted);">{{ t('no_orders') }} <a href="{{ url_for('index') }}">{{ t('to_shop') }}</a></p>
+  {% endif %}
+</div>
+
+{% if address_complete %}
+<div class="card" style="border-color:#a7f3d0;background:#ecfdf5;">
+  <h3 style="margin:0 0 8px;font-size:1rem;color:#065f46;">✓ {{ t('your_details') }}</h3>
+  <p style="margin:0;color:#065f46;line-height:1.7;">
+    {{ customer.name }}<br>
+    {{ customer.street }}<br>
+    {{ customer.city }}<br>
+    {{ customer.country }}
+    {% if customer.phone %}<br>{{ customer.phone }}{% endif %}
+  </p>
+  <p style="margin:12px 0 0;"><a href="{{ url_for('konto_profil') }}">{{ t('change_details') }} →</a></p>
+</div>
+{% else %}
+<div class="card" style="border-color:#fecaca;background:#fef2f2;">
+  <h3 style="margin:0 0 8px;font-size:1rem;color:#991b1b;">{{ t('details_missing') }}</h3>
+  <p style="margin:0 0 12px;color:#991b1b;">{{ customer.name }}{% if customer.country %} · {{ customer.country }}{% endif %}</p>
+  <p style="margin:0;"><a href="{{ url_for('konto_profil') }}" class="btn-header btn-header-primary" style="display:inline-block;">{{ t('confirm_save_btn') }}</a></p>
+</div>
+{% endif %}
+
+{% if delivery %}
+<div class="card">
+  <h3 style="margin:0 0 8px;font-size:1rem;">{{ t('delivery_title') }}</h3>
+  <p style="margin:0;color:var(--muted);font-size:0.9rem;line-height:1.6;">
+    {{ customer.country or default_country }} · {{ delivery.ready_to_ship }} · {{ t('eta') }}:
+    <strong>{{ delivery.range_text }}</strong> ({{ delivery.label }})
+  </p>
+</div>
+{% endif %}
+
+<div class="card">
+  <h3 style="margin:0 0 8px;font-size:1rem;">{{ t('quick') }}</h3>
+  <p style="margin:0;color:var(--muted);font-size:0.9rem;">
+    <a href="{{ url_for('index') }}">{{ t('new_order') }}</a> ·
+    <a href="{{ url_for('konto_bestellungen') }}">{{ t('nav_orders') }}</a> ·
+    <a href="{{ url_for('downloads.konto_downloads') }}">{{ t('nav_downloads') }}</a> ·
+    <a href="{{ url_for('support.konto_support') }}">{{ t('nav_support') }}</a> ·
+    <a href="{{ url_for('returns.konto_returns') }}">{{ t('nav_returns') }}</a> ·
+    <a href="{{ url_for('konto_profil') }}">{{ t('nav_profile') }}</a> ·
+    <a href="{{ url_for('konto_hilfe') }}">{{ t('nav_help') }}</a> ·
+    <a href="{{ url_for('konto_logout') }}">{{ t('nav_logout') }}</a>
+  </p>
+</div>
+{% endblock %}

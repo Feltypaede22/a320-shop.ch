@@ -1,0 +1,58 @@
+{% extends "admin_base.html" %}
+{% block title %}{{ customs.form_type }} Zoll — {{ order.order_number }}{% endblock %}
+
+{% block extra_css %}
+<style>
+  @media print {
+    .admin-sidebar, .noprint, .admin-badge { display: none !important; }
+    .admin-layout { display: block; }
+    .admin-content { padding: 0; }
+  }
+  .zoll-sheet { background:#fff; color:#111; padding:18px; border:1px solid #ddd; }
+  .zoll-sheet h2 { margin:0 0 8px; }
+  .zoll-sheet table { width:100%; border-collapse:collapse; font-size:0.9rem; }
+  .zoll-sheet td, .zoll-sheet th { border-bottom:1px solid #ddd; padding:6px 4px; text-align:left; }
+</style>
+{% endblock %}
+
+{% block content %}
+<p class="noprint">
+  <button class="btn btn-amber" type="button" onclick="window.print()">Drucken</button>
+  <a class="btn btn-ghost" href="{{ url_for('admin_order_zoll_pdf', order_id=order.id) }}" target="_blank">PDF</a>
+  <a class="btn btn-ghost" href="{{ url_for('admin_order_lieferschein', order_id=order.id) }}" target="_blank">Lieferschein</a>
+</p>
+
+<div class="zoll-sheet">
+  <h2>{{ customs.form_type }} Zolldeklaration / Customs declaration</h2>
+  <p>{{ order.order_number }} · {{ order.customer_number }} · Ursprung CH · Versand aus der Schweiz ins Ausland</p>
+  <p>
+    <strong>Absender</strong><br>
+    {{ legal.operator }} / {{ legal.shop }}<br>
+    {{ legal.street }}<br>
+    {{ legal.city }}, {{ legal.country }}
+  </p>
+  <p>
+    <strong>Empfänger</strong><br>
+    {{ customs.recipient_name }}<br>
+    {{ customs.recipient_street }}<br>
+    {{ customs.recipient_city }}<br>
+    {{ customs.recipient_country }}
+  </p>
+  <table>
+    <thead><tr><th>Inhalt (Bestellung)</th><th>Stk</th><th>kg</th><th>Zollwert CHF</th><th>HS</th></tr></thead>
+    <tbody>
+      {% for i in order.lines %}
+      <tr>
+        <td>{{ i.name }} — A320 Flugsimulator-Hardware, kein Spielzeug</td>
+        <td>{{ i.quantity }}</td>
+        <td>{{ "%.2f"|format(i.weight_kg * i.quantity) }}</td>
+        <td>{{ ((i.customs_value_chf or i.unit_price_chf) * i.quantity)|chf }}</td>
+        <td>{{ i.customs_hs_code or '9504.5000' }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  <p><strong>Total deklariert:</strong> {{ "%.2f"|format(customs.item_value_eur) }} CHF · {{ customs.item_weight_kg }} kg · Kategorie Verkauf von Waren · Ursprung CH</p>
+  <p>Ort/Datum: Zürich ____________ &nbsp;&nbsp; Unterschrift: ____________________</p>
+</div>
+{% endblock %}

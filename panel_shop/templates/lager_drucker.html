@@ -1,0 +1,101 @@
+{% extends "admin_base.html" %}
+{% block title %}{{ printer_label }}{% endblock %}
+
+{% block content %}
+<p><a href="{{ url_for('lager.dashboard') }}">&larr; Lager Bestand</a></p>
+<h2>{{ printer_label }}</h2>
+<p style="margin-top:-8px;color:var(--adm-muted);max-width:820px;">
+  Gleicher Lager-/Shop-Sync wie der andere Bambu — Jobs und Status sind getrennt.
+  Datei-Regel: <code>Name Stückzahl+.stl</code> (z.&nbsp;B. <code>ACP ENCORDER 20+.stl</code>).
+</p>
+
+<p style="display:flex;gap:10px;flex-wrap:wrap;margin:0 0 16px;">
+  {% for key, label in bambu_printers.items() %}
+  <a class="btn {% if key == printer_key %}btn-amber{% else %}btn-ghost{% endif %}"
+     href="{{ url_for('lager.printer_page', printer_key=key) }}">{{ label }}</a>
+  {% endfor %}
+</p>
+
+<div class="stat-row">
+  <div class="stat-card">
+    <div class="label">Verbindung</div>
+    <div class="value" style="{% if printer_online %}color:#86efac{% else %}color:var(--adm-err){% endif %}">
+      {% if printer_online %}Verbunden{% else %}Nicht verbunden{% endif %}
+    </div>
+  </div>
+  <div class="stat-card">
+    <div class="label">Status</div>
+    <div class="value" style="font-size:1.15rem;{% if not printer_online %}color:var(--adm-muted){% elif printer_busy %}color:#fbbf24{% else %}color:#86efac{% endif %}">
+      {% if not printer_online %}—
+      {% elif printer_busy %}Beschäftigt
+      {% else %}Frei
+      {% endif %}
+    </div>
+    {% if printer_online %}
+    <div style="font-size:0.8rem;color:var(--adm-muted);margin-top:4px;">
+      {{ printer.gcode_state or 'IDLE' }}{% if printer_busy and printer.progress is not none %} · {{ printer.progress }}%{% endif %}
+    </div>
+    {% endif %}
+  </div>
+</div>
+
+{% if not printer_online and printer_key == 'p1p' %}
+<div class="adm-panel" style="border-color:#f59e0b;">
+  <h3>P1P noch nicht im WLAN?</h3>
+  <ol style="margin:0;padding-left:1.2rem;color:var(--adm-muted);line-height:1.5;">
+    <li>P1P in der Bambu Handy-App mit dem gleichen WLAN verbinden</li>
+    <li>IP, Access Code und Seriennummer notieren (wie beim P1S)</li>
+    <li>Bridge <code>SkyPanel-P1P</code> starten und Daten eintragen (oder <code>bambu_bridge_p1p.json</code>)</li>
+    <li>Danach erscheint hier «Verbunden» und Buchungen laufen automatisch</li>
+  </ol>
+</div>
+{% endif %}
+
+{% if printer_online and printer.filename %}
+<div class="adm-panel">
+  <h3>Aktuelle Datei</h3>
+  <p style="margin:0;"><code>{{ printer.filename }}</code></p>
+</div>
+{% endif %}
+
+{% if printer.last_booked_detail %}
+<div class="adm-panel">
+  <h3>Letztes Ergebnis</h3>
+  <p style="margin:0;">{{ printer.last_booked_detail }}
+    {% if printer.last_booked_at %}<span style="color:var(--adm-muted);">({{ printer.last_booked_at }})</span>{% endif %}
+  </p>
+</div>
+{% endif %}
+
+<div class="adm-panel">
+  <h3>Test-Buchung (ohne Drucker)</h3>
+  <form method="post" action="{{ url_for('lager.printer_test_book', printer_key=printer_key) }}" class="inline-form">
+    <input type="text" name="filename" placeholder="Airbus A320 Beleuchtungsknopf 1+.stl" style="min-width:280px;">
+    <button type="submit" class="btn btn-amber">Als {{ printer_label }} buchen</button>
+  </form>
+</div>
+
+{% if jobs %}
+<div class="adm-panel">
+  <h3>Letzte Druck-Ergebnisse · {{ printer_label }}</h3>
+  <table>
+    <thead><tr><th>Zeit</th><th>Datei</th><th>Status</th><th>Ergebnis</th></tr></thead>
+    <tbody>
+      {% for j in jobs[:20] %}
+      <tr>
+        <td>{{ j.created_at }}</td>
+        <td><code>{{ j.filename }}</code></td>
+        <td>
+          {% if j.status == 'booked' %}<span style="color:#86efac;">gebucht</span>
+          {% elif j.status == 'unmatched' %}<span style="color:var(--adm-err);">nicht übernommen</span>
+          {% elif j.status == 'ignored' %}<span style="color:var(--adm-err);">ungültig</span>
+          {% else %}{{ j.status }}{% endif %}
+        </td>
+        <td>{{ j.detail or '—' }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endif %}
+{% endblock %}

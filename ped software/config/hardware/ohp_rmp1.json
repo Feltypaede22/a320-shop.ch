@@ -1,0 +1,84 @@
+{
+  "module_name": "RMP",
+  "power_saving_time": 600,
+  "source_file": "e:\\MSFS\\Dateien msfs\\config mobi\\Ped\\OHP-RMP1 (1).mfmc",
+  "controller": "pro_micro",
+  "boot_splash": {
+    "enabled": true,
+    "text": "Suiss A320",
+    "display": "Frequency",
+    "split": true
+  },
+  "devices": [
+    {
+      "name": "MLS_SEL",
+      "type": "led",
+      "pins": {
+        "pin": "16"
+      }
+    },
+    {
+      "name": "ILS_SEL",
+      "type": "led",
+      "pins": {
+        "pin": "14"
+      }
+    },
+    {
+      "name": "Backlight_BRT",
+      "type": "led",
+      "pins": {
+        "pin": "3"
+      }
+    },
+    {
+      "name": "Freq_SEL",
+      "type": "encoder",
+      "pins": {
+        "pinleft": "7",
+        "pinright": "8",
+        "encodertype": "2"
+      }
+    },
+    {
+      "name": "Freq_SEL-B",
+      "type": "encoder",
+      "pins": {
+        "pinleft": "9",
+        "pinright": "10",
+        "encodertype": "2"
+      }
+    },
+    {
+      "name": "OS-LEDs",
+      "type": "shift_register",
+      "pins": {
+        "latchpin": "4",
+        "clockpin": "5",
+        "datapin": "6",
+        "nummodules": "2"
+      }
+    },
+    {
+      "name": "IS-Keys",
+      "type": "input_shift_register",
+      "pins": {
+        "latchpin": "21",
+        "clockpin": "20",
+        "datapin": "19",
+        "nummodules": "2"
+      }
+    },
+    {
+      "name": "Frequency",
+      "type": "led_module",
+      "pins": {
+        "dinpin": "18",
+        "clspin": "15",
+        "clkpin": "2",
+        "brightness": "11",
+        "nummodules": "2"
+      }
+    }
+  ]
+}

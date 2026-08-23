@@ -1,0 +1,76 @@
+{% extends "admin_base.html" %}
+{% block title %}{{ part.name }} — Lager Bestand{% endblock %}
+
+{% block content %}
+<p><a href="{{ url_for('lager.dashboard') }}">â† Lager Bestand</a></p>
+<h2>{{ part.name }}</h2>
+    <p style="color:var(--adm-muted);margin-top:-10px;">{{ tab_label(part.category or 'sonstiges') }} · Nummer {{ part.barcode }} · jeder Scan = 1 Stück</p>
+
+<div class="stat-card" style="max-width:240px;margin-bottom:20px;">
+  <div class="label">Bestand</div>
+  <div class="value" style="{% if part.qty <= 0 %}color:var(--adm-err){% endif %}">{{ part.qty }}</div>
+</div>
+
+<div class="adm-panel">
+  <h3>Strichcode-Etikett</h3>
+  <div style="background:#fff;display:block;max-width:320px;padding:12px 16px;border-radius:8px;overflow:hidden;">
+    {{ label_svg|safe }}
+  </div>
+  <p style="margin:12px 0 0;">
+    <a class="btn btn-amber" href="{{ url_for('lager.labels', id=part.id) }}">Drucken</a>
+  </p>
+</div>
+
+<div class="adm-panel">
+  <h3>Ändern</h3>
+  <form action="{{ url_for('lager.part_detail', part_id=part.id) }}" method="post">
+    <p><label>Name<br><input type="text" name="name" value="{{ part.name }}" required style="width:min(420px,100%);"></label></p>
+    <p><label>Barcode-Nummer<br><input type="text" name="barcode" value="{{ part.barcode }}" required style="width:min(280px,100%);"></label></p>
+    <p><label>Reiter<br>
+      <select name="category">
+        {% for key, label in lager_tabs %}
+        <option value="{{ key }}" {% if (part.category or 'sonstiges') == key %}selected{% endif %}>{{ label }}</option>
+        {% endfor %}
+      </select>
+    </label></p>
+    <p><label>Druck-Key (für P1S-Datei, z. B. korrys_rmp)<br>
+      <input type="text" name="print_key" value="{{ part.print_key or '' }}" placeholder="leer = aus Name" style="width:min(280px,100%);">
+    </label></p>
+    <p style="color:var(--adm-muted);font-size:0.85rem;margin-top:-8px;">
+      Datei am Drucker / im Ordner: <code>{{ part.name }} 50+.stl</code>
+      · <a href="{{ url_for('lager.printer_page') }}">P1S-Status</a>
+    </p>
+    <p><label>Bestand manuell setzen<br><input type="number" name="adjust_qty" min="0" value="{{ part.qty }}" style="width:100px;"></label></p>
+    <p style="color:var(--adm-muted);font-size:0.85rem;margin-top:-8px;">Zahl eintragen und Speichern — bei verknüpften 3D-Teilen wird der Shop-Bestand mitgezogen.</p>
+    <button type="submit" class="btn btn-amber">Speichern</button>
+  </form>
+</div>
+
+<div class="adm-panel">
+  <h3>Bewegungen</h3>
+  {% if moves %}
+  <table>
+    <thead><tr><th>Zeit</th><th>Î”</th><th>Danach</th></tr></thead>
+    <tbody>
+      {% for m in moves %}
+      <tr>
+        <td>{{ m.created_at }}</td>
+        <td>{% if m.delta > 0 %}+{% endif %}{{ m.delta }}</td>
+        <td>{{ m.qty_after }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+    <p style="color:var(--adm-muted);margin:0;">Noch keine Scans.</p>
+  {% endif %}
+</div>
+
+<div class="adm-panel" style="border-color:var(--adm-err);">
+  <h3>Löschen</h3>
+  <p style="color:var(--adm-muted);">Nur dieses Teil im Lager Bestand — Shop-Artikel bleiben.</p>
+  <form action="{{ url_for('lager.delete_part', part_id=part.id) }}" method="post" onsubmit="return confirm('«{{ part.name }}» wirklich löschen?');">
+    <button type="submit" class="btn btn-danger">Teil löschen</button>
+  </form>
+</div>
+{% endblock %}

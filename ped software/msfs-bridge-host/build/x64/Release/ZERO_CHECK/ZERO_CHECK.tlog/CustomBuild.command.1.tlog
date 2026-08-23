@@ -1,0 +1,10 @@
+^C:\USERS\SKYTYCOON\NEUER ORDNER\MSFS-BRIDGE-HOST\BUILD\CMAKEFILES\48C5C20629C94BB59483C3A09A4CF8A2\GENERATE.STAMP.RULE
+setlocal
+"C:\Program Files\CMake\bin\cmake.exe" "-SC:/Users/skytycoon/Neuer Ordner/msfs-bridge-host" "-BC:/Users/skytycoon/Neuer Ordner/msfs-bridge-host/build" --check-stamp-list CMakeFiles/generate.stamp.list --vs-solution-file "C:/Users/skytycoon/Neuer Ordner/msfs-bridge-host/build/fcp_bridge_host.sln"
+if %errorlevel% neq 0 goto :cmEnd
+:cmEnd
+endlocal & call :cmErrorLevel %errorlevel% & goto :cmDone
+:cmErrorLevel
+exit /b %1
+:cmDone
+if %errorlevel% neq 0 goto :VCEnd

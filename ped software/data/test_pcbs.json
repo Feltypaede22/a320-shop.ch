@@ -1,0 +1,15 @@
+{
+  "boards": [
+    {
+      "id": "bbd9fb0d-95d7-4a88-82e3-f0f48d9322be",
+      "name": "ProtoBoard-v2",
+      "module_name": "ProtoBoard-v2",
+      "source_file": "examples\\prototyping-board.mfmc",
+      "device_count": 50,
+      "serial_port": "",
+      "usb_connected": false,
+      "msfs_active": false,
+      "module_serial": "ProtoBoard-v2"
+    }
+  ]
+}

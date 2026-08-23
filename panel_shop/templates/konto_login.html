@@ -1,0 +1,38 @@
+{% extends "shop_base.html" %}
+{% block title %}{{ t('acct_title') }} — SkyPanel Store{% endblock %}
+
+{% block extra_css %}
+<style>
+  .auth-field { display:block;margin-bottom:6px;font-weight:600;font-size:0.9rem; }
+  .auth-input { width:100%;padding:10px 12px;border:1px solid var(--border);border-radius:8px;margin-bottom:16px;font-size:0.95rem; }
+</style>
+{% endblock %}
+
+{% block content %}
+<h1 class="page-title">{{ t('acct_title') }}</h1>
+<p class="page-sub">{{ t('acct_sub') }}</p>
+
+<div class="card" style="max-width: 440px;">
+  <form method="post">
+    {% if next %}<input type="hidden" name="next" value="{{ next }}">{% endif %}
+    <label class="auth-field">{{ t('email_only') }}</label>
+    <input class="auth-input" type="email" name="email" required autocomplete="email">
+
+    <label class="auth-field">{{ t('pw') }}</label>
+    <input class="auth-input" type="password" name="password" required autocomplete="current-password">
+
+    <button type="submit" class="btn-header btn-header-primary" style="width:100%;padding:12px;border:none;cursor:pointer;border-radius:8px;">
+      {{ t('acct_btn') }}
+    </button>
+  </form>
+  <p style="margin-top:16px;font-size:0.9rem;">
+    <a href="{{ url_for('konto_register', next=next) if next else url_for('konto_register') }}">{{ t('need_account') }}</a>
+  </p>
+  <p style="margin-top:8px;font-size:0.8rem;color:var(--muted);">
+    {{ t('acct_note') }}
+  </p>
+  <p style="margin-top:8px;font-size:0.8rem;">
+    <a href="{{ url_for('checkout') }}">{{ t('continue_as_guest') }} →</a>
+  </p>
+</div>
+{% endblock %}

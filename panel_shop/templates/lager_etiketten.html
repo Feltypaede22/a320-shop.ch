@@ -1,0 +1,59 @@
+﻿<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <title>Etiketten — Lager Bestand</title>
+  <style>
+    body { font-family: "Segoe UI", system-ui, sans-serif; background: #fff; color: #111; margin: 16px; }
+    .toolbar { margin-bottom: 16px; }
+    .toolbar a, .toolbar button {
+      display: inline-block; margin-right: 8px; padding: 8px 14px;
+      background: #f59e0b; color: #111; border: none; border-radius: 6px;
+      font-weight: 700; text-decoration: none; cursor: pointer;
+    }
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 16px; }
+    .label {
+      border: 1px solid #111;
+      padding: 10px 12px 8px;
+      page-break-inside: avoid;
+      border-radius: 4px;
+      overflow: hidden;
+      box-sizing: border-box;
+      max-width: 280px;
+    }
+    .label .name {
+      font-weight: 800;
+      font-size: 0.9rem;
+      margin: 0 0 8px;
+      word-break: break-word;
+    }
+    .label .meta { font-size: 0.72rem; color: #555; margin: 0 0 6px; }
+    .label .svg svg { max-width: 100%; width: 100%; height: auto; display: block; margin: 0 auto; }
+    .empty { color: #666; }
+    @media print {
+      .toolbar { display: none; }
+      body { margin: 8px; }
+      .label { break-inside: avoid; }
+    }
+  </style>
+</head>
+<body>
+  <div class="toolbar">
+    <button type="button" onclick="window.print()">Drucken</button>
+    <a href="{{ url_for('lager.dashboard') }}">Zurück zum Lager</a>
+  </div>
+  {% if not labels %}
+    <p class="empty">Keine Teile zum Drucken.</p>
+  {% else %}
+  <div class="grid">
+    {% for item in labels %}
+    <div class="label">
+      <p class="name">{{ item.part.name }}</p>
+      <p class="meta">{{ tab_label(item.part.category or 'sonstiges') }}</p>
+      <div class="svg">{{ item.svg|safe }}</div>
+    </div>
+    {% endfor %}
+  </div>
+  {% endif %}
+</body>
+</html>

@@ -1,0 +1,107 @@
+{% if current_customer %}
+<div class="sidebar-user-card">
+  <div class="name">{{ current_customer.name }}</div>
+  <div class="email">{{ current_customer.email }}</div>
+  <a href="{{ url_for('konto_profil') }}">{{ t('edit_profile') }}</a>
+</div>
+{% else %}
+<div class="sidebar-user-card">
+  <div class="name">{{ t('guest') }}</div>
+  <div class="email">{{ t('guest_hint') }}</div>
+  <a href="{{ url_for('konto_login') }}">{{ t('login_now') }}</a>
+  <a href="{{ url_for('konto_register') }}" style="display:block;margin-top:4px;">{{ t('signup') }} →</a>
+</div>
+{% endif %}
+
+<div class="sidebar-section">
+  <div class="sidebar-label">{{ t('nav_shop') }}</div>
+  <nav class="sidebar-nav">
+    <a href="{{ url_for('index') }}" {% if request.endpoint == 'index' and (catalog_kind|default('panel')) == 'panel' %}class="active"{% endif %}>
+      <span class="icon">✈</span> {{ t('nav_panels') }}
+    </a>
+    <a href="{{ url_for('shop_mip') }}" {% if request.endpoint == 'shop_mip' %}class="active"{% endif %}>
+      <span class="icon">▣</span> {{ t('nav_mip') }}
+    </a>
+    <a href="{{ url_for('shop_3d') }}" {% if request.endpoint == 'shop_3d' %}class="active"{% endif %}>
+      <span class="icon">🖨</span> {{ t('nav_3d') }}
+    </a>
+    <a href="{{ url_for('shop_zubehoer') }}" {% if request.endpoint == 'shop_zubehoer' %}class="active"{% endif %}>
+      <span class="icon">🔧</span> {{ t('nav_zubehoer') }}
+    </a>
+    <a href="{{ url_for('shop_herstellung') }}" {% if request.endpoint == 'shop_herstellung' %}class="active"{% endif %}>
+      <span class="icon">🏭</span> {{ t('nav_herstellung') }}
+    </a>
+    <a href="{{ url_for('warenkorb') }}" {% if request.endpoint in ['warenkorb','checkout'] %}class="active"{% endif %}>
+      <span class="icon">🛒</span> {{ t('cart') }}
+      {% if cart_count %}<span class="sidebar-badge">{{ cart_count }}</span>{% endif %}
+    </a>
+  </nav>
+</div>
+
+<div class="sidebar-section">
+  <div class="sidebar-label">{{ t('nav_pcb') }}</div>
+  <nav class="sidebar-nav">
+    {% for pid, pname in pcb_nav %}
+    <a href="{{ url_for('produkt', product_id=pid) }}" {% if request.endpoint == 'produkt' and request.view_args and request.view_args.get('product_id') == pid %}class="active"{% endif %}>
+      <span class="icon">▣</span> {{ pname }}
+    </a>
+    {% endfor %}
+  </nav>
+</div>
+
+<div class="sidebar-section">
+  <div class="sidebar-label">{{ t('nav_account') }}</div>
+  <nav class="sidebar-nav">
+    {% if current_customer %}
+    <a href="{{ url_for('konto') }}" {% if request.endpoint == 'konto' %}class="active"{% endif %}>
+      <span class="icon">👤</span> {{ t('nav_overview') }}
+    </a>
+    <a href="{{ url_for('konto_bestellungen') }}" {% if request.endpoint == 'konto_bestellungen' %}class="active"{% endif %}>
+      <span class="icon">📋</span> {{ t('nav_orders') }}
+      {% if customer_order_count %}<span class="sidebar-badge">{{ customer_order_count }}</span>{% endif %}
+    </a>
+    <a href="{{ url_for('downloads.konto_downloads') }}" {% if request.endpoint == 'downloads.konto_downloads' %}class="active"{% endif %}>
+      <span class="icon">⬇</span> {{ t('nav_downloads') }}
+    </a>
+    <a href="{{ url_for('support.konto_support') }}" {% if request.endpoint and request.endpoint.startswith('support.konto_') %}class="active"{% endif %}>
+      <span class="icon">💬</span> {{ t('nav_support') }}
+      {% if support_unread %}<span class="sidebar-badge">{{ support_unread }}</span>{% endif %}
+    </a>
+    <a href="{{ url_for('returns.konto_returns') }}" {% if request.endpoint and 'konto_returns' in request.endpoint %}class="active"{% endif %}>
+      <span class="icon">↩</span> {{ t('nav_returns') }}
+      {% if customer_returns_count %}<span class="sidebar-badge">{{ customer_returns_count }}</span>{% endif %}
+    </a>
+    <a href="{{ url_for('konto_profil') }}" {% if request.endpoint == 'konto_profil' %}class="active"{% endif %}>
+      <span class="icon">⚙</span> {{ t('nav_profile') }}
+    </a>
+    <a href="{{ url_for('konto_hilfe') }}" {% if request.endpoint == 'konto_hilfe' %}class="active"{% endif %}>
+      <span class="icon">❓</span> {{ t('nav_help') }}
+    </a>
+    <a href="{{ url_for('bestellung_finden') }}" {% if request.endpoint == 'bestellung_finden' %}class="active"{% endif %}>
+      <span class="icon">🔍</span> {% if lang == 'en' %}Find order{% else %}Bestellung finden{% endif %}
+    </a>
+    <a href="{{ url_for('konto_logout') }}">
+      <span class="icon">↪</span> {{ t('nav_logout') }}
+    </a>
+    {% else %}
+    <a href="{{ url_for('konto_login') }}" {% if request.endpoint == 'konto_login' %}class="active"{% endif %}>
+      <span class="icon">🔑</span> {{ t('login') }}
+    </a>
+    <a href="{{ url_for('konto_register') }}" {% if request.endpoint == 'konto_register' %}class="active"{% endif %}>
+      <span class="icon">✨</span> {{ t('nav_register') }}
+    </a>
+    <a href="{{ url_for('bestellung_finden') }}" {% if request.endpoint == 'bestellung_finden' %}class="active"{% endif %}>
+      <span class="icon">🔍</span> {% if lang == 'en' %}Find order{% else %}Bestellung finden{% endif %}
+    </a>
+    <a href="{{ url_for('konto_login', next=url_for('support.konto_support')) }}">
+      <span class="icon">💬</span> {{ t('nav_support') }}
+    </a>
+    <a href="{{ url_for('returns.konto_returns') }}" {% if request.endpoint and 'konto_returns' in request.endpoint %}class="active"{% endif %}>
+      <span class="icon">↩</span> {{ t('nav_returns') }}
+    </a>
+    <a href="{{ url_for('konto_hilfe') }}" {% if request.endpoint == 'konto_hilfe' %}class="active"{% endif %}>
+      <span class="icon">❓</span> {{ t('nav_help') }}
+    </a>
+    {% endif %}
+  </nav>
+</div>

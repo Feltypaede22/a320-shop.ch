@@ -1,0 +1,42 @@
+﻿{% extends "admin_base.html" %}
+{% block title %}Lager-Historie{% endblock %}
+
+{% block content %}
+<p><a href="{{ url_for('lager.dashboard') }}">â† Lager Bestand</a></p>
+<h2>Lager Bestand — Historie</h2>
+<form method="get" class="inline-form" style="margin-bottom:18px;">
+  <input type="search" name="q" value="{{ search_q }}" placeholder="Name, Barcode, SKU">
+  <button type="submit" class="btn btn-ghost">Filtern</button>
+</form>
+<div class="adm-panel">
+  {% if moves %}
+  <table>
+    <thead>
+      <tr>
+        <th>Zeit</th>
+        <th>Teil</th>
+        <th>Art</th>
+        <th>Î”</th>
+        <th>Danach</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for m in moves %}
+      <tr>
+        <td>{{ m.created_at }}</td>
+        <td>
+          <a href="{{ url_for('lager.part_detail', part_id=m.part_id) }}">{{ m.part_name }}</a>
+          <div style="color:var(--adm-muted);font-size:0.8rem;"><code>{{ m.barcode }}</code></div>
+        </td>
+        <td>{{ m.kind }}</td>
+        <td>{% if m.delta > 0 %}+{% endif %}{{ m.delta }}</td>
+        <td>{{ m.qty_after }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+    <p style="color:var(--adm-muted);margin:0;">Keine Buchungen.</p>
+  {% endif %}
+</div>
+{% endblock %}

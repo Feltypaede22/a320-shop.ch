@@ -1,0 +1,15 @@
+=== ALL ENCOD* PARTS ===
+{'id': 46, 'barcode': 'LS000024', 'sku': 'SHOP-24', 'name': 'ACP Encoder (3D-Druck)', 'location': '', 'qty': 0, 'min_qty': 10, 'notes': '', 'created_at': '2026-08-21 17:56:11 UTC', 'updated_at': '2026-08-21 17:56:11 UTC', 'category': '3d', 'print_key': 'acp_encorder', 'shop_product_id': 24}
+=== PRODUCTS 24 ===
+{'id': 24, 'code': '3D-ACP-ENC', 'name': 'ACP Encoder (3D-Druck)', 'description': '3D-gedruckte Encoder-/Drehknöpfe für das ACP (Audio Control Panel). Im Set: 15 Dreh-Encoder für diesen Preis. Passend zum A320-Pedestal. Encoder-Elektronik nicht enthalten — nur die 3D-Teile.', 'price_eur': 8.0, 'stock': 0, 'customs_weight_kg': 0.04, 'customs_hs_code': '9504.5000', 'customs_value_chf': 8.0, 'visible': 1, 'category': '3d', 'image_file': None, 'coming_soon': 1, 'name_en': 'ACP encoder (3D print)', 'min_stock': 5}
+=== MOVES SCHEMA ===
+[<sqlite3.Row object at 0x7d7a0058b280>, <sqlite3.Row object at 0x7d7a0058b2b0>, <sqlite3.Row object at 0x7d7a0058b430>, <sqlite3.Row object at 0x7d7a0058b4c0>, <sqlite3.Row object at 0x7d7a0058b5e0>, <sqlite3.Row object at 0x7d7a0058b5b0>, <sqlite3.Row object at 0x7d7a0058b6a0>, <sqlite3.Row object at 0x7d7a0058b700>]
+=== LAST MOVES ===
+cols ['id', 'part_id', 'barcode', 'delta', 'qty_after', 'kind', 'note', 'created_at']
+{'id': 36, 'part_id': 10, 'barcode': 'SP000010', 'delta': -1, 'qty_after': 0, 'kind': 'out', 'note': '', 'created_at': '2026-08-21 15:41:36 UTC'}
+{'id': 35, 'part_id': 10, 'barcode': 'SP000010', 'delta': 1, 'qty_after': 1, 'kind': 'in', 'note': '', 'created_at': '2026-08-21 15:41:36 UTC'}
+{'id': 32, 'part_id': 22, 'barcode': 'LS000001', 'delta': 1, 'qty_after': 2, 'kind': 'in', 'note': 'K40 fertig · RMP 1+.svg', 'created_at': '2026-08-20 21:18:29 UTC'}
+{'id': 31, 'part_id': 22, 'barcode': 'LS000001', 'delta': 1, 'qty_after': 1, 'kind': 'in', 'note': 'K40 fertig · RMP 1+.svg', 'created_at': '2026-08-20 21:18:03 UTC'}
+=== PART 45 HISTORY NOTES ===
+
+ERR

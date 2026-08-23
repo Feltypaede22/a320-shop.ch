@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin Login</title>
+  <style>
+    body { font-family: "Segoe UI", sans-serif; background: #111318; color: #e4e8ef; min-height: 100vh; display: flex; align-items: center; justify-content: center; }
+    .box { background: #1a1d24; border: 1px solid #2a2f3a; padding: 28px; border-radius: 12px; width: 360px; }
+    input { width: 100%; padding: 10px; margin: 8px 0 16px; background: #111; border: 1px solid #2a2f3a; color: #fff; border-radius: 8px; box-sizing: border-box; }
+    button { width: 100%; padding: 12px; background: #f59e0b; border: none; border-radius: 8px; font-weight: 700; cursor: pointer; }
+    .flash { background: #2a1414; color: #fca5a5; padding: 10px; border-radius: 8px; margin-bottom: 12px; font-size: 0.88rem; }
+    a { color: #94a3b8; font-size: 0.85rem; }
+  </style>
+</head>
+<body>
+  <div class="box">
+    <p style="letter-spacing:0.12em;font-size:0.7rem;color:#f59e0b;font-weight:800;">BACKEND</p>
+    <h1 style="margin:0 0 8px;font-size:1.2rem;">Admin Login</h1>
+    <p style="color:#7a8494;font-size:0.85rem;">Nur für den Shop-Betreiber.</p>
+    {% if not is_production %}
+    <p style="color:#7a8494;font-size:0.85rem;">Lokal: Passwort <code>skypanel</code></p>
+    {% endif %}
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% for category, message in messages %}
+        <div class="flash">{{ message }}</div>
+      {% endfor %}
+    {% endwith %}
+    <form method="post">
+      <input type="password" name="password" placeholder="Passwort" autofocus>
+      <button type="submit">Anmelden</button>
+    </form>
+    <p><a href="{{ url_for('index') }}">← Shop</a></p>
+  </div>
+</body>
+</html>

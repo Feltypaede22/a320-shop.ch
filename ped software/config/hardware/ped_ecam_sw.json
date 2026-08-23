@@ -1,0 +1,58 @@
+{
+  "module_name": "PED-ECAM-SW",
+  "power_saving_time": 600,
+  "source_file": "e:\\MSFS\\Dateien msfs\\New mobi flight\\ECAM Fenix A320.mfproj",
+  "controller": "pro_micro",
+  "devices": [
+    {
+      "name": "Upper",
+      "type": "analog",
+      "pins": {
+        "pin": "9",
+        "sensitivity": "5"
+      }
+    },
+    {
+      "name": "Lower",
+      "type": "analog",
+      "pins": {
+        "pin": "10",
+        "sensitivity": "5"
+      }
+    },
+    {
+      "name": "ECAM-IN",
+      "type": "input_shift_register",
+      "pins": {
+        "latchpin": "14",
+        "clockpin": "15",
+        "datapin": "16",
+        "nummodules": "4"
+      }
+    },
+    {
+      "name": "ECAM-OUT",
+      "type": "shift_register",
+      "pins": {
+        "latchpin": "2",
+        "clockpin": "3",
+        "datapin": "4",
+        "nummodules": "4"
+      }
+    },
+    {
+      "name": "Backlight-BRT",
+      "type": "led",
+      "pins": {
+        "pin": "6"
+      }
+    },
+    {
+      "name": "Annu-BRT",
+      "type": "led",
+      "pins": {
+        "pin": "5"
+      }
+    }
+  ]
+}

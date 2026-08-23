@@ -1,0 +1,43 @@
+=== sudo -n true && echo SUDO_NOPASS || echo SUDO_NEEDS_PW
+SUDO_NOPASS
+
+=== journalctl -u skypanel-bridge -n 20 --no-pager 2>&1 | tail -20
+Aug 22 15:05:35 PatrickS systemd[1]: Started skypanel-bridge.service - SkyPanel Bridge (P1S/P1P/K40).
+Aug 22 15:05:36 PatrickS python[6657]:   File "/home/feltypaede/SkyPanel-Raspi/bridges/skypanel_hub.py", line 307
+Aug 22 15:05:36 PatrickS python[6657]:     tip = tk.Label(
+Aug 22 15:05:36 PatrickS python[6657]: IndentationError: unexpected indent
+Aug 22 15:05:36 PatrickS systemd[1]: skypanel-bridge.service: Main process exited, code=exited, status=1/FAILURE
+Aug 22 15:05:36 PatrickS systemd[1]: skypanel-bridge.service: Failed with result 'exit-code'.
+Aug 22 15:05:41 PatrickS systemd[1]: skypanel-bridge.service: Scheduled restart job, restart counter is at 2079.
+Aug 22 15:05:41 PatrickS systemd[1]: Started skypanel-bridge.service - SkyPanel Bridge (P1S/P1P/K40).
+Aug 22 15:05:41 PatrickS python[6659]:   File "/home/feltypaede/SkyPanel-Raspi/bridges/skypanel_hub.py", line 307
+Aug 22 15:05:41 PatrickS python[6659]:     tip = tk.Label(
+Aug 22 15:05:41 PatrickS python[6659]: IndentationError: unexpected indent
+Aug 22 15:05:41 PatrickS systemd[1]: skypanel-bridge.service: Main process exited, code=exited, status=1/FAILURE
+Aug 22 15:05:41 PatrickS systemd[1]: skypanel-bridge.service: Failed with result 'exit-code'.
+Aug 22 15:05:46 PatrickS systemd[1]: skypanel-bridge.service: Scheduled restart job, restart counter is at 2080.
+Aug 22 15:05:46 PatrickS systemd[1]: Started skypanel-bridge.service - SkyPanel Bridge (P1S/P1P/K40).
+Aug 22 15:05:46 PatrickS python[6662]:   File "/home/feltypaede/SkyPanel-Raspi/bridges/skypanel_hub.py", line 307
+Aug 22 15:05:46 PatrickS python[6662]:     tip = tk.Label(
+Aug 22 15:05:46 PatrickS python[6662]: IndentationError: unexpected indent
+Aug 22 15:05:46 PatrickS systemd[1]: skypanel-bridge.service: Main process exited, code=exited, status=1/FAILURE
+Aug 22 15:05:46 PatrickS systemd[1]: skypanel-bridge.service: Failed with result 'exit-code'.
+
+=== cat /etc/systemd/system/skypanel-bridge.service 2>/dev/null | head -20
+[Unit]
+Description=SkyPanel Bridge (P1S/P1P/K40)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=feltypaede
+WorkingDirectory=/home/feltypaede/SkyPanel-Raspi/bridges
+Environment=PYTHONUNBUFFERED=1
+ExecStart=/home/feltypaede/SkyPanel-Raspi/.venv/bin/python /home/feltypaede/SkyPanel-Raspi/bridges/skypanel_hub.py --auto
+Restart=always
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target
+

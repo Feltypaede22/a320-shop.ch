@@ -1,0 +1,117 @@
+{
+  "module_name": "LTV-THROTTLE",
+  "controller": "uno",
+  "firmware_version": "1.1",
+  "pdf_reference": "LTV SIM A320 THROTTLE v1.4 — Seiten 30-39",
+  "devices": [
+    {
+      "name": "ThrottlePotLeft",
+      "type": "analog_input",
+      "pin": "A0",
+      "mf_variable": "L:THR_LEFT_POT_RAW",
+      "fenix_output": "L:A_FC_THROTTLE_LEFT_INPUT",
+      "pdf_page": 31
+    },
+    {
+      "name": "ThrottlePotRight",
+      "type": "analog_input",
+      "pin": "A1",
+      "mf_variable": "L:THR_RIGHT_POT_RAW",
+      "fenix_output": "L:A_FC_THROTTLE_RIGHT_INPUT",
+      "pdf_page": 31
+    },
+    {
+      "name": "TrimStepper",
+      "type": "stepper",
+      "pins": { "step": "2", "dir": "3", "enable": "4" },
+      "driver": "EasyDriver A3967",
+      "trim_min": -4000,
+      "trim_max": 13500,
+      "display_scale": "trim_display = -4000 … +13500 (1 Schritt = 1 Display-Einheit)",
+      "pdf_page": 30
+    },
+    {
+      "name": "STEPPER_ENABLE",
+      "type": "led_output",
+      "pin": "4",
+      "aliases": ["AUTOTRIM_MOTOR_DISABLE"],
+      "description": "MobiFlight LED — state 1 = ENABLE aktiv = Motor AUS (Manual Trim am Boden)",
+      "serial_cmd": "{\"device\":\"STEPPER_ENABLE\",\"state\":1}",
+      "pdf_page": 37
+    },
+    {
+      "name": "AUTOTRIM",
+      "type": "sim_output",
+      "description": "state 1 = Autotrim AN → Encoder gesperrt; state 0 = Manual Trim erlaubt",
+      "precondition_encoder": "AUTOTRIM output value == 0",
+      "serial_cmd": "{\"device\":\"AUTOTRIM\",\"state\":0}",
+      "pdf_page": 38
+    },
+    {
+      "name": "TrimEncoder",
+      "type": "encoder",
+      "pins": { "clk": "7", "dt": "8" },
+      "precondition": "AUTOTRIM == 0 und STEPPER_ENABLE LED == 1 (Motor aus)",
+      "pdf_page": 38
+    },
+    {
+      "name": "AT_DISC_L",
+      "type": "button",
+      "pin": "5",
+      "fenix_press": "L:S_FC_AT_DISCONNECT_L",
+      "fenix_release": "L:S_FC_AT_DISCONNECT_L",
+      "pdf_page": 38
+    },
+    {
+      "name": "AT_DISC_R",
+      "type": "button",
+      "pin": "6",
+      "fenix_press": "L:S_FC_AT_DISCONNECT_R",
+      "fenix_release": "L:S_FC_AT_DISCONNECT_R",
+      "pdf_page": 38
+    }
+  ],
+  "detent_virtual_values": {
+    "REVFULL": 0,
+    "REVIDLE": 1,
+    "IDLE": 2,
+    "CLIMB": 3,
+    "FLXMCT": 4,
+    "TOGA": 5
+  },
+  "detent_interpolation_left": {
+    "note": "PDF S.32-35 — Beispielwerte, eigen kalibrieren (auch rechts separat!)",
+    "rows": [
+      {"detent": "REVFULL", "physical_min": 272, "physical_max": 279, "interpolated": 550, "virtual": 0},
+      {"detent": "REVIDLE", "physical_min": 346, "physical_max": 363, "interpolated": 650, "virtual": 1},
+      {"detent": "IDLE", "physical_min": 408, "physical_max": 415, "interpolated": 700, "virtual": 2},
+      {"detent": "CLIMB", "physical_min": 625, "physical_max": 639, "interpolated": 900, "virtual": 3},
+      {"detent": "FLXMCT", "physical_min": 987, "physical_max": 1012, "interpolated": 950, "virtual": 4},
+      {"detent": "TOGA", "physical_min": 1017, "physical_max": 1020, "interpolated": 1020, "virtual": 5}
+    ]
+  },
+  "detent_interpolation_right": {
+    "note": "Kopie links — eigene Pot-Werte pro Hebel eintragen",
+    "rows": [
+      {"detent": "REVFULL", "physical_min": 272, "physical_max": 279, "interpolated": 550, "virtual": 0},
+      {"detent": "REVIDLE", "physical_min": 346, "physical_max": 363, "interpolated": 650, "virtual": 1},
+      {"detent": "IDLE", "physical_min": 408, "physical_max": 415, "interpolated": 700, "virtual": 2},
+      {"detent": "CLIMB", "physical_min": 625, "physical_max": 639, "interpolated": 900, "virtual": 3},
+      {"detent": "FLXMCT", "physical_min": 987, "physical_max": 1012, "interpolated": 950, "virtual": 4},
+      {"detent": "TOGA", "physical_min": 1017, "physical_max": 1020, "interpolated": 1020, "virtual": 5}
+    ]
+  },
+  "trim_indicator_interpolation": {
+    "min": -4000,
+    "max": 13500,
+    "status_field": "trim_display",
+    "sync_cmd": "{\"cmd\":\"trim_sync\",\"target\":0}",
+    "pdf_page": 36
+  },
+  "serial_status_fields": [
+    "pot_l", "pot_r", "thr_left_pot_raw", "thr_right_pot_raw",
+    "input_l", "input_r", "detent_l", "detent_r",
+    "trim", "trim_display", "trim_min", "trim_max",
+    "motor_en", "stepper_enable_led", "autotrim", "encoder_allowed"
+  ]
+}

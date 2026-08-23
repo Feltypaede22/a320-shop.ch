@@ -1,0 +1,297 @@
+{% extends "shop_base.html" %}
+{% block title %}Warenkorb — SkyPanel Store{% endblock %}
+
+{% block extra_css %}
+<style>
+  .cart-page { max-width: 1080px; margin: 0 auto; }
+  .cart-layout {
+    display: grid;
+    grid-template-columns: 1fr 340px;
+    gap: 24px;
+    align-items: start;
+  }
+  @media (max-width: 900px) {
+    .cart-layout { grid-template-columns: 1fr; }
+    .cart-summary { position: static !important; }
+  }
+
+  .cart-items { display: flex; flex-direction: column; gap: 14px; }
+  .cart-item {
+    display: grid;
+    grid-template-columns: 96px 1fr auto;
+    gap: 16px;
+    align-items: center;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 16px 18px;
+    box-shadow: var(--shadow);
+  }
+  @media (max-width: 560px) {
+    .cart-item { grid-template-columns: 72px 1fr; }
+    .cart-item-actions { grid-column: 1 / -1; justify-content: space-between; }
+  }
+  .cart-thumb {
+    width: 96px; height: 72px; border-radius: 10px; overflow: hidden;
+    background: linear-gradient(160deg, #1e293b, #0f172a);
+    border: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: center;
+    color: #94a3b8; font-weight: 800; font-size: 0.65rem; letter-spacing: 0.08em;
+  }
+  .cart-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .cart-item h3 { margin: 0 0 4px; font-size: 1rem; line-height: 1.35; }
+  .cart-item h3 a { color: var(--text); }
+  .cart-item h3 a:hover { color: var(--accent); }
+  .cart-meta { color: var(--muted); font-size: 0.84rem; line-height: 1.45; }
+  .cart-line-price { font-size: 1.05rem; font-weight: 800; color: var(--text); white-space: nowrap; }
+
+  .cart-item-actions {
+    display: flex; align-items: center; gap: 12px; flex-wrap: wrap;
+  }
+  .qty-stepper {
+    display: inline-flex; align-items: center;
+    border: 1px solid var(--border); border-radius: 10px; overflow: hidden;
+    background: #fff;
+  }
+  .qty-stepper button {
+    width: 36px; height: 36px; border: none; background: var(--bg);
+    font-size: 1.1rem; font-weight: 700; cursor: pointer; color: var(--text);
+  }
+  .qty-stepper button:hover { background: var(--accent-soft); color: var(--accent-dark); }
+  .qty-stepper input {
+    width: 44px; height: 36px; border: none; border-left: 1px solid var(--border);
+    border-right: 1px solid var(--border); text-align: center; font-weight: 700;
+    font-size: 0.95rem; padding: 0;
+  }
+  .btn-remove {
+    font-size: 0.82rem; color: var(--muted); background: none; border: none;
+    cursor: pointer; text-decoration: underline; padding: 0;
+  }
+  .btn-remove:hover { color: var(--err); }
+
+  .cart-summary {
+    position: sticky; top: 76px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 22px 22px 20px;
+    box-shadow: var(--shadow);
+  }
+  .cart-summary h2 { margin: 0 0 16px; font-size: 1.15rem; }
+  .sum-row {
+    display: flex; justify-content: space-between; gap: 12px;
+    padding: 8px 0; font-size: 0.92rem; color: var(--muted);
+  }
+  .sum-row strong { color: var(--text); font-weight: 600; }
+  .sum-total {
+    display: flex; justify-content: space-between; align-items: baseline;
+    margin: 14px 0 18px; padding-top: 14px; border-top: 2px solid var(--border);
+    font-size: 1.25rem; font-weight: 800;
+  }
+  .sum-total span:last-child { color: var(--accent); font-size: 1.45rem; }
+  .btn-checkout {
+    display: block; width: 100%; padding: 14px 18px; border: none; border-radius: 12px;
+    background: var(--accent); color: #fff; font-weight: 800; font-size: 1rem;
+    text-align: center; cursor: pointer; transition: background 0.15s;
+  }
+  .btn-checkout:hover { background: var(--accent-dark); color: #fff; }
+  .btn-checkout:disabled { opacity: 0.5; cursor: not-allowed; }
+  .btn-continue {
+    display: block; text-align: center; margin-top: 12px; font-size: 0.88rem;
+    color: var(--muted);
+  }
+  .trust-note {
+    margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--border);
+    font-size: 0.8rem; color: var(--muted); line-height: 1.5;
+  }
+  .country-box {
+    margin-bottom: 16px; padding: 14px 16px;
+    background: var(--accent-soft); border-radius: 12px; border: 1px solid #bfdbfe;
+  }
+  .country-box label { display: block; font-weight: 700; font-size: 0.85rem; margin-bottom: 6px; }
+  .country-box select {
+    width: 100%; padding: 10px 12px; border: 1px solid var(--border);
+    border-radius: 8px; font-size: 0.9rem; background: #fff;
+  }
+
+  .cart-empty {
+    text-align: center; padding: 48px 24px;
+    background: var(--surface); border: 1px dashed var(--border);
+    border-radius: 16px; max-width: 480px; margin: 0 auto;
+  }
+  .cart-empty-icon {
+    width: 64px; height: 64px; margin: 0 auto 16px;
+    background: var(--accent-soft); border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1.8rem;
+  }
+  .cart-empty h2 { margin: 0 0 8px; font-size: 1.25rem; }
+  .cart-empty p { color: var(--muted); margin: 0 0 20px; }
+  .btn-shop {
+    display: inline-block; padding: 12px 24px; border-radius: 10px;
+    background: var(--accent); color: #fff; font-weight: 700;
+  }
+  .btn-shop:hover { background: var(--accent-dark); color: #fff; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="cart-page">
+<h1 class="page-title">{{ t('cart_title') }}</h1>
+<p class="page-sub">{{ t('cart_sub') }}</p>
+
+{% if not cart.lines %}
+  <div class="cart-empty">
+    <div class="cart-empty-icon">🛒</div>
+    <h2>{{ t('cart_empty') }}</h2>
+    <p>Stöbere im Shop und lege deine Panel-Teile hier ab.</p>
+    <a href="{{ url_for('index') }}" class="btn-shop">{{ t('to_shop') }}</a>
+  </div>
+{% else %}
+  <div class="cart-layout">
+    <div>
+      <div class="cart-items">
+        {% for line in cart.lines %}
+        <article class="cart-item">
+          <div class="cart-thumb">
+            {% if line.product.image_file %}
+            <img src="{{ url_for('static', filename='uploads/' + line.product.image_file) }}" alt="{{ line.product|locname }}">
+            {% else %}
+            {{ line.product.code }}
+            {% endif %}
+          </div>
+          <div>
+            <h3><a href="{{ url_for('produkt', product_id=line.product.id) }}">{{ line.product|locname }}</a></h3>
+            <div class="cart-meta">
+              {{ line.product.price_eur|chf }} CHF / Stück · {{ "%.2f"|format(line.product.customs_weight_kg) }} kg
+            </div>
+            <div class="cart-item-actions" style="margin-top:10px;">
+              <form action="{{ url_for('warenkorb_update') }}" method="post" class="qty-form">
+                <input type="hidden" name="product_id" value="{{ line.product.id }}">
+                <div class="qty-stepper">
+                  <button type="button" class="qty-minus" aria-label="Weniger">−</button>
+                  <input class="qty" type="number" name="qty" min="0" max="{{ line.product.stock }}" value="{{ line.qty }}" aria-label="Menge">
+                  <button type="button" class="qty-plus" aria-label="Mehr">+</button>
+                </div>
+              </form>
+              <form action="{{ url_for('warenkorb_update') }}" method="post">
+                <input type="hidden" name="product_id" value="{{ line.product.id }}">
+                <input type="hidden" name="qty" value="0">
+                <button type="submit" class="btn-remove">Entfernen</button>
+              </form>
+            </div>
+          </div>
+          <div class="cart-line-price">{{ line.line_chf|chf }} CHF</div>
+        </article>
+        {% endfor %}
+      </div>
+    </div>
+
+    <aside class="cart-summary">
+      <h2>Bestellübersicht</h2>
+      <div class="country-box">
+        <label for="cart-country">{{ t('country') }}</label>
+        <form method="get" action="{{ url_for('warenkorb') }}" id="cart-country-form">
+          <select name="country" id="cart-country">
+            {% for value, label in country_choices %}
+              <option value="{{ value }}" {% if default_country == value %}selected{% endif %}>{{ label }}</option>
+            {% endfor %}
+          </select>
+        </form>
+        <p style="margin:8px 0 0;font-size:0.78rem;color:var(--muted);">{{ t('shipping') }} nach Land</p>
+      </div>
+      <div class="sum-row"><span>{{ t('goods') }}</span><strong>{{ cart.goods_chf|chf }} CHF</strong></div>
+      {% if cart.discount_chf %}
+      <div class="sum-row" style="color:var(--ok,#16a34a);">
+        <span>{{ t('coupon_discount') }} ({{ cart.coupon_code }})</span>
+        <strong>-{{ cart.discount_chf|chf }} CHF</strong>
+      </div>
+      {% endif %}
+      <div class="sum-row"><span>{{ t('shipping') }}</span><strong id="cart-ship">{{ cart.shipping_chf|chf }} CHF</strong></div>
+      <div class="sum-row"><span>{{ t('pkg_weight') }}</span><strong>{{ "%.2f"|format(cart.weight_kg) }} kg</strong></div>
+      {% if delivery %}
+      <div class="sum-row"><span>Lieferzeit</span><strong>{{ delivery.range_text or '—' }}</strong></div>
+      {% endif %}
+      <div class="sum-total"><span>{{ t('total') }}</span><span id="cart-total">{{ cart.total_chf|chf }} CHF</span></div>
+
+      {% set ns = namespace(ok=sales_open) %}
+      {% for line in cart.lines %}
+        {% if product_is_coming_soon(line.product) or line.product.stock <= 0 or line.qty > line.product.stock %}
+          {% set ns.ok = false %}
+        {% endif %}
+      {% endfor %}
+
+      {% if ns.ok %}
+      <a href="{{ url_for('checkout') }}" class="btn-checkout">{{ t('checkout') }} →</a>
+      <p style="margin:10px 0 0;font-size:0.82rem;color:var(--muted);text-align:center;">
+        {% if paypal_ready %}PayPal{% else %}Zahlung{% endif %} · sicherer Checkout
+      </p>
+      {% else %}
+      <button type="button" class="btn-checkout" disabled>{{ t('coming_soon') }}</button>
+      <p style="color:var(--err);font-size:0.85rem;margin:10px 0 0;text-align:center;">{{ t('stock_out') }}</p>
+      {% endif %}
+
+      <a href="{{ url_for('index') }}" class="btn-continue">← Weiter einkaufen</a>
+      <div class="trust-note" style="margin-top:18px;padding-top:14px;border-top:1px solid var(--border);">
+        <strong>{{ t('coupon_label') }}</strong>
+        <form action="{{ url_for('warenkorb_apply_coupon') }}" method="post" style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap;">
+          <input type="hidden" name="country" value="{{ default_country }}">
+          <input name="coupon_code" value="{{ cart.coupon_code or '' }}" placeholder="SWISS10" style="flex:1;min-width:140px;padding:10px 12px;border:1px solid var(--border);border-radius:8px;">
+          <button type="submit" class="btn-shop" style="padding:10px 16px;border:none;">{{ t('coupon_apply') }}</button>
+        </form>
+        {% if cart.coupon_error %}
+        <p style="color:var(--err);font-size:0.82rem;margin:8px 0 0;">{{ t(cart.coupon_error) }}</p>
+        {% elif cart.coupon_code %}
+        <form action="{{ url_for('warenkorb_remove_coupon') }}" method="post" style="margin-top:8px;">
+          <button type="submit" class="btn-remove">{{ t('coupon_remove') }}</button>
+        </form>
+        {% endif %}
+      </div>
+      <div class="trust-note">
+        {{ t('cart_guest_note') }}
+        {% if not current_customer %}
+        <br><a href="{{ url_for('konto_login', next=url_for('checkout')) }}">{{ t('login') }}</a>
+        · <a href="{{ url_for('konto_register', next=url_for('checkout')) }}">{{ t('nav_register') }}</a>
+        {% endif %}
+      </div>
+    </aside>
+  </div>
+{% endif %}
+</div>
+
+<script>
+(function () {
+  document.querySelectorAll('.qty-form').forEach(function (form) {
+    var input = form.querySelector('.qty');
+    var max = parseInt(input.getAttribute('max'), 10) || 99;
+    form.querySelector('.qty-minus').addEventListener('click', function () {
+      var v = (parseInt(input.value, 10) || 0) - 1;
+      input.value = Math.max(0, v);
+      form.submit();
+    });
+    form.querySelector('.qty-plus').addEventListener('click', function () {
+      var v = (parseInt(input.value, 10) || 0) + 1;
+      input.value = Math.min(max, v);
+      form.submit();
+    });
+    input.addEventListener('change', function () { form.submit(); });
+  });
+
+  var sel = document.getElementById('cart-country');
+  var shipEl = document.getElementById('cart-ship');
+  var totalEl = document.getElementById('cart-total');
+  if (!sel) return;
+  sel.addEventListener('change', function () {
+    var country = sel.value || '';
+    fetch('/api/lieferzeit?country=' + encodeURIComponent(country), { headers: { 'Accept': 'application/json' } })
+      .then(function (r) { return r.json(); })
+      .then(function (d) {
+        if (shipEl && d.cart_shipping_text) shipEl.textContent = d.cart_shipping_text;
+        if (totalEl && d.cart_total_text) totalEl.textContent = d.cart_total_text;
+        try { history.replaceState(null, '', '{{ url_for("warenkorb") }}?country=' + encodeURIComponent(country)); } catch (e) {}
+      })
+      .catch(function () { document.getElementById('cart-country-form').submit(); });
+  });
+})();
+</script>
+{% endblock %}

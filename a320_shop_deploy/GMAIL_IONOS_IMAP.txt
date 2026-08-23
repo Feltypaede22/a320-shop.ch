@@ -1,0 +1,36 @@
+"""
+info@a320-shop.ch in Gmail einrichten.
+
+Wichtig: Für Gmail brauchst du IMAP/SMTP (Standard bei IONOS Mail Basic).
+Microsoft Exchange ist ein anderes IONOS-Produkt — Gmail holt Exchange-Postfächer
+zuverlässig über IMAP ab, nicht über „Exchange“.
+
+Schritte in Gmail (am Handy oder PC):
+1. Gmail → Einstellungen → Alle Einstellungen → Konten und Import
+2. „E-Mail-Konto hinzufügen“ → info@a320-shop.ch
+3. „E-Mails von meinem anderen Konto abrufen (POP3)“ ODER besser:
+   Google-Konto → https://mail.google.com/mail/u/0/#settings/accounts
+   → „E-Mail-Adresse hinzufügen“ unter „Senden als“ + IMAP-Abruf
+
+Empfohlen (IMAP + Senden als):
+
+Empfangen (IMAP):
+  Server: imap.ionos.de
+  Port: 993
+  SSL: Ja
+  Benutzer: info@a320-shop.ch
+  Passwort: (dein Mail-Passwort)
+
+Senden (SMTP):
+  Server: smtp.ionos.de
+  Port: 587
+  STARTTLS: Ja
+  Benutzer: info@a320-shop.ch
+  Passwort: gleich
+
+Webmail IONOS zum Testen: https://email.ionos.de/
+
+Falls Gmail „unsicher“ meldet: In IONOS Kundenbereich → E-Mail →
+info@ → Einstellungen → IMAP/POP aktivieren (meist schon an).
+"""
+print(__doc__)

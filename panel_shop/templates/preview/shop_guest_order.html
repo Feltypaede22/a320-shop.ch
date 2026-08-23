@@ -1,0 +1,60 @@
+{% extends "shop_base.html" %}
+{% block title %}Vorschau — Bestellung finden{% endblock %}
+
+{% block extra_css %}
+<style>
+  .preview-banner-shop {
+    background: linear-gradient(90deg, #1e3a8a 0%, #2563eb 100%);
+    border-bottom: 2px solid #60a5fa;
+    color: #dbeafe;
+    padding: 12px 20px;
+    font-size: 0.9rem;
+    margin: -24px -24px 24px;
+  }
+  .preview-banner-shop a { color: #fff; font-weight: 600; margin-left: 12px; }
+  .find-form label { display: block; font-size: 0.85rem; font-weight: 600; margin-bottom: 6px; color: var(--muted); }
+  .find-form input {
+    width: 100%; max-width: 420px;
+    padding: 12px 14px;
+    border: 2px solid var(--border);
+    border-radius: 10px;
+    font-size: 1rem;
+    margin-bottom: 16px;
+  }
+  .find-form input:focus { border-color: var(--accent); outline: none; box-shadow: 0 0 0 3px var(--accent-soft); }
+  .find-hint { font-size: 0.88rem; color: var(--muted); line-height: 1.6; margin-top: 20px; padding-top: 20px; border-top: 1px solid var(--border); }
+</style>
+{% endblock %}
+
+{% block content %}
+{% include "preview/_shop_banner.html" %}
+
+<h1 class="page-title">Bestellung finden</h1>
+<p class="page-sub">Ohne Login — mit E-Mail und Auftragsnummer aus der Bestätigungsmail</p>
+
+<div class="card find-form">
+  <label for="preview-email">E-Mail</label>
+  <input id="preview-email" type="email" value="max@beispiel.ch" disabled aria-disabled="true">
+
+  <label for="preview-order">Auftragsnummer</label>
+  <input id="preview-order" type="text" value="A000045" disabled aria-disabled="true">
+
+  <button type="button" class="btn-header btn-header-primary" disabled style="opacity:0.6;cursor:not-allowed;">
+    Bestellung anzeigen (Vorschau — inaktiv)
+  </button>
+
+  <div class="find-hint">
+    <strong>Später live:</strong> Du siehst Status, Rechnung, Tracking und kannst optional ein Konto anlegen —
+    dann werden Gast-Bestellungen mit derselben E-Mail automatisch verknüpft.
+  </div>
+</div>
+
+<div class="card" style="margin-top:20px;background:var(--accent-soft);border-color:#bfdbfe;">
+  <h3 style="margin:0 0 8px;font-size:1rem;">Oder Lieferschein scannen</h3>
+  <p style="margin:0;font-size:0.9rem;color:var(--muted);">
+    Wie bei Retouren: Barcode auf dem Lieferschein → Bestellung öffnen (kommt in derselben Funktion).
+  </p>
+</div>
+
+<p style="font-size:0.85rem;color:var(--muted);"><a href="{{ url_for('preview.hub') }}">← Vorschau-Übersicht</a></p>
+{% endblock %}

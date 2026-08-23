@@ -1,0 +1,62 @@
+{
+  "module_name": "ACP",
+  "power_saving_time": 600,
+  "source_file": "e:\\MSFS\\Dateien msfs\\config mobi\\Ped\\CTRL-PED-ACP.mfmc",
+  "controller": "pro_micro",
+  "devices": [
+    {
+      "name": "ACP1-ANNU",
+      "type": "led",
+      "pins": {
+        "pin": "6"
+      }
+    },
+    {
+      "name": "ACP1-BLT-BRT",
+      "type": "led",
+      "pins": {
+        "pin": "3"
+      }
+    },
+    {
+      "name": "ACP1-OUT",
+      "type": "shift_register",
+      "pins": {
+        "latchpin": "2",
+        "clockpin": "5",
+        "datapin": "7",
+        "nummodules": "2"
+      }
+    },
+    {
+      "name": "ACP1-IN",
+      "type": "input_shift_register",
+      "pins": {
+        "latchpin": "15",
+        "clockpin": "14",
+        "datapin": "16",
+        "nummodules": "2"
+      }
+    },
+    {
+      "name": "ACP1-MUX",
+      "type": "multiplexer",
+      "pins": {
+        "datapin": "4",
+        "selectorpins": "18 19 20 21",
+        "numchannels": "16",
+        "role": "volume_analog"
+      }
+    },
+    {
+      "name": "ACP1-MUX2",
+      "type": "multiplexer",
+      "pins": {
+        "datapin": "8",
+        "selectorpins": "18 19 20 21",
+        "numchannels": "16",
+        "role": "switches_1_8_and_encoder_phase_b_9_15"
+      }
+    }
+  ]
+}

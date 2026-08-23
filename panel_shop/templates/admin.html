@@ -1,0 +1,210 @@
+{% extends "admin_base.html" %}
+{% block title %}Shop / Lagerverkauf{% endblock %}
+
+{% block extra_css %}
+<style>
+  .cat-block { margin-bottom: 28px; }
+  .cat-block h3 { margin: 0 0 10px; color: var(--adm-text); font-size: 1.05rem; }
+  .shop-table input[type="number"] { width: 88px; }
+  .shop-table input[type="text"] { width: 100%; max-width: 260px; }
+  .shop-table textarea { width: 100%; max-width: 360px; min-height: 52px; font-size: 0.85rem; }
+  .shop-table td { vertical-align: middle; }
+  .name-cell { min-width: 240px; }
+  .thumb-prod { width: 40px; height: 40px; object-fit: cover; border-radius: 6px; }
+  .name-en { margin-top: 6px; font-size: 0.78rem; color: var(--adm-muted); }
+  .name-en input { max-width: 240px; font-size: 0.85rem; }
+  .new-product-form {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+    gap: 12px 16px;
+    align-items: end;
+  }
+  .new-product-form label { display: flex; flex-direction: column; gap: 4px; font-size: 0.82rem; color: var(--adm-muted); }
+  .new-product-form input[type="text"],
+  .new-product-form input[type="number"],
+  .new-product-form select,
+  .new-product-form textarea {
+    padding: 8px 10px; border: 1px solid var(--adm-border); border-radius: 8px;
+    background: var(--adm-bg); color: var(--adm-text); font-size: 0.9rem;
+  }
+  .new-product-form .span-2 { grid-column: span 2; }
+  .new-product-form .actions { grid-column: 1 / -1; display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
+</style>
+{% endblock %}
+
+{% block content %}
+<h2>Shop / Lagerverkauf</h2>
+<p style="margin-top:-8px;color:var(--adm-muted);max-width:820px;">
+  Name, Preis, Gewicht, Stück, sichtbar — Name gilt überall im Shop und Admin.
+  Aufträge unter <a href="{{ url_for('admin_auftraege') }}">Aufträge (Arbeit)</a>.
+  Schrauben/Rohteile: <a href="{{ url_for('lager.dashboard') }}">Lager Bestand</a>.
+</p>
+
+<div class="stat-row">
+  <div class="stat-card">
+    <div class="label">Heute bestellt</div>
+    <div class="value">{{ stats.ordered }}</div>
+  </div>
+  <div class="stat-card">
+    <div class="label">Offene Aufträge</div>
+    <div class="value"><a href="{{ url_for('admin_auftraege') }}" style="color:inherit;">{{ stats.to_pack }}</a></div>
+  </div>
+  <div class="stat-card">
+    <div class="label">Heute versendet</div>
+    <div class="value">{{ stats.shipped }}</div>
+  </div>
+  <div class="stat-card">
+    <div class="label">Umsatz heute</div>
+    <div class="value">{{ stats.revenue_chf|chf }}</div>
+  </div>
+  <div class="stat-card">
+    <div class="label">Stück im Shop</div>
+    <div class="value">{{ total_stock }}</div>
+  </div>
+</div>
+
+<div class="adm-panel" style="margin-bottom:24px;">
+  <h3 style="margin:0 0 12px;">Neuer Artikel</h3>
+  <p style="margin:0 0 14px;color:var(--adm-muted);font-size:0.88rem;">
+    Kategorie = Shop-Reiter. Der Artikel erscheint dort sofort (wenn sichtbar / Stück &gt; 0).
+    Lager-Teil wird automatisch verknüpft (Bestand synchron).
+  </p>
+  <form action="{{ url_for('admin_product_create') }}" method="post" enctype="multipart/form-data" class="new-product-form">
+    <label>
+      Kategorie (Shop-Reiter)
+      <select name="category" required>
+        {% for key, label in shop_categories %}
+        <option value="{{ key }}">{{ label }}</option>
+        {% endfor %}
+      </select>
+    </label>
+    <label>
+      Code
+      <input type="text" name="code" maxlength="32" placeholder="optional, z. B. RMP-2">
+    </label>
+    <label class="span-2">
+      Name (DE)
+      <input type="text" name="name" required placeholder="Artikelname im Shop">
+    </label>
+    <label class="span-2">
+      Name (EN)
+      <input type="text" name="name_en" placeholder="English name (optional)">
+    </label>
+    <label class="span-2">
+      Beschreibung
+      <textarea name="description" rows="2" placeholder="Kurzbeschreibung (optional, sonst = Name)"></textarea>
+    </label>
+    <label>
+      Preis CHF
+      <input type="number" step="0.01" name="price" min="0" value="0" required>
+    </label>
+    <label>
+      Gewicht kg
+      <input type="number" step="0.01" name="weight" min="0.01" value="0.1" required>
+    </label>
+    <label>
+      Stück
+      <input type="number" name="stock" min="0" value="0" required>
+    </label>
+    <label>
+      Mindestbestand
+      <input type="number" name="min_stock" min="0" value="5">
+    </label>
+    <label>
+      Bild
+      <input type="file" name="image" accept="image/png,image/jpeg,image/webp,image/gif">
+    </label>
+    <div class="actions">
+      <label style="flex-direction:row;align-items:center;gap:6px;color:var(--adm-text);">
+        <input type="checkbox" name="visible" value="1" checked> im Shop sichtbar
+      </label>
+      <label style="flex-direction:row;align-items:center;gap:6px;color:var(--adm-text);">
+        <input type="checkbox" name="sold_per_piece" value="1" id="new-sold-per-piece"> Preis pro Stück — Menge wählbar (wie 3D-Knöpfe)
+      </label>
+      <button type="submit" class="btn btn-amber">Artikel anlegen</button>
+    </div>
+  </form>
+</div>
+<script>
+(function () {
+  var cat = document.querySelector('.new-product-form select[name="category"]');
+  var chk = document.getElementById('new-sold-per-piece');
+  if (!cat || !chk) return;
+  function sync() { if (cat.value === '3d') chk.checked = true; }
+  cat.addEventListener('change', sync);
+  sync();
+})();
+</script>
+
+{% for label, items in product_groups %}
+<div class="cat-block adm-panel">
+  <h3>{{ label }}</h3>
+  <table class="shop-table">
+    <thead>
+      <tr>
+        <th></th>
+        <th>Artikel</th>
+        <th>Preis CHF</th>
+        <th>kg</th>
+        <th>Stück</th>
+        <th>Min.</th>
+        <th>Menge</th>
+        <th>Shop</th>
+        <th>Bild</th>
+        <th></th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for p in items %}
+      <tr>
+        <td>{% if p.image_file %}<img class="thumb-prod" src="{{ url_for('static', filename='uploads/' + p.image_file) }}" alt="">{% endif %}</td>
+        <td class="name-cell">
+          <input form="prod-{{ p.id }}" type="text" name="name" value="{{ p.name }}" required title="Name DE (Shop + Admin)">
+          <div class="name-en">
+            EN
+            <input form="prod-{{ p.id }}" type="text" name="name_en" value="{{ p.name_en or '' }}" placeholder="English name" title="Name EN">
+          </div>
+          <textarea form="prod-{{ p.id }}" name="description" rows="2" placeholder="Beschreibung im Shop" title="Beschreibung">{{ p.description or '' }}</textarea>
+          <div style="font-size:0.75rem;color:var(--adm-muted);margin-top:4px;">{{ p.code }}
+            {% if p.stock == 0 %} · ausverkauft{% endif %}
+            {% if p.coming_soon %} · coming soon{% endif %}
+          </div>
+        </td>
+        <td>
+          <input form="prod-{{ p.id }}" type="number" step="0.01" name="price" value="{{ p.price_eur }}" title="Preis CHF">
+        </td>
+        <td>
+          <input form="prod-{{ p.id }}" type="number" step="0.01" name="weight" value="{{ p.customs_weight_kg }}" title="Gewicht kg">
+        </td>
+        <td>
+          <input form="prod-{{ p.id }}" type="number" name="stock" min="0" value="{{ p.stock }}" title="Stück" style="width:64px;">
+        </td>
+        <td>
+          <input form="prod-{{ p.id }}" type="number" name="min_stock" min="0" value="{{ p.min_stock if p.min_stock is not none else 5 }}" title="Mindestbestand → Nachschub-Mail" style="width:56px;">
+        </td>
+        <td>
+          <label style="font-size:0.78rem;display:block;line-height:1.35;" title="Kunde wählt Stückzahl, Preis gilt pro Stück">
+            <input form="prod-{{ p.id }}" type="checkbox" name="sold_per_piece" value="1" {% if product_sold_per_piece(p) %}checked{% endif %}>
+            pro Stück
+          </label>
+        </td>
+        <td>
+          <label style="font-size:0.8rem;white-space:nowrap;">
+            <input form="prod-{{ p.id }}" type="checkbox" name="visible" value="1" {% if p.visible %}checked{% endif %}> sichtbar
+          </label>
+        </td>
+        <td>
+          <input form="prod-{{ p.id }}" type="file" name="image" accept="image/png,image/jpeg,image/webp,image/gif" style="max-width:160px;">
+        </td>
+        <td>
+          <form id="prod-{{ p.id }}" action="{{ url_for('admin_product_update', product_id=p.id) }}" method="post" enctype="multipart/form-data">
+            <button type="submit" class="btn btn-amber">Speichern</button>
+          </form>
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endfor %}
+{% endblock %}

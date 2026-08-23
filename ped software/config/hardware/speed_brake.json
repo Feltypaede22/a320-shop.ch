@@ -1,0 +1,45 @@
+{
+  "module_name": "SPEED-BRAKE",
+  "power_saving_time": 600,
+  "source_file": "c:\\Users\\skytycoon\\Desktop\\speed.mfmc",
+  "controller": "pro_micro",
+  "calibration_file": "config/hardware/speed_brake_cal.json",
+  "devices": [
+    {
+      "name": "Button",
+      "type": "button",
+      "pins": {
+        "pin": "5"
+      }
+    },
+    {
+      "name": "Analog Input",
+      "type": "analog",
+      "pins": {
+        "pin": "20"
+      }
+    },
+    {
+      "name": "ENC1",
+      "type": "encoder",
+      "pins": {
+        "pin_a": "0",
+        "pin_b": "1"
+      }
+    },
+    {
+      "name": "Backlight-BRT",
+      "type": "led",
+      "pins": {
+        "pin": "10"
+      }
+    },
+    {
+      "name": "Annu-BRT",
+      "type": "led",
+      "pins": {
+        "pin": "9"
+      }
+    }
+  ]
+}

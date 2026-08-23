@@ -1,0 +1,159 @@
+{
+  "project_name": "Engine Start",
+  "module_name": "PED-ENG-START",
+  "source_file": "ENG_START_FNX.mcc",
+  "comment": [
+    "Taster-Konvention: bit=1 wenn gedrückt (aktiv-LOW invertiert im Firmware).",
+    "action_on feuert bei state=True (gedrückt), action_off bei state=False (losgelassen).",
+    "Engine-Mode-Schalter: 3-Stufig — je Stellung ein Tasterbit HIGH.",
+    "ENG-Master: momentary toggle — ON bei Druck, leer bei Loslassen."
+  ],
+  "inputs": [
+    {
+      "name": "ENG-MODE-IGN",
+      "device": "ENG-BTN",
+      "module": "PED-ENG-START",
+      "hardware_name": "InputShifter:7",
+      "action_on": "MSFS2020CustomInputAction | 2 (>L:S_ENG_MODE)",
+      "action_off": "",
+      "action_left": "",
+      "action_right": "",
+      "device_type": "Button",
+      "active": true
+    },
+    {
+      "name": "ENG-MODE-NRM",
+      "device": "ENG-BTN",
+      "module": "PED-ENG-START",
+      "hardware_name": "InputShifter:6",
+      "action_on": "MSFS2020CustomInputAction | 1 (>L:S_ENG_MODE)",
+      "action_off": "",
+      "action_left": "",
+      "action_right": "",
+      "device_type": "Button",
+      "active": true
+    },
+    {
+      "name": "ENG-MODE-CRK",
+      "device": "ENG-BTN",
+      "module": "PED-ENG-START",
+      "hardware_name": "InputShifter:5",
+      "action_on": "MSFS2020CustomInputAction | 0 (>L:S_ENG_MODE)",
+      "action_off": "",
+      "action_left": "",
+      "action_right": "",
+      "device_type": "Button",
+      "active": true
+    },
+    {
+      "name": "ENG2-MASTER",
+      "device": "ENG-BTN",
+      "module": "PED-ENG-START",
+      "hardware_name": "InputShifter:4",
+      "action_on":  "MSFS2020CustomInputAction | 1 (>L:S_ENG_MASTER_2)",
+      "action_off": "MSFS2020CustomInputAction | 0 (>L:S_ENG_MASTER_2)",
+      "action_left": "",
+      "action_right": "",
+      "device_type": "Button",
+      "active": true
+    },
+    {
+      "name": "ENG1-MASTER",
+      "device": "ENG-BTN",
+      "module": "PED-ENG-START",
+      "hardware_name": "InputShifter:3",
+      "action_on":  "MSFS2020CustomInputAction | 1 (>L:S_ENG_MASTER_1)",
+      "action_off": "MSFS2020CustomInputAction | 0 (>L:S_ENG_MASTER_1)",
+      "action_left": "",
+      "action_right": "",
+      "device_type": "Button",
+      "active": true
+    }
+  ],
+  "outputs": [
+    {
+      "name": "ENG1-FIRE-LED",
+      "device": "ENG-SR",
+      "module": "PED-ENG-START",
+      "source": "(L:I_ENG_FIRE_1)",
+      "device_type": "ShiftRegister",
+      "pin": "Output 0",
+      "transform": "",
+      "compare_if": "",
+      "compare_else": "",
+      "compare_operand": "",
+      "compare_value": "",
+      "active": true
+    },
+    {
+      "name": "ENG1-FAULT-LED",
+      "device": "ENG-SR",
+      "module": "PED-ENG-START",
+      "source": "(L:I_ENG_FAULT_1)",
+      "device_type": "ShiftRegister",
+      "pin": "Output 1",
+      "transform": "",
+      "compare_if": "",
+      "compare_else": "",
+      "compare_operand": "",
+      "compare_value": "",
+      "active": true
+    },
+    {
+      "name": "ENG2-FIRE-LED",
+      "device": "ENG-SR",
+      "module": "PED-ENG-START",
+      "source": "(L:I_ENG_FIRE_2)",
+      "device_type": "ShiftRegister",
+      "pin": "Output 2",
+      "transform": "",
+      "compare_if": "",
+      "compare_else": "",
+      "compare_operand": "",
+      "compare_value": "",
+      "active": true
+    },
+    {
+      "name": "ENG2-FAULT-LED",
+      "device": "ENG-SR",
+      "module": "PED-ENG-START",
+      "source": "(L:I_ENG_FAULT_2)",
+      "device_type": "ShiftRegister",
+      "pin": "Output 3",
+      "transform": "",
+      "compare_if": "",
+      "compare_else": "",
+      "compare_operand": "",
+      "compare_value": "",
+      "active": true
+    },
+    {
+      "name": "ENG-BL-BRT",
+      "device": "Backlight-BRT",
+      "module": "PED-ENG-START",
+      "source": "(L:A_FCU_LIGHTING)",
+      "device_type": "Output",
+      "pin": "Backlight_BRT",
+      "transform": "$",
+      "compare_if": "",
+      "compare_else": "",
+      "compare_operand": "",
+      "compare_value": "",
+      "active": true
+    },
+    {
+      "name": "ENG-ANNU-BRT",
+      "device": "Annu-BRT",
+      "module": "PED-ENG-START",
+      "source": "(L:A_FCU_LIGHTING_TEXT)",
+      "device_type": "Output",
+      "pin": "Annu_BRT",
+      "transform": "$",
+      "compare_if": "",
+      "compare_else": "",
+      "compare_operand": "",
+      "compare_value": "",
+      "active": true
+    }
+  ]
+}

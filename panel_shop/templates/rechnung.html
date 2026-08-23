@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="{{ lang }}">
+<head>
+  <meta charset="UTF-8">
+  <title>
+    {% if kind == 'credit' %}Stornorechnung / Credit note
+    {% elif kind == 'proforma' %}Proforma-Rechnung / Proforma invoice
+    {% else %}Rechnung / Invoice{% endif %}
+    #{{ order.id }}
+  </title>
+  <style>
+    body { font-family: "Segoe UI", system-ui, sans-serif; margin: 28px; color: #111; max-width: 800px; }
+    h1 { font-size: 1.45rem; margin: 0 0 4px; }
+    .muted { color: #555; font-size: 0.9rem; }
+    .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; margin: 24px 0; }
+    table { width: 100%; border-collapse: collapse; margin: 16px 0; }
+    th, td { border-bottom: 1px solid #ddd; padding: 8px 4px; text-align: left; font-size: 0.92rem; }
+    th { font-size: 0.75rem; text-transform: uppercase; color: #555; }
+    td.num, th.num { text-align: right; }
+    .total { font-size: 1.15rem; font-weight: 800; }
+    .bi { display: block; font-weight: 400; text-transform: none; color: #777; font-size: 0.7rem; }
+    @media print { .noprint { display: none; } body { margin: 12mm; } }
+    @media (max-width: 640px) { .grid { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+  <p class="noprint">
+    <a href="{{ pdf_url }}">PDF (DE + EN)</a>
+    · <button type="button" onclick="window.print()">{{ t('invoice_print') }}</button>
+    · <a href="{{ back_url }}">←</a>
+  </p>
+
+  <p style="margin:0 0 12px;">
+    <img src="{{ url_for('static', filename='skypanel-logo-print.png') }}" alt="SkyPanel" style="height:56px;width:auto;">
+  </p>
+  {% if kind == 'credit' %}
+    <h1>Stornorechnung / Credit note</h1>
+  {% elif kind == 'proforma' %}
+    <h1>Proforma-Rechnung / Proforma invoice</h1>
+  {% else %}
+    <h1>Rechnung / Invoice</h1>
+  {% endif %}
+  <p class="muted">RE-{{ order.id }} · Bestellung / Order #{{ order.id }} · {{ order.created_at }}</p>
+
+  <div class="grid">
+    <div>
+      <strong>Absender / From</strong><br>
+      {{ seller.operator }}<br>
+      {{ seller.shop }}<br>
+      {{ seller.street }}<br>
+      {{ seller.city }}<br>
+      {{ seller.country }}<br>
+      {{ seller.email }}<br>
+      {{ seller.url }}
+    </div>
+    <div>
+      <strong>Rechnungsempfänger / Bill to</strong><br>
+      {{ order.ship_name or order.customer_name or '—' }}<br>
+      {{ order.guest_email or order.customer_email or '' }}<br>
+      {{ order.ship_street or '' }}<br>
+      {{ order.ship_city or '' }}<br>
+      {{ order.ship_country or '' }}
+    </div>
+  </div>
+
+  <p class="muted">Status: {{ status_label(order.status) }}{% if order.payment_method %} · {{ order.payment_method }}{% endif %}{% if order.payment_status %} · {{ order.payment_status }}{% endif %}</p>
+
+  <table>
+    <thead>
+      <tr>
+        <th>Produkt / Product</th>
+        <th class="num">Menge<br><span class="bi">Qty</span></th>
+        <th class="num">Einzelpreis<br><span class="bi">Unit price</span></th>
+        <th class="num">Betrag<br><span class="bi">Amount</span></th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for i in order.lines %}
+      <tr>
+        <td>{{ i.name }}{% if i.product_id %}{% set en = product_en(i.product_id) %}{% if en and en.name and en.name != i.name %}<div class="muted">{{ en.name }}</div>{% endif %}{% endif %}</td>
+        <td class="num">{{ i.quantity }}</td>
+        <td class="num">{{ i.unit_price_chf|chf }} CHF</td>
+        <td class="num">{{ (i.unit_price_chf * i.quantity)|chf }} CHF</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+
+  <p>Waren / Goods {{ order.price_eur|chf }} CHF</p>
+  <p>Versand / Shipping {{ (order.shipping_chf or 0)|chf }} CHF</p>
+  <p class="total">Total CHF {{ (order.price_eur + (order.shipping_chf or 0))|chf }}</p>
+  {% if order.tracking_number %}
+  <p class="muted">Sendungsnummer / Tracking: {{ order.tracking_number }}</p>
+  {% endif %}
+  <p class="muted">Zahlbar in CHF. Keine MwSt-Nr. ausgewiesen (Schweiz).<br>Payable in CHF. No VAT number shown (Switzerland).</p>
+</body>
+</html>

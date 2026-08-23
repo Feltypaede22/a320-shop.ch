@@ -1,0 +1,69 @@
+{
+  "module_name": "OHP-LIGHT",
+  "power_saving_time": 600,
+  "source_file": "E:\\MSFS allgemein\\Dateien msfs\\mobi fenix\\ovdh ligths fenix.mcc",
+  "controller": "pico",
+  "comment": "GPIO aus Overhead Lights.mfmc; ExtPins/LVars aus ovdh ligths fenix.mcc",
+  "devices": [
+    {
+      "name": "Buttons-GPIO",
+      "type": "button_group",
+      "comment": "Direktpins: Eng2AI=0 Eng1AI=1 WingAI=2 Beacon=6 Wing=7 RWY=9 Stby=21 ModeSel=22 ManVS=26/27 Probe=28; StrobeOff=3 StrobeOn=4 LandL=10 NavLogo=11 LandR=13 NoseOff=14 NoseOn=15",
+      "pins": {
+        "pins": "0,1,2,3,4,6,7,9,10,11,13,14,15,21,22,26,27,28"
+      }
+    },
+    {
+      "name": "InputShifter",
+      "type": "input_shift_register",
+      "comment": "2x74HC165 — Dome/Signs/Emer/APU/Ditching/AnnLt/Integ",
+      "pins": {
+        "latchpin": "19",
+        "clockpin": "18",
+        "datapin": "20",
+        "nummodules": "2"
+      }
+    },
+    {
+      "name": "LED Driver",
+      "type": "shift_register",
+      "comment": "2x74HC595 Annunciators",
+      "pins": {
+        "latchpin": "12",
+        "clockpin": "17",
+        "datapin": "16",
+        "nummodules": "2"
+      }
+    },
+    {
+      "name": "Annunciator Brt",
+      "type": "led",
+      "pins": {
+        "pin": "8"
+      }
+    },
+    {
+      "name": "Backlight Brt",
+      "type": "led",
+      "pins": {
+        "pin": "5"
+      }
+    }
+  ],
+  "input_shifter_bits": [
+    { "bit": 0, "device": "APU_MASTER" },
+    { "bit": 1, "device": "MODE_SEL" },
+    { "bit": 2, "device": "STBY_COMPASS" },
+    { "bit": 3, "device": "DITCHING" },
+    { "bit": 6, "device": "NO_SMOKING_ON" },
+    { "bit": 7, "device": "NO_SMOKING_OFF" },
+    { "bit": 8, "device": "EMER_ON" },
+    { "bit": 9, "device": "EMER_ARM" },
+    { "bit": 10, "device": "SEATBELTS" },
+    { "bit": 11, "device": "DOME_OFF" },
+    { "bit": 12, "device": "DOME_BRT" },
+    { "bit": 13, "device": "ANN_LT_TEST" },
+    { "bit": 14, "device": "ANN_LT" },
+    { "bit": 15, "device": "APU_START" }
+  ]
+}

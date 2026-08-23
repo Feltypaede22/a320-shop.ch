@@ -1,0 +1,61 @@
+{
+  "PED-ECAM-SW": {
+    "controller": "pro_micro",
+    "module_serial": "PED-ECAM-SW",
+    "usb_ids": [
+      {"vid": "1B4F", "pid": "9205", "mode": "application", "label": "MAQ Pro Micro (Feltypaede)"},
+      {"vid": "1B4F", "pid": "9206", "mode": "bootloader", "label": "MAQ Bootloader"},
+      {"vid": "2341", "pid": "8036", "mode": "application", "label": "Arduino Leonardo"},
+      {"vid": "2341", "pid": "0036", "mode": "application", "label": "Arduino Leonardo"},
+      {"vid": "2341", "pid": "8037", "mode": "bootloader", "label": "Arduino Bootloader"},
+      {"vid": "2341", "pid": "0037", "mode": "bootloader", "label": "Arduino Bootloader"}
+    ]
+  },
+  "PED-ENG-START": {
+    "controller": "pro_micro",
+    "module_serial": "PED-ENG-START",
+    "usb_ids": [
+      {"vid": "1B4F", "pid": "9205", "mode": "application", "label": "MAQ Pro Micro (Feltypaede)"},
+      {"vid": "1B4F", "pid": "9206", "mode": "bootloader", "label": "MAQ Bootloader"},
+      {"vid": "2341", "pid": "8036", "mode": "application", "label": "Arduino Leonardo"},
+      {"vid": "2341", "pid": "0036", "mode": "application", "label": "Arduino Leonardo"},
+      {"vid": "2341", "pid": "8037", "mode": "bootloader", "label": "Arduino Bootloader"},
+      {"vid": "2341", "pid": "0037", "mode": "bootloader", "label": "Arduino Bootloader"}
+    ]
+  },
+  "PED-WXR": {
+    "controller": "pro_micro",
+    "module_serial": "PED-WXR",
+    "usb_ids": [
+      {"vid": "1B4F", "pid": "9205", "mode": "application", "label": "MAQ Pro Micro (WXR App)"},
+      {"vid": "1B4F", "pid": "9206", "mode": "bootloader", "label": "MAQ Bootloader"},
+      {"vid": "2341", "pid": "8036", "mode": "application", "label": "Arduino Leonardo"},
+      {"vid": "2341", "pid": "0036", "mode": "application", "label": "Arduino Leonardo"},
+      {"vid": "2341", "pid": "8037", "mode": "bootloader", "label": "Arduino Bootloader"},
+      {"vid": "2341", "pid": "0037", "mode": "bootloader", "label": "Arduino Bootloader"}
+    ]
+  },
+  "ATC-TCAS": {
+    "controller": "pro_micro",
+    "module_serial": "ATC-TCAS",
+    "usb_ids": [
+      {"vid": "1B4F", "pid": "9205", "mode": "application", "label": "MAQ Pro Micro (TCAS App)"},
+      {"vid": "1B4F", "pid": "9206", "mode": "bootloader", "label": "MAQ Bootloader"},
+      {"vid": "2341", "pid": "8036", "mode": "application", "label": "Arduino Leonardo"},
+      {"vid": "2341", "pid": "0036", "mode": "application", "label": "Arduino Leonardo"},
+      {"vid": "2341", "pid": "8037", "mode": "bootloader", "label": "Arduino Bootloader"},
+      {"vid": "2341", "pid": "0037", "mode": "bootloader", "label": "Arduino Bootloader"}
+    ]
+  },
+  "PED-THROTTLE": {
+    "controller": "arduino_mega",
+    "module_serial": "PED-THROTTLE",
+    "usb_ids": [
+      {"vid": "2341", "pid": "0010", "mode": "application", "label": "Arduino Mega 2560"},
+      {"vid": "2341", "pid": "0042", "mode": "application", "label": "Arduino Mega 2560 R3"},
+      {"vid": "2A03", "pid": "0042", "mode": "application", "label": "Arduino.org Mega 2560"},
+      {"vid": "1A86", "pid": "7523", "mode": "application", "label": "CH340 Mega Clone"},
+      {"vid": "10C4", "pid": "EA60", "mode": "application", "label": "CP2102 Mega Clone"}
+    ]
+  }
+}

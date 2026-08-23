@@ -1,0 +1,54 @@
+{% extends "admin_base.html" %}
+{% block title %}Lieferschein & Rechnung{% endblock %}
+
+{% block content %}
+<h2>Lieferschein & Rechnung</h2>
+<p style="color:var(--adm-muted);max-width:740px;">
+  Synchron mit dem Shop: Gastbestellung und registriertes Konto landen am gleichen Kundenkonto
+  (E-Mail). Zuerst Kunde wählen — danach nur dessen Lieferscheine und Rechnungen.
+</p>
+
+{% if customers %}
+<div class="adm-panel">
+  <h3>Kunde wählen</h3>
+  <table>
+    <thead>
+      <tr>
+        <th>Kunde</th>
+        <th>Konto</th>
+        <th>Kunden-Nr.</th>
+        <th>E-Mail</th>
+        <th>Bestellungen</th>
+        <th></th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for c in customers %}
+      <tr>
+        <td><strong>{{ c.name }}</strong></td>
+        <td>
+          {% if c.is_guest %}
+          <span style="color:#fbbf24;font-weight:600;">Gast</span>
+          {% else %}
+          <span style="color:#86efac;font-weight:600;">Registriert</span>
+          {% endif %}
+        </td>
+        <td><code>K{{ '%06d'|format(c.id) }}</code></td>
+        <td>{{ c.email }}</td>
+        <td>{{ c.order_count }}{% if c.paid_count is defined %} · {{ c.paid_count }} bezahlt{% endif %}</td>
+        <td>
+          <a class="btn btn-amber" href="{{ url_for('admin_dokumente_kunde', customer_id=c.id) }}">
+            Lieferscheine &amp; Rechnungen
+          </a>
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% else %}
+<div class="adm-panel">
+  <p style="margin:0;color:var(--adm-muted);">Noch keine Shop-Bestellungen / Kundenkonten.</p>
+</div>
+{% endif %}
+{% endblock %}

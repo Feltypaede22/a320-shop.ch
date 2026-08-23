@@ -1,0 +1,87 @@
+{% extends "shop_base.html" %}
+{% block title %}{{ t('profile') }} — SkyPanel Store{% endblock %}
+
+{% block extra_css %}
+<style>
+  .saved-box {
+    max-width: 520px;
+    padding: 16px 18px;
+    background: #ecfdf5;
+    border: 1px solid #a7f3d0;
+    border-radius: 12px;
+    color: #065f46;
+    margin-bottom: 20px;
+    line-height: 1.6;
+  }
+  .saved-box strong { display: block; margin-bottom: 6px; }
+  .auth-field { display:block;margin-bottom:6px;font-weight:600;font-size:0.9rem; }
+  .auth-input { width:100%;padding:10px 12px;border:1px solid var(--border);border-radius:8px;margin-bottom:16px;font-size:0.95rem;background:#fff; }
+  .confirm-row { display:flex;align-items:flex-start;gap:10px;margin:8px 0 18px;font-size:0.9rem;font-weight:600; }
+  .confirm-row input { width:auto;margin-top:3px; }
+  .btn-save { width:100%;padding:14px;border:none;border-radius:10px;background:var(--accent);color:#fff;font-weight:800;cursor:pointer;font-size:1rem; }
+</style>
+{% endblock %}
+
+{% block content %}
+<h1 class="page-title">{{ t('profile') }}</h1>
+<p class="page-sub">{{ t('profile_sub') }}</p>
+
+{% if address_complete %}
+<div class="saved-box">
+  <strong>✓ {{ t('details_saved') }}</strong>
+  {{ customer.name }}<br>
+  {{ customer.street }}<br>
+  {{ customer.city }}<br>
+  {{ customer.country }}
+  {% if customer.phone %}<br>{{ customer.phone }}{% endif %}
+</div>
+{% endif %}
+
+<div class="card" style="max-width: 520px;">
+  <form method="post">
+    <label class="auth-field">{{ t('full_name') }}</label>
+    <input class="auth-input" type="text" name="name" value="{{ customer.name }}" required autocomplete="name">
+
+    <label class="auth-field">{{ t('email_only') }}</label>
+    <input class="auth-input" type="email" value="{{ customer.email }}" disabled
+      style="background:var(--bg);color:var(--muted);">
+
+    <label class="auth-field">{{ t('phone') }}</label>
+    <input class="auth-input" type="text" name="phone" value="{{ customer.phone or '' }}" placeholder="+41 …">
+
+    <label class="auth-field">{{ t('street') }}</label>
+    <input class="auth-input" type="text" name="street" value="{{ customer.street or '' }}" required placeholder="Musterstrasse 1">
+
+    <label class="auth-field">{{ t('city') }}</label>
+    <input class="auth-input" type="text" name="city" value="{{ customer.city or '' }}" required placeholder="8000 Zürich">
+
+    <label class="auth-field">{{ t('country') }}</label>
+    {% set current = customer.country or '' %}
+    {% set ns = namespace(found=false) %}
+    <select class="auth-input" name="country" required>
+      <option value="" {% if not current %}selected{% endif %} disabled>{{ t('choose_country') }}</option>
+      {% for value, label in country_choices %}
+        <option value="{{ value }}" {% if value == current %}selected{% endif %}>{{ label }}</option>
+        {% if value == current %}{% set ns.found = true %}{% endif %}
+      {% endfor %}
+      {% if not ns.found and current %}
+        <option value="{{ current }}" selected>{{ current }}</option>
+      {% endif %}
+    </select>
+
+    <p style="margin:8px 0 8px;font-weight:700;">{{ t('pw_change') }}</p>
+    <label class="auth-field">{{ t('pw') }}</label>
+    <input class="auth-input" type="password" name="password" minlength="8" autocomplete="new-password">
+    <label class="auth-field">{{ t('pw2') }}</label>
+    <input class="auth-input" type="password" name="password2" minlength="8" autocomplete="new-password">
+    <p style="font-size:0.8rem;color:var(--muted);margin:-8px 0 16px;">{{ t('pw_hint') }}</p>
+
+    <label class="confirm-row">
+      <input type="checkbox" name="confirm_details" value="1" required>
+      <span>{{ t('confirm_details') }}</span>
+    </label>
+
+    <button type="submit" class="btn-save">{{ t('confirm_save_btn') }}</button>
+  </form>
+</div>
+{% endblock %}

@@ -1,0 +1,217 @@
+{% extends "shop_base.html" %}
+{% block title %}{{ t('nav_returns') }} — SkyPanel Store{% endblock %}
+
+{% block extra_css %}
+<style>
+  .return-scan {
+    font-size: 1.15rem;
+    padding: 14px 16px;
+    width: 100%;
+    max-width: 420px;
+    border: 2px solid var(--border);
+    border-radius: 10px;
+    font-family: ui-monospace, monospace;
+    letter-spacing: 0.04em;
+  }
+  .return-scan:focus {
+    border-color: var(--accent);
+    outline: none;
+    box-shadow: 0 0 0 3px var(--accent-soft);
+  }
+  .draft-box {
+    margin-top: 20px;
+    padding: 18px;
+    border: 2px solid var(--accent);
+    border-radius: 12px;
+    background: var(--accent-soft);
+  }
+  .draft-head {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 16px;
+    align-items: flex-start;
+    justify-content: space-between;
+    margin-bottom: 16px;
+  }
+  .draft-code svg { max-width: 220px; height: auto; }
+  .return-timeline {
+    display: flex;
+    justify-content: space-between;
+    margin: 16px 0;
+    position: relative;
+  }
+  .return-timeline::before {
+    content: "";
+    position: absolute;
+    top: 14px;
+    left: 8%;
+    right: 8%;
+    height: 3px;
+    background: var(--border);
+    z-index: 0;
+  }
+  .return-step {
+    flex: 1;
+    text-align: center;
+    position: relative;
+    z-index: 1;
+    font-size: 0.75rem;
+    color: var(--muted);
+    padding: 0 4px;
+  }
+  .return-step .dot {
+    width: 28px; height: 28px; border-radius: 50%;
+    background: var(--surface);
+    border: 2px solid var(--border);
+    margin: 0 auto 8px;
+    display: flex; align-items: center; justify-content: center;
+    font-weight: 700; font-size: 0.7rem;
+  }
+  .return-step.done .dot {
+    background: var(--accent-soft);
+    border-color: var(--accent);
+    color: var(--accent-dark);
+  }
+  .return-step.done { color: var(--text); font-weight: 600; }
+  .return-step .date { font-size: 0.7rem; color: var(--muted); font-weight: 400; margin-top: 2px; }
+  @media (max-width: 600px) {
+    .return-timeline { flex-direction: column; gap: 12px; }
+    .return-timeline::before { display: none; }
+    .return-step { text-align: left; display: flex; gap: 12px; align-items: center; }
+    .return-step .dot { margin: 0; flex-shrink: 0; }
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+{% from "_return_timeline.html" import return_timeline %}
+<h1 class="page-title">{{ t('nav_returns') }}</h1>
+<p class="page-sub">{{ t('returns_scan_sub') }}</p>
+
+<div class="card" style="margin-bottom:20px;">
+  <h2 style="margin:0 0 8px;font-size:1.05rem;">{{ t('returns_scan_title') }}</h2>
+  <p style="margin:0 0 14px;font-size:0.9rem;color:var(--muted);">{{ t('returns_scan_p') }}</p>
+  <form action="{{ url_for('returns.konto_returns_scan') }}" method="post" style="display:flex;flex-wrap:wrap;gap:12px;align-items:center;">
+    <input class="return-scan" type="text" name="scan_code" value="{{ scan_code }}" autocomplete="off"
+           autofocus placeholder="{{ t('returns_scan_ph') }}" aria-label="{{ t('returns_scan_ph') }}">
+    <button type="submit" class="btn-header btn-header-primary">{{ t('returns_scan_btn') }}</button>
+  </form>
+</div>
+
+{% if draft_order %}
+<div class="draft-box">
+  <div class="draft-head">
+    <div>
+      <h2 style="margin:0 0 6px;font-size:1.15rem;">{{ t('returns_draft_title') }}</h2>
+      <p style="margin:0;font-weight:700;">{{ draft_order.order_number }} · {{ draft_order.customer_number }}</p>
+      <p style="margin:4px 0 0;font-size:0.9rem;color:var(--muted);">
+        {{ status_label(draft_order.status) }} · {{ draft_order.created_at[:16] }}
+      </p>
+    </div>
+    {% if draft_order.job_barcode %}
+    <div class="draft-code">{{ barcode_svg(draft_order.job_barcode, 40, 0.85)|safe }}</div>
+    {% endif %}
+  </div>
+
+  <p style="margin:0 0 12px;font-size:0.9rem;">{{ t('return_p') }}</p>
+
+  <form action="{{ url_for('returns.konto_returns_submit') }}" method="post" enctype="multipart/form-data">
+    <input type="hidden" name="order_id" value="{{ draft_order.id }}">
+    <table style="width:100%;border-collapse:collapse;font-size:0.9rem;margin-bottom:14px;">
+      <thead>
+        <tr style="text-align:left;color:var(--muted);font-size:0.75rem;">
+          <th style="padding:8px 0;border-bottom:1px solid var(--border);">{{ t('article') }}</th>
+          <th style="padding:8px 0;border-bottom:1px solid var(--border);">{{ t('qty') }}</th>
+          <th style="padding:8px 0;border-bottom:1px solid var(--border);">{{ t('return_qty') }}</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for i in draft_order.lines %}
+        <tr>
+          <td style="padding:10px 0;border-bottom:1px solid var(--border);">{{ i.name }}</td>
+          <td style="padding:10px 0;border-bottom:1px solid var(--border);">{{ i.quantity }}</td>
+          <td style="padding:10px 0;border-bottom:1px solid var(--border);">
+            <input type="number" name="return_qty_{{ i.id }}" min="0" max="{{ i.quantity }}" value="0"
+                   style="width:72px;padding:8px;border:1px solid var(--border);border-radius:6px;">
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    <label style="display:block;margin-bottom:10px;font-size:0.9rem;">{{ t('return_reason') }}
+      <select name="return_reason" required style="display:block;width:100%;max-width:360px;margin-top:6px;padding:10px;">
+        {% for key, label in return_reasons.items() %}
+        <option value="{{ key }}">{{ label }}</option>
+        {% endfor %}
+      </select>
+    </label>
+    <label style="display:block;margin-bottom:14px;font-size:0.9rem;">{{ t('return_message') }}
+      <textarea name="return_message" rows="3" required minlength="10"
+                placeholder="{{ t('return_message_ph') }}"
+                style="display:block;width:100%;margin-top:6px;padding:10px;border:1px solid var(--border);border-radius:8px;"></textarea>
+    </label>
+    <label style="display:block;margin-bottom:8px;font-size:0.9rem;font-weight:700;">{{ t('return_photos') }} *
+      <input type="file" name="return_photos" accept="image/jpeg,image/png,image/webp,image/gif" multiple required
+             style="display:block;width:100%;max-width:420px;margin-top:8px;padding:10px;border:2px dashed var(--accent);border-radius:10px;background:#fff;">
+    </label>
+    <p style="margin:0 0 14px;font-size:0.82rem;color:var(--muted);">{{ t('return_photos_hint') }}</p>
+    <button type="submit" class="btn-header btn-header-primary">{{ t('return_submit') }}</button>
+  </form>
+</div>
+{% endif %}
+
+<h2 style="margin:24px 0 12px;font-size:1.05rem;">{{ t('returns_history') }}</h2>
+
+{% set open_returns = [] %}
+{% for r in requests %}
+  {% if r.status in ['pending', 'seen', 'awaiting_return'] %}
+    {% if open_returns.append(r) %}{% endif %}
+  {% endif %}
+{% endfor %}
+{% if open_returns %}
+<div style="margin-bottom:20px;">
+  {% for r in open_returns %}
+  {{ return_timeline(r) }}
+  {% endfor %}
+</div>
+{% endif %}
+
+<div class="card">
+  {% if requests %}
+  <table style="width:100%;border-collapse:collapse;font-size:0.9rem;">
+    <thead>
+      <tr style="text-align:left;color:var(--muted);font-size:0.75rem;">
+        <th style="padding:8px 0;border-bottom:1px solid var(--border);">{{ t('returns_ref') }}</th>
+        <th style="padding:8px 0;border-bottom:1px solid var(--border);">{{ t('returns_order') }}</th>
+        <th style="padding:8px 0;border-bottom:1px solid var(--border);">{{ t('return_reason') }}</th>
+        <th style="padding:8px 0;border-bottom:1px solid var(--border);">{{ t('article') }}</th>
+        <th style="padding:8px 0;border-bottom:1px solid var(--border);">{{ t('returns_status') }}</th>
+        <th style="padding:8px 0;border-bottom:1px solid var(--border);">{{ t('returns_date') }}</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for r in requests %}
+      <tr>
+        <td style="padding:12px 0;border-bottom:1px solid var(--border);"><code>{{ r.ref }}</code></td>
+        <td style="padding:12px 0;border-bottom:1px solid var(--border);">
+          <strong>{{ r.order_number }}</strong>
+          <div style="font-size:0.78rem;color:var(--muted);">{{ status_label(r.order_status) }}</div>
+        </td>
+        <td style="padding:12px 0;border-bottom:1px solid var(--border);">{{ return_reasons.get(r.reason, r.reason) }}</td>
+        <td style="padding:12px 0;border-bottom:1px solid var(--border);font-size:0.85rem;">
+          {% for i in r.return_items %}{{ i.name }} ×{{ i.quantity }}{% if not loop.last %}<br>{% endif %}{% endfor %}
+          {% if r.message %}
+          <div style="margin-top:4px;color:var(--muted);">{{ r.message[:100] }}{% if r.message|length > 100 %}…{% endif %}</div>
+          {% endif %}
+        </td>
+        <td style="padding:12px 0;border-bottom:1px solid var(--border);">{{ status_labels.get(r.status, r.status) }}</td>
+        <td style="padding:12px 0;border-bottom:1px solid var(--border);color:var(--muted);font-size:0.85rem;">{{ r.created_at[:16] }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <p style="margin:0;color:var(--muted);">{{ t('returns_empty') }}</p>
+  {% endif %}
+</div>
+{% endblock %}

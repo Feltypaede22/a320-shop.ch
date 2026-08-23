@@ -1,0 +1,47 @@
+{% extends "admin_base.html" %}
+{% block title %}Support{% endblock %}
+
+{% block content %}
+<div style="display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap;margin-bottom:12px;">
+  <div>
+    <h2 style="margin:0 0 4px;">Support</h2>
+    <p style="margin:0;color:var(--adm-muted);">{{ unread_n }} ungelesen · {{ open_n }} offen</p>
+  </div>
+  <div style="display:flex;gap:8px;flex-wrap:wrap;">
+    <a class="btn btn-ghost {% if filter_status == 'open' %}btn-amber{% endif %}" href="{{ url_for('support.admin_support', status='open') }}">Offen</a>
+    <a class="btn btn-ghost {% if filter_status == 'closed' %}btn-amber{% endif %}" href="{{ url_for('support.admin_support', status='closed') }}">Geschlossen</a>
+    <a class="btn btn-ghost {% if filter_status == 'all' %}btn-amber{% endif %}" href="{{ url_for('support.admin_support', status='all') }}">Alle</a>
+  </div>
+</div>
+
+<div class="adm-panel">
+  {% if tickets %}
+  <table>
+    <thead>
+      <tr>
+        <th>Ticket</th>
+        <th>Kunde</th>
+        <th>Betreff</th>
+        <th>Status</th>
+        <th>Aktualisiert</th>
+        <th></th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for tkt in tickets %}
+      <tr {% if tkt.admin_unread %}style="background:rgba(251,191,36,0.08);"{% endif %}>
+        <td><code>{{ ticket_ref(tkt.id) }}</code>{% if tkt.admin_unread %} <strong>· neu</strong>{% endif %}</td>
+        <td>{{ tkt.customer_name }}<br><span style="color:var(--adm-muted);font-size:0.8rem;">{{ tkt.customer_email }}</span></td>
+        <td>{{ tkt.subject }}</td>
+        <td>{{ status_label(tkt.status) }}</td>
+        <td>{{ tkt.updated_at }}</td>
+        <td><a class="btn btn-ghost btn-sm" href="{{ url_for('support.admin_support_ticket', ticket_id=tkt.id) }}">Öffnen</a></td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <p style="margin:0;color:var(--adm-muted);">Keine Tickets in diesem Filter.</p>
+  {% endif %}
+</div>
+{% endblock %}

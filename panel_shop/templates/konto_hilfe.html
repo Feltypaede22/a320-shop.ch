@@ -1,0 +1,131 @@
+{% extends "shop_base.html" %}
+{% block title %}{{ t('help_title') }} — SkyPanel Store{% endblock %}
+
+{% block extra_css %}
+<style>
+  .faq-item { border-bottom: 1px solid var(--border); }
+  .faq-item summary {
+    padding: 16px 0;
+    cursor: pointer;
+    font-weight: 600;
+    list-style: none;
+  }
+  .faq-item summary::-webkit-details-marker { display: none; }
+  .faq-item summary::after { content: "+"; float: right; color: var(--muted); }
+  .faq-item[open] summary::after { content: "−"; }
+  .faq-body { padding: 0 0 16px; color: var(--muted); line-height: 1.65; font-size: 0.92rem; }
+</style>
+{% endblock %}
+
+{% block content %}
+<h1 class="page-title">{{ t('help_title') }}</h1>
+<p class="page-sub">{{ t('help_sub') }}</p>
+
+<div class="card" style="border-color:#f59e0b;">
+  <h3 style="margin:0 0 12px;font-size:1.05rem;">{{ t('help_solo_title') }}</h3>
+  <p style="margin:0;color:var(--muted);line-height:1.65;">{{ t('help_solo_p') }}</p>
+</div>
+
+<div class="card">
+  <h3 style="margin:0 0 12px;font-size:1.05rem;">{{ t('nav_support') }}</h3>
+  {% if current_customer %}
+  <p style="margin:0 0 12px;color:var(--muted);line-height:1.6;">{{ t('support_sub') }}</p>
+  <p style="margin:0;"><a class="btn-header btn-header-primary" href="{{ url_for('support.konto_support') }}">{{ t('support_new') }} / {{ t('nav_support') }}</a></p>
+  {% else %}
+  <p style="margin:0 0 12px;color:var(--muted);line-height:1.6;">{{ t('support_login_hint') }}</p>
+  <p style="margin:0;">
+    <a href="{{ url_for('konto_login', next=url_for('support.konto_support')) }}">{{ t('login') }}</a>
+    · <a href="{{ url_for('konto_register') }}">{{ t('nav_register') }}</a>
+  </p>
+  {% endif %}
+</div>
+
+<div class="card">
+  <h3 style="margin:0 0 12px;font-size:1.05rem;">{% if lang == 'en' %}Find order (guest){% else %}Bestellung finden (Gast){% endif %}</h3>
+  <p style="margin:0 0 12px;color:var(--muted);line-height:1.6;">
+    {% if lang == 'en' %}Ordered without an account? Look up your order with email and order number.{% else %}
+    Ohne Konto bestellt? Bestellung mit E-Mail und Auftragsnummer abrufen.{% endif %}
+  </p>
+  <p style="margin:0;"><a class="btn-header btn-header-primary" href="{{ url_for('bestellung_finden') }}">{% if lang == 'en' %}Find order{% else %}Bestellung finden{% endif %} →</a></p>
+</div>
+
+<div class="card">
+  <h3 style="margin:0 0 12px;font-size:1.05rem;">{{ t('help_prod') }}</h3>
+  <p style="margin:0;color:var(--muted);line-height:1.6;">{{ t('help_prod_p') }}</p>
+</div>
+
+<div class="card">
+  <h3 style="margin:0 0 12px;font-size:1.05rem;">{{ t('help_zones') }}</h3>
+  <p style="margin:0 0 12px;color:var(--muted);font-size:0.9rem;">{{ t('help_zones_p') }}</p>
+  <table style="width:100%;font-size:0.9rem;border-collapse:collapse;">
+    <tr style="border-bottom:1px solid var(--border);color:var(--muted);font-size:0.75rem;text-transform:uppercase;">
+      <td style="padding:8px;">{{ t('zone') }}</td>
+      <td style="padding:8px;">{{ t('lead') }}</td>
+      <td style="padding:8px;">{{ t('shipping') }}</td>
+      <td style="padding:8px;">{{ t('hint') }}</td>
+    </tr>
+    {% for z in delivery_zones %}
+    <tr style="border-bottom:1px solid var(--border);">
+      <td style="padding:10px 8px;font-weight:600;">{% if lang == 'en' %}{{ z.label_en or z.label }}{% else %}{{ z.label }}{% endif %}</td>
+      <td style="padding:10px 8px;color:var(--muted);">{{ z.min_days }}–{{ z.max_days }} {{ t('wdays') }}</td>
+      <td style="padding:10px 8px;color:var(--muted);">{{ z.shipping_chf|chf }} CHF</td>
+      <td style="padding:10px 8px;color:var(--muted);">{% if lang == 'en' %}{{ z.note_en or z.note }}{% else %}{{ z.note }}{% endif %}</td>
+    </tr>
+    {% endfor %}
+  </table>
+</div>
+
+<div class="card">
+  <h3 style="margin:0 0 12px;font-size:1.05rem;">{{ t('help_overview') }}</h3>
+  {% if current_customer %}
+  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:16px;">
+    <div style="padding:16px;background:var(--bg);border-radius:10px;border:1px solid var(--border);">
+      <div style="font-size:2rem;font-weight:800;color:var(--accent);">{{ production_days }}</div>
+      <div style="font-weight:600;margin-top:4px;">{{ t('prod_box') }}</div>
+    </div>
+    <div style="padding:16px;background:var(--bg);border-radius:10px;border:1px solid var(--border);">
+      <div style="font-size:2rem;font-weight:800;color:var(--accent);">{{ shipping_days }}</div>
+      <div style="font-weight:600;margin-top:4px;">{{ t('ship_box') }}</div>
+    </div>
+    <div style="padding:16px;background:var(--accent-soft);border-radius:10px;border:1px solid #bfdbfe;">
+      <div style="font-size:2rem;font-weight:800;color:var(--accent-dark);">~{{ production_days + shipping_days }}+</div>
+      <div style="font-weight:600;margin-top:4px;">{{ t('total_box') }}</div>
+    </div>
+  </div>
+  {% else %}
+  <p style="margin:0;color:var(--muted);font-size:0.9rem;"><a href="{{ url_for('konto_login') }}">{{ t('login') }}</a></p>
+  {% endif %}
+</div>
+
+<div class="card">
+  <h3 style="margin:0 0 12px;font-size:1.05rem;">{{ t('status_help') }}</h3>
+  <table style="width:100%;font-size:0.9rem;border-collapse:collapse;">
+    <tr style="border-bottom:1px solid var(--border);">
+      <td style="padding:10px 8px;font-weight:600;">{{ status_label('Bestätigt') }}</td>
+      <td style="padding:10px 8px;color:var(--muted);">{{ t('st_conf') }}</td>
+    </tr>
+    <tr style="border-bottom:1px solid var(--border);">
+      <td style="padding:10px 8px;font-weight:600;">{{ status_label('In Bearbeitung') }}</td>
+      <td style="padding:10px 8px;color:var(--muted);">{{ t('st_prog', days=production_days) }}</td>
+    </tr>
+    <tr style="border-bottom:1px solid var(--border);">
+      <td style="padding:10px 8px;font-weight:600;">{{ status_label('Verpackt') }}</td>
+      <td style="padding:10px 8px;color:var(--muted);">{{ t('st_pack') }}</td>
+    </tr>
+    <tr>
+      <td style="padding:10px 8px;font-weight:600;">{{ status_label('Versendet') }}</td>
+      <td style="padding:10px 8px;color:var(--muted);">{{ t('st_ship', days=shipping_days) }}</td>
+    </tr>
+  </table>
+</div>
+
+<div class="card">
+  <h3 style="margin:0 0 16px;font-size:1.05rem;">{{ t('faq') }}</h3>
+  {% for item in faq_items %}
+  <details class="faq-item">
+    <summary>{% if lang == 'en' %}{{ item.q_en }}{% else %}{{ item.q_de }}{% endif %}</summary>
+    <div class="faq-body">{% if lang == 'en' %}{{ item.a_en }}{% else %}{{ item.a_de }}{% endif %}</div>
+  </details>
+  {% endfor %}
+</div>
+{% endblock %}

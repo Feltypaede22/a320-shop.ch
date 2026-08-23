@@ -1,0 +1,129 @@
+{
+  "module_name": "Hyd Fuel",
+  "power_saving_time": 600,
+  "source_file": "e:\\MSFS\\Dateien msfs\\neues backup\\airbus-a32x\\overhead\\hyd-fuel\\Hyd Fuel.mfmc",
+  "devices": [
+    {
+      "name": "ENG1 Pump",
+      "type": "button",
+      "pins": {
+        "pin": "0"
+      }
+    },
+    {
+      "name": "LTKPump1",
+      "type": "button",
+      "pins": {
+        "pin": "1"
+      }
+    },
+    {
+      "name": "LTKPump2",
+      "type": "button",
+      "pins": {
+        "pin": "2"
+      }
+    },
+    {
+      "name": "RTKPump2",
+      "type": "button",
+      "pins": {
+        "pin": "10"
+      }
+    },
+    {
+      "name": "RTKPump1",
+      "type": "button",
+      "pins": {
+        "pin": "11"
+      }
+    },
+    {
+      "name": "CTRTKPump2",
+      "type": "button",
+      "pins": {
+        "pin": "12"
+      }
+    },
+    {
+      "name": "Mode Sel",
+      "type": "button",
+      "pins": {
+        "pin": "13"
+      }
+    },
+    {
+      "name": "CTRTKPump1",
+      "type": "button",
+      "pins": {
+        "pin": "14"
+      }
+    },
+    {
+      "name": "XFeed",
+      "type": "button",
+      "pins": {
+        "pin": "20"
+      }
+    },
+    {
+      "name": "ELEC2Pump",
+      "type": "button",
+      "pins": {
+        "pin": "21"
+      }
+    },
+    {
+      "name": "ENG2Pump",
+      "type": "button",
+      "pins": {
+        "pin": "22"
+      }
+    },
+    {
+      "name": "ELECPump",
+      "type": "button",
+      "pins": {
+        "pin": "26"
+      }
+    },
+    {
+      "name": "PTU",
+      "type": "button",
+      "pins": {
+        "pin": "27"
+      }
+    },
+    {
+      "name": "Rat Man",
+      "type": "button",
+      "pins": {
+        "pin": "28"
+      }
+    },
+    {
+      "name": "Backlight Brt",
+      "type": "led",
+      "pins": {
+        "pin": "15"
+      }
+    },
+    {
+      "name": "Annunciator Brt",
+      "type": "led",
+      "pins": {
+        "pin": "19"
+      }
+    },
+    {
+      "name": "ShiftRegister",
+      "type": "shift_register",
+      "pins": {
+        "latchpin": "18",
+        "clockpin": "17",
+        "datapin": "16",
+        "nummodules": "4"
+      }
+    }
+  ]
+}

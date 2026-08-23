@@ -1,0 +1,41 @@
+{
+  "module_name": "PED-ENG-START",
+  "power_saving_time": 600,
+  "source_file": "ENG-START.mfmc",
+  "controller": "pro_micro",
+  "devices": [
+    {
+      "name": "ENG-BTN",
+      "type": "button_group",
+      "comment": "5 Direktpins — IN1 Bit7=MODE_IGN … Bit3=ENG1_ON",
+      "pins": {
+        "pins": "2,3,4,5,6"
+      }
+    },
+    {
+      "name": "ENG-SR",
+      "type": "shift_register",
+      "comment": "2 Module (16 Bit): Latch=A0, Clock=A1, Data=A2",
+      "pins": {
+        "latchpin": "18",
+        "clockpin": "19",
+        "datapin": "20",
+        "nummodules": "2"
+      }
+    },
+    {
+      "name": "Backlight-BRT",
+      "type": "led",
+      "pins": {
+        "pin": "10"
+      }
+    },
+    {
+      "name": "Annu-BRT",
+      "type": "led",
+      "pins": {
+        "pin": "9"
+      }
+    }
+  ]
+}

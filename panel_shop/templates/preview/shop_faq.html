@@ -1,0 +1,66 @@
+{% extends "shop_base.html" %}
+{% block title %}Vorschau — FAQ{% endblock %}
+
+{% block extra_css %}
+<style>
+  .preview-banner-shop {
+    background: linear-gradient(90deg, #1e3a8a 0%, #2563eb 100%);
+    border-bottom: 2px solid #60a5fa;
+    color: #dbeafe;
+    padding: 12px 20px;
+    font-size: 0.9rem;
+    margin: -24px -24px 24px;
+  }
+  .preview-banner-shop strong { color: #fff; }
+  .preview-banner-shop a { color: #fff; font-weight: 600; margin-left: 12px; }
+  .faq-item { border-bottom: 1px solid var(--border); }
+  .faq-item summary {
+    padding: 16px 0;
+    cursor: pointer;
+    font-weight: 600;
+    list-style: none;
+  }
+  .faq-item summary::-webkit-details-marker { display: none; }
+  .faq-item summary::after { content: "+"; float: right; color: var(--muted); }
+  .faq-item[open] summary::after { content: "−"; }
+  .faq-body { padding: 0 0 16px; color: var(--muted); line-height: 1.65; font-size: 0.92rem; }
+</style>
+{% endblock %}
+
+{% block content %}
+{% include "preview/_shop_banner.html" %}
+
+<h1 class="page-title">{{ t('help_title') }}</h1>
+<p class="page-sub">Erweiterte FAQ — Vorschau (Montage, Zoll, Retouren, Gast-Bestellung)</p>
+
+<div class="card">
+  <h3 style="margin:0 0 16px;font-size:1.05rem;">Häufige Fragen</h3>
+  {% for item in faq_items %}
+  <details class="faq-item">
+    <summary>{% if lang == 'en' %}{{ item.q_en }}{% else %}{{ item.q_de }}{% endif %}</summary>
+    <div class="faq-body">{% if lang == 'en' %}{{ item.a_en }}{% else %}{{ item.a_de }}{% endif %}</div>
+  </details>
+  {% endfor %}
+</div>
+
+<div class="card">
+  <h3 style="margin:0 0 12px;font-size:1.05rem;">{{ t('help_zones') }}</h3>
+  <p style="margin:0 0 12px;color:var(--muted);font-size:0.9rem;">{{ t('help_zones_p') }}</p>
+  <table style="width:100%;font-size:0.9rem;border-collapse:collapse;">
+    <tr style="border-bottom:1px solid var(--border);color:var(--muted);font-size:0.75rem;">
+      <td style="padding:8px;">{{ t('zone') }}</td>
+      <td style="padding:8px;">{{ t('lead') }}</td>
+      <td style="padding:8px;">{{ t('shipping') }}</td>
+    </tr>
+    {% for z in delivery_zones %}
+    <tr style="border-bottom:1px solid var(--border);">
+      <td style="padding:10px 8px;font-weight:600;">{% if lang == 'en' %}{{ z.label_en or z.label }}{% else %}{{ z.label }}{% endif %}</td>
+      <td style="padding:10px 8px;color:var(--muted);">{{ z.min_days }}–{{ z.max_days }} {{ t('wdays') }}</td>
+      <td style="padding:10px 8px;color:var(--muted);">{{ z.shipping_chf|chf }} CHF</td>
+    </tr>
+    {% endfor %}
+  </table>
+</div>
+
+<p style="font-size:0.85rem;color:var(--muted);"><a href="{{ url_for('preview.hub') }}">← Vorschau-Übersicht</a></p>
+{% endblock %}

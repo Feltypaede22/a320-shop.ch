@@ -1,0 +1,11 @@
+{
+  "shop_url": "https://a320-shop.ch",
+  "admin_password": "skypanel",
+  "station_host": "0.0.0.0",
+  "station_port": 8080,
+  "kiosk_url": "http://127.0.0.1:8080/",
+  "enable_bridge": true,
+  "enable_station": true,
+  "enable_kiosk": true,
+  "note": "Canon-Druck bleibt am Windows-PC. Auf dem Raspi: P1S/P1P Bridge + Werkstatt-UI."
+}

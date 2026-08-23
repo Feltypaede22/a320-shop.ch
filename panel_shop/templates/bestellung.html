@@ -1,0 +1,217 @@
+{% extends "shop_base.html" %}
+{% block title %}Bestellung #{{ order.id }} — Tracking{% endblock %}
+
+{% block extra_css %}
+<style>
+  .tracking-header {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    margin-bottom: 24px;
+  }
+  .order-id-badge {
+    background: var(--accent-soft);
+    color: var(--accent);
+    font-weight: 800;
+    font-size: 1.1rem;
+    padding: 8px 16px;
+    border-radius: 8px;
+  }
+  .status-now {
+    display: inline-block;
+    background: var(--accent);
+    color: #fff;
+    padding: 10px 18px;
+    border-radius: 8px;
+    font-weight: 700;
+    margin-bottom: 24px;
+  }
+  .timeline { list-style: none; padding: 0; margin: 0; }
+  .timeline li {
+    padding: 14px 16px 14px 40px;
+    border-left: 2px solid var(--border);
+    margin-left: 10px;
+    position: relative;
+    color: var(--muted);
+  }
+  .timeline li::before {
+    content: "";
+    position: absolute;
+    left: -6px;
+    top: 18px;
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: var(--border);
+  }
+  .timeline li.done { color: var(--text); }
+  .timeline li.done::before { background: var(--ok); }
+  .timeline li.active {
+    background: var(--accent-soft);
+    border-radius: 0 8px 8px 0;
+    font-weight: 600;
+    color: var(--accent-dark);
+  }
+  .timeline li.active::before {
+    background: var(--accent);
+    box-shadow: 0 0 0 4px rgba(37,99,235,0.2);
+  }
+  .btn-row { display: flex; gap: 12px; margin-top: 24px; flex-wrap: wrap; }
+  .btn-secondary {
+    padding: 10px 18px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: var(--surface);
+    color: var(--text);
+    font-weight: 600;
+    font-size: 0.9rem;
+  }
+  .btn-secondary:hover { background: var(--bg); }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="tracking-header">
+  <span class="order-id-badge">{{ order.order_number }} · {{ order.customer_number }}</span>
+  <div>
+    <h1 class="page-title" style="margin:0;">{{ t('tracking') }}</h1>
+    <p class="page-sub" style="margin:0;">{{ order.product_name }}</p>
+  </div>
+</div>
+
+<div class="card">
+  <p style="color:var(--muted);font-size:0.9rem;margin:0 0 8px;">
+    {{ t('ordered_on') }} {{ order.created_at }}
+    {% if order.payment_method %} · {{ order.payment_method }}{% endif %}
+    {% if order.price_eur %} · Waren {{ order.price_eur|chf }} CHF{% endif %}
+    {% if order.shipping_chf is not none %} · Versand {{ order.shipping_chf|chf }} CHF
+      · Total {{ (order.price_eur + order.shipping_chf)|chf }} CHF{% endif %}
+  </p>
+  {% if order.lines %}
+  <ul style="font-size:0.9rem;color:var(--muted);">
+    {% for i in order.lines %}
+      <li>{{ i.name }} ×{{ i.quantity }}</li>
+    {% endfor %}
+  </ul>
+  {% endif %}
+  {% if current_customer %}
+  <p style="color:var(--muted);font-size:0.85rem;margin:0 0 16px;">
+    {{ delivery.ready_to_ship }} · {{ t('eta') }}:
+    <strong>{{ delivery.range_text }}</strong> ({{ delivery.label }})
+    {% if delivery.customs_required %} · inkl. Zollabwicklung{% endif %}
+    · + ca. {{ production_days }} Werktage Fertigung.
+    <a href="{{ url_for('konto_hilfe') }}">{{ t('more') }}</a>
+  </p>
+  {% endif %}
+
+  {% if order.tracking_number %}
+  <p style="font-size:0.9rem;margin:0 0 16px;">
+    <strong>{{ t('tracking_no') }}:</strong> {{ order.tracking_number }}
+    {% if post_url %}
+    <br><a href="{{ post_url }}" target="_blank" rel="noopener noreferrer" style="font-weight:700;margin-top:6px;display:inline-block;">{{ t('post_track_btn') }} →</a>
+    {% endif %}
+  </p>
+  {% endif %}
+
+  {% if customs %}
+  <p style="font-size:0.9rem;margin:0 0 16px;padding:12px;background:#f8fafc;border-radius:8px;border:1px solid var(--border);">
+    <strong>{{ t('customs_form', form=customs.form_type, country=customs.recipient_country) }}</strong> —
+    {{ "%.2f"|format(customs.item_value_eur) }} CHF · {{ customs.item_weight_kg }} kg
+    · HS {{ customs.hs_code }}<br>
+    <a href="{{ url_for('bestellung_zoll_pdf', order_id=order.id) }}" style="font-weight:700;">Zolldokument als PDF öffnen</a>
+  </p>
+  {% endif %}
+
+  {% if order.status == 'Zahlung ausstehend' %}
+  <p style="padding:12px;background:#fff7ed;border:1px solid #fed7aa;border-radius:8px;color:#9a3412;margin-bottom:16px;">
+    {{ t('pay_awaiting') }}
+  </p>
+  {% endif %}
+
+  <p style="font-size:0.85rem;color:var(--muted);margin-bottom:8px;">{{ t('status_now') }}</p>
+  <div class="status-now">{{ status_label(order.status) }}</div>
+
+  {% if order.status == 'Storniert' %}
+  <p style="padding:12px;background:#fef2f2;border:1px solid #fecaca;border-radius:8px;color:#991b1b;">
+    {{ t('cancelled_msg') }}
+  </p>
+  {% else %}
+  <p style="font-size:0.85rem;color:var(--muted);margin-bottom:12px;">{{ t('timeline') }}</p>
+  <ul class="timeline">
+    {% for status in statuses %}
+      <li class="{% if loop.index0 < status_index %}done{% elif loop.index0 == status_index %}active{% endif %}">
+        {{ status_label(status) }}
+      </li>
+    {% endfor %}
+  </ul>
+  {% endif %}
+
+  {% if open_return %}
+  <div style="margin-top:20px;padding:14px;background:#ecfdf5;border:1px solid #6ee7b7;border-radius:10px;">
+    <strong>{{ t('return_submitted') }}</strong> ({{ open_return.ref }})<br>
+    <span style="font-size:0.9rem;color:var(--muted);">{{ t('return_submitted_p') }}</span>
+    <ul style="margin:8px 0 0;font-size:0.9rem;">
+      {% for i in open_return.return_items %}<li>{{ i.name }} ×{{ i.quantity }}</li>{% endfor %}
+    </ul>
+  </div>
+  {% elif can_return %}
+  <div style="margin-top:24px;padding:16px;border:1px solid var(--border);border-radius:10px;background:var(--bg);">
+    <h2 style="margin:0 0 8px;font-size:1.05rem;">{{ t('return_title') }}</h2>
+    <p style="margin:0 0 12px;font-size:0.9rem;color:var(--muted);">{{ t('return_p') }}</p>
+    <form action="{{ url_for('returns.customer_return_request', order_id=order.id) }}" method="post" enctype="multipart/form-data">
+      <table style="width:100%;font-size:0.9rem;margin-bottom:12px;">
+        <thead><tr><th>{{ t('article') }}</th><th>{{ t('qty') }}</th><th>{{ t('return_qty') }}</th></tr></thead>
+        <tbody>
+          {% for i in order.lines %}
+          <tr>
+            <td>{{ i.name }}</td>
+            <td>{{ i.quantity }}</td>
+            <td><input type="number" name="return_qty_{{ i.id }}" min="0" max="{{ i.quantity }}" value="0" style="width:72px;padding:6px;"></td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+      <label style="display:block;margin-bottom:8px;font-size:0.9rem;">{{ t('return_reason') }}
+        <select name="return_reason" required style="display:block;width:100%;max-width:320px;margin-top:4px;padding:8px;">
+          {% for key, label in return_reasons %}
+          <option value="{{ key }}">{{ label }}</option>
+          {% endfor %}
+        </select>
+      </label>
+      <label style="display:block;margin-bottom:12px;font-size:0.9rem;">{{ t('return_message') }}
+        <textarea name="return_message" rows="3" required minlength="10" placeholder="{{ t('return_message_ph') }}" style="display:block;width:100%;margin-top:4px;padding:8px;"></textarea>
+      </label>
+      <label style="display:block;margin-bottom:8px;font-size:0.9rem;font-weight:700;">{{ t('return_photos') }} *
+        <input type="file" name="return_photos" accept="image/jpeg,image/png,image/webp,image/gif" multiple required
+               style="display:block;width:100%;max-width:360px;margin-top:6px;padding:8px;border:2px dashed var(--accent);border-radius:8px;background:#fff;">
+      </label>
+      <p style="margin:0 0 12px;font-size:0.82rem;color:var(--muted);">{{ t('return_photos_hint') }}</p>
+      <button type="submit" class="btn-secondary" style="background:var(--accent);color:#fff;border:none;">{{ t('return_submit') }}</button>
+    </form>
+  </div>
+  {% endif %}
+
+  <div class="btn-row">
+    <a href="{{ url_for('index') }}" class="btn-secondary">{{ t('back_shop') }}</a>
+    {% if current_customer %}
+    <a href="{{ url_for('konto_bestellungen') }}" class="btn-secondary">{{ t('all_orders') }}</a>
+    {% else %}
+    <a href="{{ url_for('konto_register', next=url_for('bestellung', order_id=order.id)) }}" class="btn-secondary">{{ t('order_guest_cta_btn') }}</a>
+    {% endif %}
+    {% if can_invoice %}
+    <a href="{{ url_for('bestellung_rechnung', order_id=order.id) }}" class="btn-secondary">{{ t('print_invoice') }}</a>
+    {% endif %}
+    {% if can_cancel %}
+    <form action="{{ url_for('bestellung_stornieren', order_id=order.id) }}" method="post" onsubmit="return confirm('{{ t('confirm_cancel') }}');">
+      <button type="submit" class="btn-secondary" style="border-color:#fecaca;color:#991b1b;">{{ t('cancel_order') }}</button>
+    </form>
+    {% endif %}
+  </div>
+  {% if not current_customer %}
+  <div style="margin-top:18px;padding:14px 16px;border:1px solid var(--border);border-radius:10px;background:var(--bg);">
+    <strong style="display:block;margin-bottom:6px;">{{ t('order_guest_cta_title') }}</strong>
+    <p style="margin:0;font-size:0.9rem;color:var(--muted);line-height:1.45;">{{ t('order_guest_cta_p') }}</p>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

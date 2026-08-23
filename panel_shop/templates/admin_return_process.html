@@ -1,0 +1,231 @@
+{% extends "admin_base.html" %}
+{% block title %}Retoure {{ order.order_number }}{% endblock %}
+
+{% block extra_css %}
+<style>
+  .work { max-width: 720px; }
+  .panel { background: var(--adm-surface); border: 1px solid var(--adm-border); border-radius: 12px; padding: 18px 20px; margin-bottom: 16px; }
+  .panel h3 { margin: 0 0 8px; }
+  .muted { color: var(--adm-muted); font-size: 0.88rem; }
+  .pay-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px 16px; font-size: 0.88rem; }
+  .pay-ok { color: #86efac; font-weight: 700; }
+  .refund-preview {
+    margin-top: 12px; padding: 12px 14px; border-radius: 8px;
+    background: rgba(245,158,11,0.12); border: 1px solid rgba(245,158,11,0.45);
+    font-size: 0.9rem;
+  }
+  .photo-grid {
+    display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+    gap: 10px; margin-top: 12px;
+  }
+  .photo-grid a {
+    display: block; border-radius: 8px; overflow: hidden;
+    border: 1px solid var(--adm-border); aspect-ratio: 1;
+  }
+  .photo-grid img { width: 100%; height: 100%; object-fit: cover; display: block; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="work">
+<p class="muted" style="margin:0 0 10px;"><a href="{{ url_for('returns.admin_returns') }}">← Retouren</a></p>
+<h2 style="margin:0 0 4px;">Retoure · {{ order.order_number }} · {{ order.customer_number }}</h2>
+<p class="muted">{{ order.ship_name or order.customer_name }} · {{ order.guest_email or order.customer_email }}<br>
+{{ order.ship_street }}, {{ order.ship_city }}, {{ order.ship_country or '—' }}</p>
+<p><span class="badge badge-status">{{ order.status }}</span></p>
+
+<div class="panel" style="border-color:{% if paypal_ready and can_refund %}#22c55e{% else %}var(--adm-border){% endif %};">
+  <h3>Zahlung &amp; PayPal-Erstattung</h3>
+  <div class="pay-grid">
+    <div>Anbieter</div><div>{{ (order.payment_provider or '—')|upper }}</div>
+    <div>Zahlungsstatus</div><div>{{ order.payment_status or '—' }}</div>
+    <div>Bestellsumme</div><div>{{ order_total|chf }} CHF</div>
+    <div>Bereits erstattet</div><div>{{ refunded_chf|chf }} CHF</div>
+    <div>Max. erstattbar</div><div><strong>{{ refundable_chf|chf }} CHF</strong></div>
+    {% if order.payment_capture %}
+    <div>Capture-ID</div><div><code>…{{ order.payment_capture[-10:] }}</code></div>
+    {% endif %}
+    {% if order.last_refund_id %}
+    <div>Letzte Erstattung</div><div><code>{{ order.last_refund_id[:24] }}…</code></div>
+    {% endif %}
+  </div>
+  {% if paypal_ready and can_refund %}
+  <p class="pay-ok" style="margin:12px 0 0;">PayPal verbunden — Geld geht erst zurück, wenn du «Ware unterwegs» bestätigst.</p>
+  {% elif not paypal_ready %}
+  <p class="muted" style="margin:12px 0 0;color:var(--adm-err);">PayPal nicht konfiguriert — Erstattung manuell in PayPal.</p>
+  {% else %}
+  <p class="muted" style="margin:12px 0 0;">Keine PayPal/Stripe-Referenz — nur manuelle Erstattung möglich.</p>
+  {% endif %}
+</div>
+
+{% if pending_return %}
+<div class="panel" style="border-color:var(--adm-accent);background:rgba(245,158,11,0.06);">
+  <h3>Kunden-Meldung: {{ pending_return.ref }} · {{ status_labels.get(pending_return.status, pending_return.status) }}</h3>
+  <p class="muted">{{ pending_return.reason_label }} · {{ pending_return.created_at[:16] }}</p>
+  <p>{{ pending_return.message }}</p>
+  <ul>
+    {% for i in pending_return.return_items %}<li>{{ i.name }} ×{{ i.quantity }}</li>{% endfor %}
+  </ul>
+  {% if pending_return.photos %}
+  <h4 style="margin:14px 0 0;font-size:0.95rem;">Kunden-Fotos ({{ pending_return.photos|length }})</h4>
+  <div class="photo-grid">
+    {% for p in pending_return.photos %}
+    <a href="{{ url_for('static', filename='uploads/returns/' + p.filename) }}" target="_blank" rel="noopener">
+      <img src="{{ url_for('static', filename='uploads/returns/' + p.filename) }}" alt="Retoure-Foto">
+    </a>
+    {% endfor %}
+  </div>
+  {% else %}
+  <p class="muted" style="margin-top:10px;color:var(--adm-err);">Keine Fotos (ältere Meldung).</p>
+  {% endif %}
+  {% if pending_return.admin_unread or pending_return.status == 'pending' %}
+  <form action="{{ url_for('returns.admin_return_seen', request_id=pending_return.id) }}" method="post" style="display:inline;margin-top:12px;">
+    <input type="hidden" name="next" value="{{ request.path }}">
+    <button type="submit" class="btn btn-ghost btn-sm">Als gelesen markieren (Kunde sieht «Gesehen»)</button>
+  </form>
+  {% endif %}
+</div>
+
+{% if pending_return.status == 'awaiting_return' %}
+<div class="panel" style="border-color:#22c55e;background:rgba(34,197,94,0.08);">
+  <h3>Rücksendung erwartet — Erstattung freigegeben</h3>
+  <p class="muted">
+    Geplant: <strong>{{ (pending_return.pending_refund_chf or 0)|chf }} CHF</strong>
+    · Aktion {{ pending_return.pending_action or '—' }}
+    · Lager später: {{ pending_return.pending_stock_mode or '—' }}
+  </p>
+  <p>Sobald die Ware unterwegs ist oder bei dir ankommt → PayPal auslösen:</p>
+  <form action="{{ url_for('returns.admin_return_release_refund', request_id=pending_return.id) }}" method="post"
+        onsubmit="return confirm('PayPal-Erstattung jetzt wirklich auslösen?');">
+    <button type="submit" class="btn btn-amber">Ware unterwegs / angekommen — Erstattung jetzt</button>
+  </form>
+</div>
+{% endif %}
+{% endif %}
+
+{% if not pending_return or pending_return.status != 'awaiting_return' %}
+<div class="panel" style="border-color:#f59e0b;">
+  <h3>Retoure bearbeiten</h3>
+  <p class="muted">Bei «Geld zurück» wird noch <strong>kein</strong> PayPal ausgelöst — erst Status «Rücksendung erwartet». Erstattung startest du danach mit dem Knopf oben.</p>
+  <form id="retoure-form" action="{{ url_for('admin_order_retoure', order_id=order.id) }}" method="post" onsubmit="return confirm('Retoure speichern und Kunde benachrichtigen?');">
+    <input type="hidden" name="next" value="{{ url_for('returns.admin_returns') }}">
+    <table style="width:100%;margin-bottom:12px;">
+      <thead><tr><th>Artikel</th><th>Bestellt</th><th>Retoure Stück</th></tr></thead>
+      <tbody>
+        {% for i in order.lines %}
+        <tr>
+          <td>{{ i.name }}</td>
+          <td>{{ i.quantity }}</td>
+          <td><input type="number" class="return-qty" data-item-id="{{ i.id }}" name="return_qty_{{ i.id }}" min="0" max="{{ i.quantity }}" value="{{ return_qty_by_item.get(i.id, 0) }}" style="width:72px;"></td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px;">
+      <label>Grund
+        <select name="return_reason" required style="width:100%;margin-top:4px;">
+          {% for key, label in retoure_reasons %}
+          <option value="{{ key }}"{% if pending_return and pending_return.reason == key %} selected{% endif %}>{{ label }}</option>
+          {% endfor %}
+        </select>
+      </label>
+      <label>Aktion
+        <select name="return_action" id="return-action" required style="width:100%;margin-top:4px;">
+          {% for key, label in retoure_actions %}
+          <option value="{{ key }}">{{ label }}</option>
+          {% endfor %}
+        </select>
+      </label>
+      <label>Lager (bei Erstattung erst nach Rücksendung)
+        <select name="stock_mode" style="width:100%;margin-top:4px;">
+          <option value="ausschuss">Ausschuss (defekt — nicht wieder verkaufen)</option>
+          <option value="restock">Zurück ins Lager (verkaufbar)</option>
+        </select>
+      </label>
+      <label>Teilbetrag CHF (nur bei «Teilbetrag»)
+        <input type="number" step="0.01" name="refund_amount" id="refund-amount" min="0" max="{{ refundable_chf }}" placeholder="z. B. 30.00" style="width:100%;margin-top:4px;">
+      </label>
+    </div>
+    <div id="refund-preview" class="refund-preview" hidden></div>
+    <label>Interne Notiz (optional)
+      <input type="text" name="return_note" placeholder="z. B. Fotos geprüft, Kabel defekt" style="width:100%;margin-top:4px;">
+    </label>
+    <button type="submit" class="btn btn-amber" style="margin-top:12px;">Retoure speichern (Erstattung erst nach Rücksendung)</button>
+  </form>
+</div>
+{% endif %}
+
+<div class="panel">
+  <h3>Bestellinhalt</h3>
+  <table>
+    <thead><tr><th>Artikel</th><th>Menge</th><th>CHF</th></tr></thead>
+    <tbody>
+      {% for i in order.lines %}
+      <tr>
+        <td>{{ i.name }}</td>
+        <td>{{ i.quantity }}</td>
+        <td>{{ ((i.unit_price_chf or 0) * (i.quantity or 1))|chf }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  <p class="muted" style="margin-top:12px;">
+    <a href="{{ url_for('admin_order', order_id=order.id) }}">Auftrag in Fertigung öffnen</a> (Lieferschein, Versand)
+  </p>
+</div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+(function () {
+  var unitPrices = {{ line_unit_prices|tojson }};
+  var orderQty = {{ line_order_qty|tojson }};
+  var orderTotal = {{ order_total }};
+  var refundable = {{ refundable_chf }};
+  var actionEl = document.getElementById('return-action');
+  var preview = document.getElementById('refund-preview');
+  var partialInput = document.getElementById('refund-amount');
+  if (!actionEl || !preview) return;
+
+  function calcGoodsRefund() {
+    var goods = 0;
+    var complete = true;
+    document.querySelectorAll('.return-qty').forEach(function (inp) {
+      var id = inp.getAttribute('data-item-id');
+      var rq = parseInt(inp.value, 10) || 0;
+      var oq = orderQty[id] || 0;
+      goods += (unitPrices[id] || 0) * rq;
+      if (rq < oq) complete = false;
+    });
+    if (complete && Object.keys(orderQty).length) {
+      return Math.min(refundable, orderTotal);
+    }
+    return Math.min(refundable, goods);
+  }
+
+  function syncPreview() {
+    var action = actionEl.value || '';
+    if (!action.startsWith('erstattung')) {
+      preview.hidden = true;
+      return;
+    }
+    var amount = action === 'erstattung_teil'
+      ? (parseFloat(partialInput && partialInput.value) || 0)
+      : calcGoodsRefund();
+    if (amount <= 0) {
+      preview.hidden = true;
+      return;
+    }
+    preview.hidden = false;
+    preview.innerHTML = '<strong>Geplant:</strong> ' + amount.toFixed(2) + ' CHF — PayPal erst wenn Ware unterwegs / angekommen.';
+  }
+
+  document.querySelectorAll('.return-qty, #return-action, #refund-amount').forEach(function (el) {
+    el.addEventListener('input', syncPreview);
+    el.addEventListener('change', syncPreview);
+  });
+  syncPreview();
+})();
+</script>
+{% endblock %}

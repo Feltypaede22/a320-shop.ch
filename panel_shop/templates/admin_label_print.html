@@ -1,0 +1,42 @@
+{% extends "admin_base.html" %}
+{% block title %}Versandetiketten — Admin{% endblock %}
+{% block content %}
+<h2>Versandetiketten</h2>
+<p style="color:var(--adm-muted);max-width:720px;">
+  Bei Status <strong>Verpackt</strong> wird automatisch ein Etikett (Absender + Empfänger) in die Warteschlange gelegt.
+  Ohne Etikettendrucker speichert die Bridge die Datei lokal — sobald ein Drucker da ist, druckt sie.
+  {% if pending %} · Offen: {{ pending }}{% endif %}
+</p>
+
+<div class="card" style="margin-top:16px;overflow:auto;">
+  <table class="adm-table" style="width:100%;border-collapse:collapse;">
+    <thead>
+      <tr>
+        <th>Job</th><th>Auftrag</th><th>Kunde</th><th>Tracking</th><th>Status</th><th>Zeit</th><th></th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for j in jobs %}
+      <tr>
+        <td>#{{ j.id }}</td>
+        <td><a href="{{ url_for('admin_order', order_id=j.order_id) }}">#{{ j.order_id }}</a></td>
+        <td>{{ j.ship_name or '—' }}</td>
+        <td style="font-family:ui-monospace,monospace;font-size:0.85rem;">{{ j.tracking_number }}</td>
+        <td>{{ j.status }}{% if j.error %} <span style="color:var(--adm-err);">({{ j.error }})</span>{% endif %}</td>
+        <td style="color:var(--adm-muted);font-size:0.85rem;">{{ j.created_at }}</td>
+        <td style="white-space:nowrap;">
+          <a class="btn btn-ghost btn-sm" href="{{ url_for('lager.label_print_text', job_id=j.id) }}" target="_blank">Text</a>
+          {% if j.status in ['error', 'done', 'waiting_printer', 'printing'] %}
+          <form method="post" action="{{ url_for('lager.label_print_retry', job_id=j.id) }}" style="display:inline;">
+            <button type="submit" class="btn btn-ghost btn-sm">Erneut</button>
+          </form>
+          {% endif %}
+        </td>
+      </tr>
+      {% else %}
+      <tr><td colspan="7" style="color:var(--adm-muted);">Noch keine Etikett-Jobs. Beim Verpacken entstehen sie automatisch.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

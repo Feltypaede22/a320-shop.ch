@@ -1,0 +1,57 @@
+{% extends "admin_base.html" %}
+{% block title %}Auftragseingang{% endblock %}
+
+{% block content %}
+<h2>Auftragseingang / Buchungssystem</h2>
+<p style="color:var(--adm-muted);max-width:760px;">
+  Jede bezahlte Bestellung landet automatisch hier (Lieferschein-PDF an info@).
+  Ohne Handscanner: <strong>Fertigung starten</strong> — das ist derselbe Schritt wie Lieferschein scannen.
+  Danach weiter wie gehabt: Montage, später Paket-Versand (Lieferschein + Post-Code).
+</p>
+
+{% if orders %}
+<table>
+  <thead>
+    <tr>
+      <th>Auftrag</th>
+      <th>Kunde</th>
+      <th>Inhalt</th>
+      <th>Land</th>
+      <th>Status</th>
+      <th>Drucken</th>
+      <th></th>
+    </tr>
+  </thead>
+  <tbody>
+    {% for o in orders %}
+    <tr>
+      <td>
+        <strong>{{ o.order_number }}</strong><br>
+        <span style="font-size:0.78rem;color:var(--adm-muted);">{{ o.customer_number }} · {{ o.job_barcode }}</span>
+      </td>
+      <td>{{ o.ship_name or o.customer_name or '—' }}</td>
+      <td style="font-size:0.85rem;">{{ o.product_name }}</td>
+      <td>{{ o.ship_country or '—' }}</td>
+      <td><span class="badge badge-status">{{ o.status }}</span></td>
+      <td>
+        <a class="btn btn-ghost" href="{{ url_for('admin_order_lieferschein', order_id=o.id) }}" target="_blank">Lieferschein</a>
+        {% if o.customs_form %}
+        <a class="btn btn-ghost" href="{{ url_for('admin_order_zoll_pdf', order_id=o.id) }}" target="_blank">{{ o.customs_form }}</a>
+        {% endif %}
+      </td>
+      <td>
+        {% if o.status == 'Bestätigt' %}
+        <form action="{{ url_for('admin_fertigung_start', order_id=o.id) }}" method="post" class="inline-form">
+          <button class="btn btn-amber" type="submit">Fertigung starten</button>
+        </form>
+        {% endif %}
+        <a class="btn btn-ghost" href="{{ url_for('admin_order', order_id=o.id) }}">Details</a>
+      </td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% else %}
+<p>Keine offenen Aufträge.</p>
+{% endif %}
+{% endblock %}

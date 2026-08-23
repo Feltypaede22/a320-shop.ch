@@ -1,0 +1,4 @@
+{'id': 25, 'name': 'Airbus Wetterradar-Knopf', 'description': '3D-gedruckter Knopf für das Airbus Wetterradar (Weather Radar). Verkauf einzeln — Preis pro Stück, Menge frei wählbar. Zum Aufstecken, ohne Elektronik.', 'stock': 0, 'price_eur': 8.0}
+active
+
+ERR

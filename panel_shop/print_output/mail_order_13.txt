@@ -1,0 +1,7 @@
+An: max2@test.ch
+Betreff: Bestellung #13 bestätigt — A320 Pedestal
+
+Danke für deine Bestellung (RMP (Radio Management Panel) ×1, ACP (Audio Control Panel) ×1).
+Zahlung: Rechnung (Demo).
+Sendungsnummer: 99.43.000013.69510655
+Tracking: http://127.0.0.1:5000/bestellung/13

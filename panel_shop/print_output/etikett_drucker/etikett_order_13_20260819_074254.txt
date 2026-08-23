@@ -1,0 +1,36 @@
+================================================
+  VERSANDLABEL (Simulation)
+================================================
+
+Bestellung:     #13
+Sendungsnr.:    99.43.000013.69510655
+Produkt:        RMP (Radio Management Panel) ×1, ACP (Audio Control Panel) ×1
+
+ABSENDER:
+  SkyPanel Store
+  Werkstrasse 12
+  8005 Zürich, Schweiz
+
+EMPFÄNGER:
+  Max Muster
+  Bahnhof 1
+  8000 Zuerich
+  Deutschland
+
+LIEFERZEIT:     3–6 Werktage (Deutschland / EU)
+                Versandfertig in 24h
+VERSANDKOSTEN:  30.50 CHF
+
+------------------------------------------------
+ZOLL: CN22 (simuliert)
+  Waren: RMP (Radio Management Panel) ×1, ACP (Audio Control Panel) ×1
+  Wert:  100.00 CHF
+  Gewicht: 1.60 kg
+  HS-Code: 9504.5000
+  -> Zolldokument DB #6
+
+================================================
+Erstellt: 2026-08-19 07:42:54 UTC
+================================================
+Trigger: post_bestaetigt
+Drucker: SkyPanel Label

@@ -1,12 +1,12 @@
 {
-  "version": "1.0.1",
+  "version": "1.0.3",
   "channel": "stable",
   "stable": {
-    "version": "1.0.1",
+    "version": "1.0.3",
     "channel": "stable",
-    "changelog": "SkyPanel Firmware Updater 1.0.1",
-    "download_url": "https://github.com/Feltypaede22/a320-shop.ch/releases/download/v1.0.1/SkyPanelFirmwareUpdater_1.0.1.zip",
-    "sha256": "bc67244e203f0ee6b03d25f78981d0493316ac8e79a53832e8008146a1dd9a06",
-    "size": 169234275
+    "changelog": "SkyPanel Firmware Updater 1.0.3 — Fix: Logs/Locks unter %LOCALAPPDATA% statt Program Files",
+    "download_url": "https://github.com/Feltypaede22/a320-shop.ch/releases/download/v1.0.3/SkyPanelFirmwareUpdater_1.0.3.zip",
+    "sha256": "421035e4175aba7f38f24d030a4e88ce2ef5ef131a4b459529d414e2a9cafe48",
+    "size": 169238356
   }
 }

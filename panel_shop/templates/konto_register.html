@@ -1,0 +1,50 @@
+{% extends "shop_base.html" %}
+{% block title %}{{ t('reg_title') }} — SkyPanel Store{% endblock %}
+
+{% block extra_css %}
+<style>
+  .auth-field { display:block;margin-bottom:6px;font-weight:600;font-size:0.9rem; }
+  .auth-input { width:100%;padding:10px 12px;border:1px solid var(--border);border-radius:8px;margin-bottom:16px;font-size:0.95rem; }
+</style>
+{% endblock %}
+
+{% block content %}
+<h1 class="page-title">{{ t('reg_title') }}</h1>
+<p class="page-sub">{{ t('reg_sub') }}</p>
+
+<div class="card" style="max-width: 440px;">
+  <form method="post">
+    {% if next %}<input type="hidden" name="next" value="{{ next }}">{% endif %}
+    <label class="auth-field">{{ t('full_name') }}</label>
+    <input class="auth-input" type="text" name="name" required autocomplete="name">
+
+    <label class="auth-field">{{ t('email_only') }}</label>
+    <input class="auth-input" type="email" name="email" required autocomplete="email">
+
+    <label class="auth-field">{{ t('country') }}</label>
+    <select class="auth-input" name="country" required>
+      <option value="" disabled selected>{{ t('choose_country') }}</option>
+      {% for value, label in country_choices %}
+        <option value="{{ value }}">{{ label }}</option>
+      {% endfor %}
+    </select>
+
+    <label class="auth-field">{{ t('pw') }}</label>
+    <input class="auth-input" type="password" name="password" required minlength="8" autocomplete="new-password">
+    <p style="margin:-8px 0 16px;font-size:0.8rem;color:var(--muted);">{{ t('pw_hint') }}</p>
+
+    <label class="auth-field">{{ t('pw2') }}</label>
+    <input class="auth-input" type="password" name="password2" required minlength="8" autocomplete="new-password">
+
+    <button type="submit" class="btn-header btn-header-primary" style="width:100%;padding:12px;border:none;cursor:pointer;border-radius:8px;">
+      {{ t('reg_btn') }}
+    </button>
+  </form>
+  <p style="margin-top:16px;font-size:0.9rem;">
+    <a href="{{ url_for('konto_login', next=next) if next else url_for('konto_login') }}">{{ t('have_account') }}</a>
+  </p>
+  <p style="margin-top:8px;font-size:0.8rem;">
+    <a href="{{ url_for('checkout') }}">{{ t('continue_as_guest') }} →</a>
+  </p>
+</div>
+{% endblock %}

@@ -1,0 +1,31 @@
+================================================
+  VERSANDLABEL (Simulation)
+================================================
+
+Bestellung:     #7
+Sendungsnr.:    99.43.000007.78993655
+Produkt:        A320 FCU Panel
+
+ABSENDER:
+  SkyPanel Store
+  Werkstrasse 12
+  8005 Zürich, Schweiz
+
+EMPFÄNGER:
+  Test DE
+  Berlin 1
+  Berlin
+  Deutschland
+
+------------------------------------------------
+ZOLL: CN22 (simuliert)
+  Waren: A320 FCU Panel
+  Wert:  149.00 EUR
+  Gewicht: 0.85 kg
+  HS-Code: 847330
+  → CN22/CN23-Dokument in DB #1
+
+================================================
+Erstellt: 2026-08-19 05:14:23 UTC
+================================================
+Trigger: bestellung

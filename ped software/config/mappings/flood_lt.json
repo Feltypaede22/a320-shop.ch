@@ -1,0 +1,76 @@
+{
+  "_note": "Logisches Modul — gleiche Hardware-Kette wie CPT-DOOR (Flachband/Connector). Kein eigener COM; Potis A0/A1/A2 und Backlight laufen ueber CPT-DOOR-Firmware.",
+  "project_name": "Fenix-FLOOD-INTEG-LT",
+  "module_name": "FLOOD-LT",
+  "pilot_seat": "CPT",
+  "seat_label": "Captain — Flood/Integr (via CPT-DOOR)",
+  "source_file": "config/mappings/flood_lt.json",
+  "inputs": [
+    {
+      "name": "FLOOD-LT-CPT",
+      "device": "FLOOD-CPT",
+      "module": "FLOOD-LT",
+      "hardware_name": "FLOOD-CPT",
+      "action_on": "MSFS2020CustomInputAction | @ 1023 / 0 max 1 min (>L:A_MIP_LIGHTING_FLOOD_MAIN)",
+      "action_off": "",
+      "action_left": "",
+      "action_right": "",
+      "device_type": "AnalogInput",
+      "active": true
+    },
+    {
+      "name": "INTEG-LT",
+      "device": "INTEG",
+      "module": "FLOOD-LT",
+      "hardware_name": "INTEG",
+      "action_on": "MSFS2020CustomInputAction | @ 1023 / 0 max 1 min (>L:A_MIP_LIGHTING_INTEG_MAIN)",
+      "action_off": "",
+      "action_left": "",
+      "action_right": "",
+      "device_type": "AnalogInput",
+      "active": true
+    },
+    {
+      "name": "FLOOD-LT-PED",
+      "device": "FLOOD-PED",
+      "module": "FLOOD-LT",
+      "hardware_name": "FLOOD-PED",
+      "action_on": "MSFS2020CustomInputAction | @ 1023 / 0 max 1 min (>L:A_MIP_LIGHTING_FLOOD_PEDESTAL)",
+      "action_off": "",
+      "action_left": "",
+      "action_right": "",
+      "device_type": "AnalogInput",
+      "active": true
+    }
+  ],
+  "outputs": [
+    {
+      "name": "FLOOD-LT-BLT-SR",
+      "device": "ShiftRegister",
+      "module": "FLOOD-LT",
+      "source": "(L:A_MIP_LIGHTING_INTEG_MAIN) 100 *",
+      "device_type": "ShiftRegister",
+      "pin": "Output 0|Output 1|Output 2|Output 3|Output 4|Output 5",
+      "transform": "",
+      "compare_if": "",
+      "compare_else": "",
+      "compare_operand": "",
+      "compare_value": "",
+      "active": true
+    },
+    {
+      "name": "FLOOD-LT-BLT-BRT",
+      "device": "Backlight_BRT",
+      "module": "FLOOD-LT",
+      "source": "(L:A_MIP_LIGHTING_INTEG_MAIN) 255 *",
+      "device_type": "Output",
+      "pin": "Backlight_BRT",
+      "transform": "",
+      "compare_if": "",
+      "compare_else": "",
+      "compare_operand": "",
+      "compare_value": "",
+      "active": true
+    }
+  ]
+}

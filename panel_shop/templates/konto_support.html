@@ -1,0 +1,47 @@
+{% extends "shop_base.html" %}
+{% block title %}{{ t('nav_support') }} — SkyPanel Store{% endblock %}
+
+{% block content %}
+<div style="display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap;margin-bottom:8px;">
+  <div>
+    <h1 class="page-title" style="margin-bottom:6px;">{{ t('nav_support') }}</h1>
+    <p class="page-sub" style="margin:0;">{{ t('support_sub') }}</p>
+  </div>
+  <a class="btn-header btn-header-primary" href="{{ url_for('support.konto_support_new') }}">{{ t('support_new') }}</a>
+</div>
+
+{% if tickets %}
+<div class="card">
+  <table style="width:100%;border-collapse:collapse;font-size:0.9rem;">
+    <thead>
+      <tr style="text-align:left;color:var(--muted);font-size:0.75rem;">
+        <th style="padding:8px 0;border-bottom:1px solid var(--border);">{{ t('support_ref') }}</th>
+        <th style="padding:8px 0;border-bottom:1px solid var(--border);">{{ t('support_subject') }}</th>
+        <th style="padding:8px 0;border-bottom:1px solid var(--border);">{{ t('support_status') }}</th>
+        <th style="padding:8px 0;border-bottom:1px solid var(--border);"></th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for tkt in tickets %}
+      <tr>
+        <td style="padding:12px 0;border-bottom:1px solid var(--border);"><code>{{ ticket_ref(tkt.id) }}</code></td>
+        <td style="padding:12px 0;border-bottom:1px solid var(--border);">
+          {{ tkt.subject }}
+          {% if tkt.customer_unread %}<span style="color:var(--accent);font-weight:700;"> · {{ t('support_new_reply') }}</span>{% endif %}
+        </td>
+        <td style="padding:12px 0;border-bottom:1px solid var(--border);">{{ status_label(tkt.status) }}</td>
+        <td style="padding:12px 0;border-bottom:1px solid var(--border);">
+          <a href="{{ url_for('support.konto_support_ticket', ticket_id=tkt.id) }}">{{ t('support_open') }} →</a>
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% else %}
+<div class="card">
+  <p style="margin:0;color:var(--muted);">{{ t('support_empty') }}</p>
+  <p style="margin:14px 0 0;"><a class="btn-header btn-header-primary" href="{{ url_for('support.konto_support_new') }}">{{ t('support_new') }}</a></p>
+</div>
+{% endif %}
+{% endblock %}

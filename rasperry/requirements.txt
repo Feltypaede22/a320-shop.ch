@@ -1,0 +1,26 @@
+# Home Cockpit – Python Abhängigkeiten
+# Installation:  pip install -r requirements.txt
+
+PySide6>=6.6.0
+requests>=2.31.0
+psutil>=5.9.0
+pyserial>=3.5
+wakeonlan>=3.1.0
+opencv-python-headless>=4.8.0
+zeroconf>=0.132.0
+
+# TTS unter Windows: PowerShell System.Speech (kein pyttsx3 nötig)
+# Optional Linux: sudo apt install espeak espeak-ng
+
+# Windows-PC mit MSFS (direct_msfs_bridge.py / Telemetrie):
+SimConnect>=0.4.26
+
+# Bass-Shaker (bass_shaker_gui.py):
+sounddevice>=0.5.0
+numpy>=1.26.0
+
+# Optional (nur Raspberry Pi OS / Linux HID):
+# evdev>=1.6.1
+
+# Raspberry Pi OS System-Pakete (siehe setup.sh):
+#   python3-venv, libxcb-*, qt6-wayland, x11-xserver-utils

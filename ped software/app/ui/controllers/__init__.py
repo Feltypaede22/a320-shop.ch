@@ -1,0 +1,1 @@
+"""UI-Controller für MainWindow."""

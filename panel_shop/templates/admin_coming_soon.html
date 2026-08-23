@@ -1,0 +1,92 @@
+{% extends "admin_base.html" %}
+{% block title %}Coming Soon{% endblock %}
+
+{% block extra_css %}
+<style>
+  .cs-block { margin-bottom: 24px; }
+  .cs-block h3 { margin: 0 0 12px; font-size: 1.05rem; }
+  .cs-table { width: 100%; border-collapse: collapse; }
+  .cs-table th {
+    text-align: left; font-size: 0.75rem; text-transform: uppercase;
+    letter-spacing: 0.04em; color: var(--adm-muted); padding: 8px 10px;
+    border-bottom: 1px solid var(--adm-border);
+  }
+  .cs-table td {
+    padding: 12px 10px; vertical-align: middle;
+    border-bottom: 1px solid rgba(148,163,184,0.12);
+  }
+  .cs-table tr:hover td { background: rgba(148,163,184,0.06); }
+  .cs-name { font-weight: 700; color: var(--adm-text); }
+  .cs-code { font-size: 0.78rem; color: var(--adm-muted); margin-top: 2px; }
+  .cs-badge {
+    display: inline-block; padding: 4px 10px; border-radius: 999px;
+    font-size: 0.78rem; font-weight: 700;
+  }
+  .cs-badge.manual { background: #422006; color: #fbbf24; }
+  .cs-badge.wait { background: #1e293b; color: #93c5fd; }
+  .cs-badge.off { background: #142a1a; color: #86efac; }
+  .cs-hint { font-size: 0.75rem; color: var(--adm-muted); margin-top: 4px; max-width: 240px; }
+  .cs-actions { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+</style>
+{% endblock %}
+
+{% block content %}
+<h2>Coming Soon</h2>
+<p style="color:var(--adm-muted);max-width:900px;margin-top:-6px;">
+  <strong>Manuell</strong> = bleibt Coming soon auch bei Nachschub (z.&nbsp;B. ACP Encoder).<br>
+  <strong>Wartet auf Nachschub</strong> = nur weil 0 Stück — öffnet automatisch, sobald Lager &gt; 0 (P1S/K40/Hand).
+</p>
+
+{% for label, items in product_groups %}
+<div class="cs-block adm-panel">
+  <h3>{{ label }} <span style="color:var(--adm-muted);font-weight:500;">({{ items|length }})</span></h3>
+  <table class="cs-table">
+    <thead>
+      <tr>
+        <th>Artikel</th>
+        <th>Stück</th>
+        <th>Regel</th>
+        <th>Im Shop</th>
+        <th></th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for p in items %}
+      {% set manual = p.coming_soon %}
+      {% set shop_soon = manual or (p.stock|int) <= 0 %}
+      <tr>
+        <td>
+          <div class="cs-name">{{ p.name }}</div>
+          <div class="cs-code">{{ p.code }} · #{{ p.id }}</div>
+        </td>
+        <td>{{ p.stock }}</td>
+        <td>
+          {% if manual %}
+          <span class="cs-badge manual">Manuell gesperrt</span>
+          <div class="cs-hint">Öffnet nicht automatisch bei Nachschub</div>
+          {% elif (p.stock|int) <= 0 %}
+          <span class="cs-badge wait">Wartet auf Nachschub</span>
+          <div class="cs-hint">Auto-Öffnen sobald Stück &gt; 0</div>
+          {% else %}
+          <span class="cs-badge off">Verkauf offen</span>
+          {% endif %}
+        </td>
+        <td>
+          {% if shop_soon %}Coming soon{% else %}kaufbar{% endif %}
+        </td>
+        <td>
+          <form class="cs-actions" method="post" action="{{ url_for('admin_coming_soon_toggle', product_id=p.id) }}">
+            {% if manual %}
+            <button type="submit" name="coming_soon" value="0" class="btn btn-amber">Sperre aufheben</button>
+            {% else %}
+            <button type="submit" name="coming_soon" value="1" class="btn btn-ghost">Manuell sperren</button>
+            {% endif %}
+          </form>
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endfor %}
+{% endblock %}

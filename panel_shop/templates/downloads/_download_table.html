@@ -1,0 +1,46 @@
+<div class="card">
+  {% if downloads %}
+  <table style="width:100%;border-collapse:collapse;font-size:0.9rem;">
+    <thead>
+      <tr style="text-align:left;color:var(--muted);font-size:0.75rem;text-transform:uppercase;">
+        <th style="padding:10px 8px;border-bottom:1px solid var(--border);">{{ table_label or 'Download' }}</th>
+        <th style="padding:10px 8px;border-bottom:1px solid var(--border);">{{ t('downloads_col_version') }}</th>
+        <th style="padding:10px 8px;border-bottom:1px solid var(--border);">{{ t('downloads_col_size') }}</th>
+        <th style="padding:10px 8px;border-bottom:1px solid var(--border);"></th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for d in downloads %}
+      <tr>
+        <td style="padding:14px 8px;border-bottom:1px solid var(--border);">
+          <strong>{{ d.title }}</strong>
+          {% if d.description %}
+          <div style="color:var(--muted);font-size:0.85rem;margin-top:4px;">{{ d.description }}</div>
+          {% endif %}
+          {% if d.product_name %}
+          <div style="font-size:0.75rem;color:var(--muted);margin-top:4px;">Produkt: {{ d.product_name }}</div>
+          {% endif %}
+        </td>
+        <td style="padding:14px 8px;border-bottom:1px solid var(--border);color:var(--muted);">
+          {{ d.version or '—' }}
+        </td>
+        <td style="padding:14px 8px;border-bottom:1px solid var(--border);color:var(--muted);">
+          {% if d.size_mb %}{{ d.size_mb }} MB{% elif d.size_kb %}{{ d.size_kb }} KB{% else %}—{% endif %}
+        </td>
+        <td style="padding:14px 8px;border-bottom:1px solid var(--border);text-align:right;">
+          {% if d.locked %}
+          <span style="color:var(--muted);font-size:0.85rem;">{{ t('downloads_locked') }}</span>
+          {% else %}
+          <a href="{{ url_for('downloads.konto_download_file', download_id=d.id) }}" class="btn-header btn-header-primary" style="display:inline-block;">
+            {{ t('downloads_btn') }}
+          </a>
+          {% endif %}
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <p style="color:var(--muted);margin:0;">{{ empty_text or t('downloads_empty') }}</p>
+  {% endif %}
+</div>

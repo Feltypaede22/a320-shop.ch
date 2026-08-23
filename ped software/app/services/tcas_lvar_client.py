@@ -1,0 +1,43 @@
+"""LVar-Zugriff für TCAS — Backend + WASM-Push-Cache + CalcCode (wie RMP)."""
+from __future__ import annotations
+
+from app.services.backend_lvar_client import BackendLvarClient
+from app.services.sim_backend.wasm_push import lvar_cache_get
+
+
+class TcasLvarClient:
+    def __init__(self, backend) -> None:
+        self._backend_raw = backend
+        self._backend = BackendLvarClient(backend)
+
+    def _key(self, name: str) -> str:
+        return name if name.startswith("L:") else f"L:{name}"
+
+    def _send_calc(self, code: str) -> bool:
+        raw = self._backend_raw
+        send = getattr(raw, "send_lvar_calc_code", None) or getattr(raw, "send_calc_code", None)
+        if send is not None:
+            return bool(send(code))
+        from app.services.wasm_interface_service import WasmInterfaceService
+
+        return WasmInterfaceService.instance().send_mf_command(f"MF.SimVars.Set.1 {code}")
+
+    def get_fast(self, name: str, max_age: float = 0.04) -> float | None:
+        value = self._backend.get_fast(name, max_age=max_age)
+        if value is not None:
+            return value
+        cache_age = 5.0 if max_age <= 0.0 else max(max_age, 0.5)
+        cached = lvar_cache_get(name, max_age=cache_age)
+        if cached is not None:
+            return cached
+        return lvar_cache_get(name, max_age=0.0)
+
+    def set(self, name: str, value: float) -> bool:
+        key = self._key(name)
+        if self._backend.set(name, value):
+            return True
+        if float(value).is_integer():
+            literal = str(int(value))
+        else:
+            literal = format(float(value), ".6g")
+        return bool(self._send_calc(f"{literal} (>{key})"))

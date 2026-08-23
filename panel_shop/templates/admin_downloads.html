@@ -1,0 +1,107 @@
+{% extends "admin_base.html" %}
+{% block title %}Software-Downloads{% endblock %}
+
+{% block content %}
+<h1 style="margin:0 0 8px;">Downloads</h1>
+<p class="muted" style="margin:0 0 20px;">
+  Software (Inno <code>.exe</code>) manuell hochladen · Firmware automatisch von GitHub
+  <code>{{ firmware_github_repo }}</code> (Ordner <code>firmware/panels/</code>).
+</p>
+
+<div class="card" style="margin-bottom:20px;border-color:#bfdbfe;">
+  <h2 style="margin:0 0 12px;font-size:1.05rem;">Firmware von GitHub sync</h2>
+  <p class="muted" style="margin:0 0 12px;font-size:0.9rem;">
+    Pro Panel genau ein Eintrag — alte HEX wird beim Sync ersetzt. Wenn GitHub noch leer ist,
+    werden die lokalen Dateien aus dem Projekt-Ordner <code>firmware/</code> importiert.
+  </p>
+  <form method="post" action="{{ url_for('downloads.admin_downloads') }}">
+    <input type="hidden" name="action" value="sync_firmware">
+    <button type="submit" class="btn btn-amber">Jetzt synchronisieren</button>
+  </form>
+</div>
+
+<div class="card" style="margin-bottom:20px;">
+  <h2 style="margin:0 0 12px;font-size:1.05rem;">Neuer Software-Upload</h2>
+  <form method="post" enctype="multipart/form-data" action="{{ url_for('downloads.admin_downloads') }}">
+    <input type="hidden" name="action" value="upload">
+    <div style="display:grid;gap:12px;max-width:640px;">
+      <label>Titel *
+        <input type="text" name="title" required placeholder="z. B. SkyPanel Cockpit Software" style="width:100%;margin-top:4px;">
+      </label>
+      <label>Version
+        <input type="text" name="version" placeholder="1.0.0" style="width:100%;margin-top:4px;">
+      </label>
+      <label>Beschreibung
+        <textarea name="description" rows="3" placeholder="Kurzinfo für Kunden" style="width:100%;margin-top:4px;"></textarea>
+      </label>
+      <label>Nur für Produkt (optional)
+        <select name="product_id" style="width:100%;margin-top:4px;">
+          <option value="">Alle eingeloggten Kunden</option>
+          {% for p in products %}
+          <option value="{{ p.id }}">{{ p.name }} (#{{ p.id }})</option>
+          {% endfor %}
+        </select>
+      </label>
+      <label>Reihenfolge
+        <input type="number" name="sort_order" value="0" style="width:120px;margin-top:4px;">
+      </label>
+      <label>Datei (.exe / .zip / .msi, max. {{ max_gb }} GB) *
+        <input type="file" name="file" accept=".exe,.zip,.msi,application/octet-stream" required style="margin-top:6px;">
+      </label>
+      <button type="submit" class="btn btn-amber">Hochladen</button>
+    </div>
+  </form>
+</div>
+
+{% macro download_rows(items, kind_label) %}
+{% if items %}
+<table style="width:100%;border-collapse:collapse;font-size:0.9rem;">
+  <thead>
+    <tr>
+      <th>{{ kind_label }}</th>
+      <th>Version</th>
+      <th>Datei</th>
+      <th>Produkt</th>
+      <th>Status</th>
+      <th></th>
+    </tr>
+  </thead>
+  <tbody>
+    {% for d in items %}
+    <tr>
+      <td><strong>{{ d.title }}</strong>{% if d.description %}<div class="muted">{{ d.description[:80] }}{% if d.description|length > 80 %}…{% endif %}</div>{% endif %}{% if d.firmware_slug %}<div class="muted"><code>{{ d.firmware_slug }}</code></div>{% endif %}</td>
+      <td>{{ d.version or '—' }}</td>
+      <td><code>{{ d.original_name or d.stored_name }}</code>{% if d.size_mb %}<div class="muted">{{ d.size_mb }} MB</div>{% elif d.size_kb %}<div class="muted">{{ d.size_kb }} KB</div>{% endif %}</td>
+      <td>{% if d.product_name %}{{ d.product_name }}{% else %}<span class="muted">Alle</span>{% endif %}</td>
+      <td>{% if d.active %}<span class="pill on">Aktiv</span>{% else %}<span class="pill off">Aus</span>{% endif %}</td>
+      <td style="white-space:nowrap;">
+        <form method="post" style="display:inline;" action="{{ url_for('downloads.admin_downloads') }}">
+          <input type="hidden" name="action" value="toggle">
+          <input type="hidden" name="download_id" value="{{ d.id }}">
+          <button type="submit" class="btn btn-ghost btn-sm">{% if d.active %}Deaktivieren{% else %}Aktivieren{% endif %}</button>
+        </form>
+        <form method="post" style="display:inline;" action="{{ url_for('downloads.admin_downloads') }}" onsubmit="return confirm('Wirklich löschen?');">
+          <input type="hidden" name="action" value="delete">
+          <input type="hidden" name="download_id" value="{{ d.id }}">
+          <button type="submit" class="btn btn-ghost btn-sm">Löschen</button>
+        </form>
+      </td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% else %}
+<p class="muted" style="margin:0;">Keine Einträge.</p>
+{% endif %}
+{% endmacro %}
+
+<div class="card" style="margin-bottom:20px;">
+  <h2 style="margin:0 0 12px;font-size:1.05rem;">Firmware ({{ firmware_downloads|length }})</h2>
+  {{ download_rows(firmware_downloads, 'Firmware') }}
+</div>
+
+<div class="card">
+  <h2 style="margin:0 0 12px;font-size:1.05rem;">Software ({{ software_downloads|length }})</h2>
+  {{ download_rows(software_downloads, 'Software') }}
+</div>
+{% endblock %}

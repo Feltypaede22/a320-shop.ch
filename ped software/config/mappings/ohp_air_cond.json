@@ -1,0 +1,172 @@
+{
+  "project_name": "fenix ohp air cond",
+  "module_name": "OHP-AIR-COND",
+  "panel": "OHP-AIR-COND",
+  "firmware": "firmware-air-cond/AIR_COND",
+  "board": "Raspberry Pi Pico (RP2040)",
+  "baud": 115200,
+  "notes": "Komplettes Fenix Pneumatik-Panel. Pins in hardware_config.h (PIN_NC=unverdrahtet).",
+  "rotaries": [
+    {
+      "device": "PACK_FLOW",
+      "lvar": "L:S_OH_PNEUMATIC_PACK_FLOW",
+      "positions": { "0": "LO", "1": "NORM", "2": "HI" }
+    },
+    {
+      "device": "XBLEED",
+      "lvar": "L:S_OH_PNEUMATIC_XBLEED_SELECTOR",
+      "positions": { "0": "SHUT", "1": "AUTO", "2": "OPEN" }
+    }
+  ],
+  "pots": [
+    { "device": "TEMP_CKPT", "lvar": "L:A_OH_PNEUMATIC_COCKPIT_TEMP" },
+    { "device": "TEMP_FWD", "lvar": "L:A_OH_PNEUMATIC_FWD_TEMP" },
+    { "device": "TEMP_AFT", "lvar": "L:A_OH_PNEUMATIC_AFT_TEMP" },
+    { "device": "TEMP_CARGO_AFT", "lvar": "L:A_OH_PNEUMATIC_CARGO_AFT_TEMP" },
+    { "device": "LDG_ELEV", "lvar": "L:A_OH_PNEUMATIC_LDG_ELEV" }
+  ],
+  "inputs": [
+    {
+      "device": "PACK1",
+      "lvar": "L:S_OH_PNEUMATIC_PACK_1",
+      "action_on": "(L:S_OH_PNEUMATIC_PACK_1) ! (>L:S_OH_PNEUMATIC_PACK_1)",
+      "device_type": "Button"
+    },
+    {
+      "device": "PACK2",
+      "lvar": "L:S_OH_PNEUMATIC_PACK_2",
+      "action_on": "(L:S_OH_PNEUMATIC_PACK_2) ! (>L:S_OH_PNEUMATIC_PACK_2)",
+      "device_type": "Button"
+    },
+    {
+      "device": "HOT_AIR",
+      "lvar": "L:S_OH_PNEUMATIC_HOT_AIR",
+      "action_on": "(L:S_OH_PNEUMATIC_HOT_AIR) ! (>L:S_OH_PNEUMATIC_HOT_AIR)",
+      "device_type": "Button"
+    },
+    {
+      "device": "ENG1_BLEED",
+      "lvar": "L:S_OH_PNEUMATIC_ENG1_BLEED",
+      "action_on": "(L:S_OH_PNEUMATIC_ENG1_BLEED) ! (>L:S_OH_PNEUMATIC_ENG1_BLEED)",
+      "device_type": "Button"
+    },
+    {
+      "device": "ENG2_BLEED",
+      "lvar": "L:S_OH_PNEUMATIC_ENG2_BLEED",
+      "action_on": "(L:S_OH_PNEUMATIC_ENG2_BLEED) ! (>L:S_OH_PNEUMATIC_ENG2_BLEED)",
+      "device_type": "Button"
+    },
+    {
+      "device": "APU_BLEED",
+      "lvar": "L:S_OH_PNEUMATIC_APU_BLEED",
+      "action_on": "(L:S_OH_PNEUMATIC_APU_BLEED) ! (>L:S_OH_PNEUMATIC_APU_BLEED)",
+      "device_type": "Button"
+    },
+    {
+      "device": "RAM_AIR",
+      "lvar": "L:S_OH_PNEUMATIC_RAM_AIR",
+      "action_on": "(L:S_OH_PNEUMATIC_RAM_AIR) ! (>L:S_OH_PNEUMATIC_RAM_AIR)",
+      "device_type": "Button"
+    },
+    {
+      "device": "CAB_FANS",
+      "lvar": "L:S_OH_PNEUMATIC_CAB_FANS",
+      "action_on": "(L:S_OH_PNEUMATIC_CAB_FANS) ! (>L:S_OH_PNEUMATIC_CAB_FANS)",
+      "device_type": "Button"
+    },
+    {
+      "device": "BLOWER",
+      "lvar": "L:S_OH_PNEUMATIC_BLOWER",
+      "action_on": "(L:S_OH_PNEUMATIC_BLOWER) ! (>L:S_OH_PNEUMATIC_BLOWER)",
+      "device_type": "Button"
+    },
+    {
+      "device": "EXTRACT",
+      "lvar": "L:S_OH_PNEUMATIC_EXTRACT",
+      "action_on": "(L:S_OH_PNEUMATIC_EXTRACT) ! (>L:S_OH_PNEUMATIC_EXTRACT)",
+      "device_type": "Button"
+    },
+    {
+      "device": "HOT_AIR_AFT_CARGO",
+      "lvar": "L:S_OH_PNEUMATIC_HOT_AIR_AFT_CARGO",
+      "action_on": "(L:S_OH_PNEUMATIC_HOT_AIR_AFT_CARGO) ! (>L:S_OH_PNEUMATIC_HOT_AIR_AFT_CARGO)",
+      "device_type": "Button"
+    },
+    {
+      "device": "CARGO_AFT_ISOL",
+      "lvar": "L:S_OH_PNEUMATIC_CARGO_AFT_ISOL_VALVE",
+      "action_on": "(L:S_OH_PNEUMATIC_CARGO_AFT_ISOL_VALVE) ! (>L:S_OH_PNEUMATIC_CARGO_AFT_ISOL_VALVE)",
+      "device_type": "Button"
+    },
+    {
+      "device": "PRESS_MODE",
+      "lvar": "L:S_OH_PNEUMATIC_PRESS_MODE",
+      "action_on": "(L:S_OH_PNEUMATIC_PRESS_MODE) ! (>L:S_OH_PNEUMATIC_PRESS_MODE)",
+      "device_type": "Button"
+    },
+    {
+      "device": "PRESS_MAN",
+      "lvar": "L:S_OH_PNEUMATIC_PRESS_MAN",
+      "action_on": "(L:S_OH_PNEUMATIC_PRESS_MAN) ! (>L:S_OH_PNEUMATIC_PRESS_MAN)",
+      "device_type": "Button"
+    },
+    {
+      "device": "DITCHING",
+      "lvar": "L:S_OH_PNEUMATIC_DITCHING",
+      "action_on": "(L:S_OH_PNEUMATIC_DITCHING) ! (>L:S_OH_PNEUMATIC_DITCHING)",
+      "device_type": "Button"
+    },
+    {
+      "device": "WING_ANTI_ICE",
+      "lvar": "L:S_OH_PNEUMATIC_WING_ANTI_ICE",
+      "action_on": "(L:S_OH_PNEUMATIC_WING_ANTI_ICE) ! (>L:S_OH_PNEUMATIC_WING_ANTI_ICE)",
+      "device_type": "Button"
+    },
+    {
+      "device": "ENG1_ANTI_ICE",
+      "lvar": "L:S_OH_PNEUMATIC_ENG1_ANTI_ICE",
+      "action_on": "(L:S_OH_PNEUMATIC_ENG1_ANTI_ICE) ! (>L:S_OH_PNEUMATIC_ENG1_ANTI_ICE)",
+      "device_type": "Button"
+    },
+    {
+      "device": "ENG2_ANTI_ICE",
+      "lvar": "L:S_OH_PNEUMATIC_ENG2_ANTI_ICE",
+      "action_on": "(L:S_OH_PNEUMATIC_ENG2_ANTI_ICE) ! (>L:S_OH_PNEUMATIC_ENG2_ANTI_ICE)",
+      "device_type": "Button"
+    }
+  ],
+  "annunciators": [
+    { "bit": 0, "name": "PACK1_FAULT", "lvar": "L:I_OH_PNEUMATIC_PACK_1_U" },
+    { "bit": 1, "name": "PACK1_OFF", "lvar": "L:I_OH_PNEUMATIC_PACK_1_L" },
+    { "bit": 2, "name": "PACK2_FAULT", "lvar": "L:I_OH_PNEUMATIC_PACK_2_U" },
+    { "bit": 3, "name": "PACK2_OFF", "lvar": "L:I_OH_PNEUMATIC_PACK_2_L" },
+    { "bit": 4, "name": "HOT_AIR_FAULT", "lvar": "L:I_OH_PNEUMATIC_HOT_AIR_U" },
+    { "bit": 5, "name": "HOT_AIR_OFF", "lvar": "L:I_OH_PNEUMATIC_HOT_AIR_L" },
+    { "bit": 6, "name": "ENG1_BLEED_FAULT", "lvar": "L:I_OH_PNEUMATIC_ENG1_BLEED_U" },
+    { "bit": 7, "name": "ENG1_BLEED_OFF", "lvar": "L:I_OH_PNEUMATIC_ENG1_BLEED_L" },
+    { "bit": 8, "name": "ENG2_BLEED_FAULT", "lvar": "L:I_OH_PNEUMATIC_ENG2_BLEED_U" },
+    { "bit": 9, "name": "ENG2_BLEED_OFF", "lvar": "L:I_OH_PNEUMATIC_ENG2_BLEED_L" },
+    { "bit": 10, "name": "APU_BLEED_ON", "lvar": "L:I_OH_PNEUMATIC_APU_BLEED_U" },
+    { "bit": 11, "name": "APU_BLEED_OFF", "lvar": "L:I_OH_PNEUMATIC_APU_BLEED_L" },
+    { "bit": 12, "name": "RAM_AIR_ON", "lvar": "L:I_OH_PNEUMATIC_RAM_AIR_L" },
+    { "bit": 13, "name": "CAB_FANS_FAULT", "lvar": "L:I_OH_PNEUMATIC_CAB_FANS_U" },
+    { "bit": 14, "name": "CAB_FANS_OFF", "lvar": "L:I_OH_PNEUMATIC_CAB_FANS_L" },
+    { "bit": 15, "name": "BLOWER_FAULT", "lvar": "L:I_OH_PNEUMATIC_BLOWER_U" },
+    { "bit": 16, "name": "BLOWER_OFF", "lvar": "L:I_OH_PNEUMATIC_BLOWER_L" },
+    { "bit": 17, "name": "EXTRACT_FAULT", "lvar": "L:I_OH_PNEUMATIC_EXTRACT_U" },
+    { "bit": 18, "name": "EXTRACT_OFF", "lvar": "L:I_OH_PNEUMATIC_EXTRACT_L" },
+    { "bit": 19, "name": "HOT_AIR_CARGO_FAULT", "lvar": "L:I_OH_PNEUMATIC_HOT_AIR_AFT_CARGO_U" },
+    { "bit": 20, "name": "HOT_AIR_CARGO_OFF", "lvar": "L:I_OH_PNEUMATIC_HOT_AIR_AFT_CARGO_L" },
+    { "bit": 21, "name": "CARGO_ISOL_FAULT", "lvar": "L:I_OH_PNEUMATIC_CARGO_AFT_ISOL_VALVE_U" },
+    { "bit": 22, "name": "CARGO_ISOL_OFF", "lvar": "L:I_OH_PNEUMATIC_CARGO_AFT_ISOL_VALVE_L" },
+    { "bit": 23, "name": "PRESS_MODE_FAULT", "lvar": "L:I_OH_PNEUMATIC_PRESS_MODE_U" },
+    { "bit": 24, "name": "PRESS_MODE_OFF", "lvar": "L:I_OH_PNEUMATIC_PRESS_MODE_L" },
+    { "bit": 25, "name": "DITCHING_ON", "lvar": "L:I_OH_PNEUMATIC_DITCHING_L" },
+    { "bit": 26, "name": "WING_AI_FAULT", "lvar": "L:I_OH_PNEUMATIC_WING_ANTI_ICE_U" },
+    { "bit": 27, "name": "WING_AI_ON", "lvar": "L:I_OH_PNEUMATIC_WING_ANTI_ICE_L" },
+    { "bit": 28, "name": "ENG1_AI_FAULT", "lvar": "L:I_OH_PNEUMATIC_ENG1_ANTI_ICE_U" },
+    { "bit": 29, "name": "ENG1_AI_ON", "lvar": "L:I_OH_PNEUMATIC_ENG1_ANTI_ICE_L" },
+    { "bit": 30, "name": "ENG2_AI_FAULT", "lvar": "L:I_OH_PNEUMATIC_ENG2_ANTI_ICE_U" },
+    { "bit": 31, "name": "ENG2_AI_ON", "lvar": "L:I_OH_PNEUMATIC_ENG2_ANTI_ICE_L" }
+  ]
+}

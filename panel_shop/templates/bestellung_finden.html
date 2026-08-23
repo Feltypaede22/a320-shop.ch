@@ -1,0 +1,55 @@
+{% extends "shop_base.html" %}
+{% block title %}{% if lang == 'en' %}Find order{% else %}Bestellung finden{% endif %} — SkyPanel Store{% endblock %}
+
+{% block extra_css %}
+<style>
+  .find-form label { display: block; font-size: 0.85rem; font-weight: 600; margin-bottom: 6px; color: var(--muted); }
+  .find-form input {
+    width: 100%; max-width: 420px;
+    padding: 12px 14px;
+    border: 2px solid var(--border);
+    border-radius: 10px;
+    font-size: 1rem;
+    margin-bottom: 16px;
+  }
+  .find-form input:focus { border-color: var(--accent); outline: none; box-shadow: 0 0 0 3px var(--accent-soft); }
+  .find-hint { font-size: 0.88rem; color: var(--muted); line-height: 1.6; margin-top: 20px; padding-top: 20px; border-top: 1px solid var(--border); }
+</style>
+{% endblock %}
+
+{% block content %}
+<h1 class="page-title">{% if lang == 'en' %}Find order{% else %}Bestellung finden{% endif %}</h1>
+<p class="page-sub">{% if lang == 'en' %}Without login — email and order number from your confirmation{% else %}Ohne Login — mit E-Mail und Auftragsnummer aus der Bestätigungsmail{% endif %}</p>
+
+<div class="card find-form">
+  <form method="post" action="{{ url_for('bestellung_finden') }}">
+    <label for="guest-email">E-Mail</label>
+    <input id="guest-email" type="email" name="email" value="{{ email or '' }}" required autocomplete="email"
+           placeholder="name@beispiel.ch">
+
+    <label for="guest-order">{% if lang == 'en' %}Order number / barcode{% else %}Auftragsnummer / Barcode{% endif %}</label>
+    <input id="guest-order" type="text" name="order_code" value="{{ order_code or '' }}" required autocomplete="off"
+           placeholder="A000045">
+
+    <button type="submit" class="btn-header btn-header-primary">
+      {% if lang == 'en' %}Show order{% else %}Bestellung anzeigen{% endif %}
+    </button>
+  </form>
+
+  <div class="find-hint">
+    {% if lang == 'en' %}
+    You will see status, invoice and tracking. Create an account later with the same email to link past orders.
+    {% else %}
+    Du siehst Status, Rechnung und Tracking. Optional Konto anlegen — gleiche E-Mail verknüpft Gast-Bestellungen.
+    {% endif %}
+  </div>
+</div>
+
+<div class="card" style="margin-top:20px;background:var(--accent-soft);border-color:#bfdbfe;">
+  <h3 style="margin:0 0 8px;font-size:1rem;">{% if lang == 'en' %}Or scan delivery note{% else %}Oder Lieferschein scannen{% endif %}</h3>
+  <p style="margin:0;font-size:0.9rem;color:var(--muted);">
+    {% if lang == 'en' %}Enter the barcode from your delivery note in the order field above.{% else %}
+    Barcode vom Lieferschein im Feld «Auftragsnummer» eingeben.{% endif %}
+  </p>
+</div>
+{% endblock %}

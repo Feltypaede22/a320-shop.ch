@@ -1,0 +1,137 @@
+﻿{% extends "admin_base.html" %}
+{% block title %}Versand scannen{% endblock %}
+
+{% block extra_css %}
+<style>
+  .scan-box {
+    background: #0b1220;
+    border: 1px solid #1e3a5f;
+    border-radius: 12px;
+    padding: 18px 20px;
+    margin-bottom: 24px;
+  }
+  .scan-box h3 { color: #93c5fd; }
+  .scan-input {
+    font-size: 1.4rem !important;
+    font-family: ui-monospace, Consolas, monospace;
+    width: min(480px, 100%);
+    padding: 12px 14px !important;
+  }
+  .pending-card { border-color: #38bdf8; }
+  .scan-toast { margin-top: 12px; padding: 10px 14px; border-radius: 8px; font-weight: 700; }
+  .scan-toast.ok { background: #142a1a; color: #86efac; }
+  .scan-toast.err { background: #2a1414; color: #fca5a5; }
+</style>
+{% endblock %}
+
+{% block content %}
+<h2>Paket versenden â€” Scanner</h2>
+<p style="margin-top:-10px;color:var(--adm-muted);max-width:740px;">
+  1. Packzettel scannen (<code>ORD000123</code>) â€” der Kunde ist zugeordnet.<br>
+  2. Post-Strichcode auf dem Paket scannen â€” Sendungsnummer kommt ins Kundenkonto, Status Â«VersendetÂ», Mail geht raus.<br>
+  Ohne dieses Fenster: auf dem Pack-PC <strong>Paket-Scanner starten.bat</strong> (gleicher Hintergrund-Helper wie Lager Bestand). Nicht beides gleichzeitig scannen.
+</p>
+
+<div class="scan-box">
+  <h3>{% if pending %}Jetzt Post-Etikett scannen{% else %}Zuerst Bestellung / Packzettel scannen{% endif %}</h3>
+  <form id="versand-form" autocomplete="off" class="inline-form">
+    <input class="scan-input" id="versand-code" name="code" type="text" placeholder="Barcode scannen â€¦" autofocus required>
+    <button type="submit" class="btn btn-amber">Ãœbernehmen</button>
+  </form>
+  <div id="scan-toast" class="scan-toast" hidden></div>
+</div>
+
+{% if pending %}
+<div class="adm-panel pending-card">
+  <h3>Bereit: Bestellung #{{ pending.id }}</h3>
+  <p>
+    <strong>{{ pending.ship_name }}</strong><br>
+    {{ pending.guest_email or pending.customer_email or '' }}<br>
+    {{ pending.ship_street }} Â· {{ pending.ship_city }} Â· {{ pending.ship_country }}<br>
+    Status jetzt: {{ pending.status }}
+  </p>
+  <div style="background:#fff;display:inline-block;padding:8px 12px;border-radius:8px;">
+    {{ barcode_svg(pending_code, 40, 1.1)|safe }}
+  </div>
+  <form action="{{ url_for('admin_versand_reset') }}" method="post" style="margin-top:12px;">
+    <button type="submit" class="btn btn-ghost">Andere Bestellung wÃ¤hlen</button>
+  </form>
+</div>
+{% endif %}
+
+<div class="adm-panel">
+  <h3>So gehtâ€™s</h3>
+  <ol style="color:var(--adm-muted);padding-left:18px;">
+    <li>Pack-PDF der Bestellung drucken â€” dort ist der <strong>ORD-Strichcode</strong>.</li>
+    <li>Diesen Code scannen (Kunde erscheint oben).</li>
+    <li>Paket-Etikett der Post scannen.</li>
+    <li>Fertig: Kunde sieht Sendungsnummer unter Â«Meine BestellungenÂ» / Tracking.</li>
+  </ol>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+(function () {
+  const form = document.getElementById("versand-form");
+  const input = document.getElementById("versand-code");
+  const toast = document.getElementById("scan-toast");
+  let buf = "";
+  let last = 0;
+
+  function show(text, ok) {
+    toast.hidden = false;
+    toast.textContent = text;
+    toast.className = "scan-toast " + (ok ? "ok" : "err");
+  }
+
+  function send(code) {
+    code = String(code || "").replace(/\s+/g, "").trim();
+    if (code.length < 3) return;
+    if (input) input.value = code;
+    fetch("{{ url_for('admin_versand_scan') }}", {
+      method: "POST",
+      headers: { Accept: "application/json", "Content-Type": "application/json" },
+      body: JSON.stringify({ code: code }),
+    })
+      .then(function (r) { return r.json().then(function (d) { return { r: r, d: d }; }); })
+      .then(function (pack) {
+        const d = pack.d || {};
+        if (!pack.r.ok || d.ok === false) {
+          show(d.error || "Scan fehlgeschlagen", false);
+          return;
+        }
+        show(d.message || "OK", true);
+        setTimeout(function () { window.location.reload(); }, d.step === "shipped" ? 700 : 250);
+      })
+      .catch(function () { show("Netzwerkfehler", false); })
+      .finally(function () {
+        if (input) { input.value = ""; input.focus(); }
+      });
+  }
+
+  form.addEventListener("submit", function (e) {
+    e.preventDefault();
+    send(input.value);
+  });
+  window.addEventListener("keydown", function (e) {
+    const now = Date.now();
+    const gap = now - last;
+    last = now;
+    if (e.key === "Enter") {
+      if (buf.length >= 3) {
+        e.preventDefault();
+        const c = buf;
+        buf = "";
+        send(c);
+      } else buf = "";
+      return;
+    }
+    if (e.key.length !== 1 || e.ctrlKey || e.metaKey) return;
+    if (gap > 80) buf = "";
+    buf += e.key;
+  }, true);
+  if (input) input.focus();
+})();
+</script>
+{% endblock %}

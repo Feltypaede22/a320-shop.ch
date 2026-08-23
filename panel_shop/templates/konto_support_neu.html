@@ -1,0 +1,20 @@
+{% extends "shop_base.html" %}
+{% block title %}{{ t('support_new') }} — SkyPanel Store{% endblock %}
+
+{% block content %}
+<p><a href="{{ url_for('support.konto_support') }}">&larr; {{ t('nav_support') }}</a></p>
+<h1 class="page-title">{{ t('support_new') }}</h1>
+<p class="page-sub">{{ t('support_new_sub') }}</p>
+
+<div class="card">
+  <form method="post">
+    <p><label>{{ t('support_subject') }}<br>
+      <input type="text" name="subject" required maxlength="120" style="width:100%;" placeholder="{{ t('support_subject_ph') }}">
+    </label></p>
+    <p><label>{{ t('support_message') }}<br>
+      <textarea name="body" required maxlength="5000" rows="8" style="width:100%;" placeholder="{{ t('support_message_ph') }}"></textarea>
+    </label></p>
+    <button type="submit" class="btn-header btn-header-primary">{{ t('support_send') }}</button>
+  </form>
+</div>
+{% endblock %}

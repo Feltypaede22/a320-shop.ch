@@ -1,0 +1,44 @@
+{% extends "admin_base.html" %}
+{% block title %}{{ ticket_ref(ticket.id) }}{% endblock %}
+
+{% block content %}
+<p><a href="{{ url_for('support.admin_support') }}">&larr; Support</a></p>
+<h2 style="margin:0 0 6px;">{{ ticket.subject }}</h2>
+<p style="color:var(--adm-muted);margin:0 0 16px;">
+  <code>{{ ticket_ref(ticket.id) }}</code> · {{ status_label(ticket.status) }} ·
+  {{ ticket.customer_name }} · {{ ticket.customer_email }}
+</p>
+
+<div class="adm-panel">
+  {% for m in messages %}
+  <div style="padding:12px 0;{% if not loop.last %}border-bottom:1px solid var(--adm-border);{% endif %}">
+    <div style="font-size:0.78rem;color:var(--adm-muted);margin-bottom:6px;">
+      {% if m.sender == 'admin' %}Du (Shop){% else %}Kunde{% endif %}
+      · {{ m.created_at }}
+    </div>
+    <div style="white-space:pre-wrap;line-height:1.55;">{{ m.body }}</div>
+  </div>
+  {% endfor %}
+</div>
+
+<div class="adm-panel">
+  <h3>Antworten</h3>
+  {% if ticket.status != 'closed' %}
+  <form method="post">
+    <input type="hidden" name="action" value="reply">
+    <p><textarea name="body" required maxlength="5000" rows="6" style="width:100%;"></textarea></p>
+    <button type="submit" class="btn btn-amber">Antwort senden</button>
+  </form>
+  <form method="post" style="margin-top:12px;" onsubmit="return confirm('Ticket wirklich schliessen?');">
+    <input type="hidden" name="action" value="close">
+    <button type="submit" class="btn btn-ghost">Ticket schliessen</button>
+  </form>
+  {% else %}
+  <p style="color:var(--adm-muted);">Ticket ist geschlossen.</p>
+  <form method="post">
+    <input type="hidden" name="action" value="reopen">
+    <button type="submit" class="btn btn-amber">Wieder öffnen</button>
+  </form>
+  {% endif %}
+</div>
+{% endblock %}

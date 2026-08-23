@@ -1,0 +1,251 @@
+{% extends "admin_base.html" %}
+{% block title %}Lager Bestand{% endblock %}
+
+{% block extra_css %}
+<style>
+  .lager-head { display:flex; justify-content:space-between; align-items:flex-end; gap:16px; flex-wrap:wrap; margin-bottom:12px; }
+  .lager-head p { margin:0; color:var(--adm-muted); max-width:640px; }
+  .qty-warn { color: var(--adm-err); font-weight: 700; }
+  .qty-cell { font-variant-numeric: tabular-nums; }
+  .lager-tabs { display:flex; flex-wrap:wrap; gap:6px; margin: 0 0 16px; }
+  .lager-tabs a {
+    padding: 7px 12px; border-radius: 999px; border: 1px solid var(--adm-border);
+    color: var(--adm-muted); font-size: 0.85rem; font-weight: 600;
+  }
+  .lager-tabs a.active { background: var(--adm-accent); color: #111; border-color: var(--adm-accent); }
+  .cat-title { margin: 22px 0 10px; font-size: 1rem; color: var(--adm-text); }
+  .cat-title:first-child { margin-top: 0; }
+  .row-actions { display:flex; gap:8px; align-items:center; flex-wrap:wrap; }
+  .toolbar { display:flex; gap:8px; flex-wrap:wrap; margin: 14px 0 0; }
+  .lager-table {
+    table-layout: fixed;
+    width: 100%;
+    margin-bottom: 4px;
+    border-collapse: collapse;
+  }
+  .lager-table col.c-check { width: 36px; }
+  .lager-table col.c-name { width: 26%; }
+  .lager-table col.c-bc { width: 210px; }
+  .lager-table col.c-num { width: 130px; }
+  .lager-table col.c-qty { width: 110px; }
+  .lager-table th {
+    text-align: left;
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--adm-muted);
+    padding: 8px 10px;
+    border-bottom: 1px solid var(--adm-border);
+  }
+  .lager-table td {
+    vertical-align: middle;
+    padding: 10px;
+    border-bottom: 1px solid rgba(148,163,184,0.12);
+  }
+  .lager-table tr:hover td { background: rgba(148,163,184,0.06); }
+  .part-name { display: block; font-weight: 700; color: var(--adm-text); }
+  .bc-box {
+    background: #fff;
+    width: 190px;
+    height: 48px;
+    box-sizing: border-box;
+    padding: 5px 8px;
+    border-radius: 6px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+  }
+  .bc-box svg {
+    height: 38px !important;
+    width: auto !important;
+    max-width: 174px;
+    display: block;
+  }
+  .bc-code {
+    font-family: ui-monospace, Consolas, monospace;
+    font-size: 0.85rem;
+    color: var(--adm-muted);
+  }
+  .qty-form {
+    display:flex;
+    gap:6px;
+    align-items:center;
+    margin:0;
+  }
+  .qty-form input {
+    width: 72px;
+    font-weight: 700;
+    font-size: 1.05rem;
+    padding: 6px 8px;
+    border-radius: 6px;
+    border: 1px solid var(--adm-border);
+    background: #0b1220;
+    color: var(--adm-text);
+  }
+  .search-bar {
+    display:flex;
+    flex-wrap:wrap;
+    gap:8px;
+    align-items:center;
+    margin-bottom: 16px;
+  }
+  .search-bar input[type="search"] {
+    min-width: 220px;
+    flex: 1;
+    max-width: 360px;
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="lager-head">
+  <div>
+    <h2 style="margin:0 0 6px;">Lager Bestand</h2>
+    <p>Übersicht: Name, Barcode, Nummer und Stückzahl. Scannen unter Waren Ein- und Ausgang.</p>
+  </div>
+  <div>
+    <a class="btn btn-amber" href="{{ url_for('lager.waren') }}">Waren Ein-/Ausgang</a>
+    <a class="btn btn-ghost" href="{{ url_for('lager.history') }}">Historie</a>
+    <a class="btn btn-ghost" href="{{ url_for('lager.export_csv') }}">CSV</a>
+    <a class="btn btn-ghost" href="{{ url_for('lager.labels', tab=active_tab) }}">Strichcodes</a>
+  </div>
+</div>
+
+<div class="stat-row">
+  <div class="stat-card"><div class="label">Teilarten</div><div class="value">{{ kinds }}</div></div>
+  <div class="stat-card"><div class="label">Stück gesamt</div><div class="value">{{ pieces }}</div></div>
+  <div class="stat-card">
+    <div class="label">Leer</div>
+    <div class="value" style="{% if low %}color:var(--adm-err){% endif %}">{{ low|length }}</div>
+  </div>
+  <div class="stat-card">
+    <div class="label"><a href="{{ url_for('lager.printer_page', printer_key='p1s') }}" style="color:inherit;">P1S</a></div>
+    <div class="value" style="font-size:1.05rem;{% if not printer_online %}color:var(--adm-err){% elif printer_busy %}color:#fbbf24{% else %}color:#86efac{% endif %}">
+      {% if not printer_online %}Offline
+      {% elif printer_busy %}Beschäftigt
+      {% else %}Frei
+      {% endif %}
+    </div>
+    {% if printer_online %}
+    <div style="font-size:0.78rem;color:var(--adm-muted);margin-top:4px;">
+      {{ printer.gcode_state or 'IDLE' }}{% if printer_busy and printer.progress is not none %} · {{ printer.progress }}%{% endif %}
+    </div>
+    {% endif %}
+  </div>
+  <div class="stat-card">
+    <div class="label"><a href="{{ url_for('lager.printer_page', printer_key='p1p') }}" style="color:inherit;">P1P</a></div>
+    <div class="value" style="font-size:1.05rem;{% if not printer_p1p_online %}color:var(--adm-err){% elif printer_p1p_busy %}color:#fbbf24{% else %}color:#86efac{% endif %}">
+      {% if not printer_p1p_online %}Offline
+      {% elif printer_p1p_busy %}Beschäftigt
+      {% else %}Frei
+      {% endif %}
+    </div>
+    {% if printer_p1p_online %}
+    <div style="font-size:0.78rem;color:var(--adm-muted);margin-top:4px;">
+      {{ printer_p1p.gcode_state or 'IDLE' }}{% if printer_p1p_busy and printer_p1p.progress is not none %} · {{ printer_p1p.progress }}%{% endif %}
+    </div>
+    {% endif %}
+  </div>
+</div>
+
+{% if reprint %}
+<div class="adm-panel" style="border-color:#f59e0b;">
+  <h3>3D nachdrucken</h3>
+  <p style="color:var(--adm-muted);margin:0 0 10px;">Bestand unter Schwelle — Datei so benennen und am P1S drucken:</p>
+  <table>
+    <thead><tr><th>Teil</th><th>Bestand</th><th>Schwelle</th><th>Datei</th></tr></thead>
+    <tbody>
+      {% for p in reprint %}
+      <tr>
+        <td><a href="{{ url_for('lager.part_detail', part_id=p.id) }}">{{ p.name }}</a></td>
+        <td class="{% if p.qty <= 0 %}qty-warn{% endif %}">{{ p.qty }}</td>
+        <td>{{ p.min_qty or 10 }}</td>
+        <td><code>{{ p.name }} 20+.stl</code></td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endif %}
+
+<nav class="lager-tabs" aria-label="Lager-Reiter">
+  <a href="{{ url_for('lager.dashboard', tab='all') }}" class="{% if active_tab == 'all' %}active{% endif %}">Alle ({{ kinds }})</a>
+  {% for key, label in lager_tabs %}
+  <a href="{{ url_for('lager.dashboard', tab=key) }}" class="{% if active_tab == key %}active{% endif %}">{{ label }} ({{ tab_counts.get(key, 0) }})</a>
+  {% endfor %}
+</nav>
+
+<div class="adm-panel">
+  <form method="get" class="search-bar">
+    <input type="hidden" name="tab" value="{{ active_tab }}">
+    <input type="search" name="q" value="{{ search_q }}" placeholder="Name oder Barcode-Nummer suchen">
+    <button type="submit" class="btn btn-ghost">Suchen</button>
+    <a href="{{ url_for('lager.dashboard', tab=active_tab) }}" class="btn btn-ghost">Reset</a>
+  </form>
+
+  {% if grouped_parts %}
+  {# Bulk-Form nur fuer Checkboxen/Toolbar — Mengen-OK darf NICHT darin liegen
+     (verschachtelte Forms: Browser sendet sonst Loeschen statt Bestand speichern). #}
+  <form id="lager-bulk" method="post" action="{{ url_for('lager.delete_parts') }}">
+    <input type="hidden" name="tab" value="{{ active_tab }}">
+  </form>
+  {% for label, items in grouped_parts %}
+  <h4 class="cat-title">{{ label }} <span style="color:var(--adm-muted);font-weight:500;">({{ items|length }})</span></h4>
+  <table class="lager-table">
+    <colgroup>
+      <col class="c-check"><col class="c-name"><col class="c-bc"><col class="c-num"><col class="c-qty"><col>
+    </colgroup>
+    <thead>
+      <tr>
+        <th></th>
+        <th>Teil</th>
+        <th>Barcode</th>
+        <th>Nummer</th>
+        <th>Stück</th>
+        <th></th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for p in items %}
+      <tr>
+        <td><input type="checkbox" name="id" value="{{ p.id }}" form="lager-bulk"></td>
+        <td>
+          <a class="part-name" href="{{ url_for('lager.part_detail', part_id=p.id) }}">{{ p.name }}</a>
+        </td>
+        <td>
+          <div class="bc-box">{{ barcode_svg(p.barcode, 24, 0.75)|safe }}</div>
+        </td>
+        <td><span class="bc-code">{{ p.barcode }}</span></td>
+        <td>
+          <form method="post" action="{{ url_for('lager.set_qty', part_id=p.id) }}" class="qty-form">
+            <input type="hidden" name="tab" value="{{ active_tab }}">
+            <input class="qty-cell {% if p.qty <= 0 %}qty-warn{% endif %}" data-barcode="{{ p.barcode }}" type="number" name="qty" min="0" value="{{ p.qty }}">
+            <button type="submit" class="btn btn-ghost btn-sm" title="Bestand speichern">OK</button>
+          </form>
+        </td>
+        <td>
+          <div class="row-actions">
+            <a class="btn btn-ghost btn-sm" href="{{ url_for('lager.labels', id=p.id) }}">Etikett</a>
+            <button class="btn btn-danger btn-sm" type="submit" form="del-{{ p.id }}">Löschen</button>
+          </div>
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% endfor %}
+  <div class="toolbar">
+    <button type="submit" form="lager-bulk" formmethod="get" formaction="{{ url_for('lager.labels') }}" class="btn btn-ghost">Gewählte drucken</button>
+    <button type="submit" form="lager-bulk" class="btn btn-danger" onclick="return confirm('Gewählte Teile wirklich aus dem Lager Bestand löschen?');">Gewählte löschen</button>
+  </div>
+  {% for label, items in grouped_parts %}
+    {% for p in items %}
+    <form id="del-{{ p.id }}" action="{{ url_for('lager.delete_part', part_id=p.id) }}" method="post" onsubmit="return confirm('«{{ p.name }}» aus dem Lager Bestand löschen?');"></form>
+    {% endfor %}
+  {% endfor %}
+  {% else %}
+    <p style="color:var(--adm-muted);margin:0;">Noch keine Teile in diesem Reiter.</p>
+  {% endif %}
+</div>
+{% endblock %}

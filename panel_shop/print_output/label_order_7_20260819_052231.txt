@@ -1,0 +1,34 @@
+================================================
+  VERSANDLABEL (Simulation)
+================================================
+
+Bestellung:     #7
+Sendungsnr.:    99.43.000007.99380404
+Produkt:        A320 FCU Panel
+
+ABSENDER:
+  SkyPanel Store
+  Werkstrasse 12
+  8005 Zürich, Schweiz
+
+EMPFÄNGER:
+  Kunde
+  
+  
+  England
+
+LIEFERZEIT:     5–9 Werktage (England / UK)
+                Versandfertig in 24h
+
+------------------------------------------------
+ZOLL: CN22 (simuliert)
+  Waren: A320 FCU Panel
+  Wert:  250.00 CHF
+  Gewicht: 1.20 kg
+  HS-Code: 9504.5000
+  -> Zolldokument DB #1
+
+================================================
+Erstellt: 2026-08-19 05:22:31 UTC
+================================================
+Trigger: bestellung

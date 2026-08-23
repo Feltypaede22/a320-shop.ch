@@ -1,0 +1,359 @@
+{% extends "shop_base.html" %}
+{% block title %}A320 Pedestal — SkyPanel Store{% endblock %}
+
+{% block extra_css %}
+<style>
+  .shop-banner {
+    background: linear-gradient(135deg, #0f172a 0%, #1e3a5f 100%);
+    color: #fff;
+    border-radius: 12px;
+    padding: 28px 32px;
+    margin-bottom: 24px;
+  }
+  .shop-banner h1 { margin: 0 0 6px; font-size: 1.6rem; font-weight: 700; }
+  .shop-banner p { margin: 0; opacity: 0.85; font-size: 0.95rem; }
+
+  .delivery-box {
+    padding: 16px 20px;
+    background: #f8fafc;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    margin-bottom: 24px;
+    font-size: 0.88rem;
+    color: var(--muted);
+    line-height: 1.55;
+  }
+  .delivery-box strong { color: var(--text); }
+  .delivery-row {
+    display: grid;
+    grid-template-columns: minmax(180px, 240px) 1fr;
+    gap: 20px;
+    align-items: start;
+  }
+  @media (max-width: 700px) { .delivery-row { grid-template-columns: 1fr; } }
+  .delivery-highlight {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin: 12px 0;
+    padding: 10px 12px;
+    background: var(--accent-soft);
+    border-radius: 8px;
+    font-weight: 600;
+    color: var(--accent-dark);
+    font-size: 0.95rem;
+  }
+  .delivery-range {
+    font-size: 1.15rem;
+    font-weight: 800;
+    color: var(--accent);
+    margin: 8px 0 4px;
+  }
+  .country-select {
+    width: 100%;
+    padding: 10px 12px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    margin-top: 8px;
+    font-size: 0.9rem;
+    background: #fff;
+  }
+  .customs-hint {
+    margin-top: 10px;
+    padding: 8px 10px;
+    background: #fffbeb;
+    border: 1px solid #fde68a;
+    border-radius: 6px;
+    font-size: 0.82rem;
+    color: #92400e;
+    display: none;
+  }
+  .customs-hint.visible { display: block; }
+  .zone-table { width: 100%; font-size: 0.8rem; margin-top: 8px; border-collapse: collapse; }
+  .zone-table td { padding: 4px 0; border-bottom: 1px solid var(--border); }
+  .zone-table tr.active td { color: var(--accent-dark); font-weight: 600; }
+
+  .catalog-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 18px;
+    margin-bottom: 28px;
+  }
+  @media (max-width: 1100px) {
+    .catalog-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+  @media (max-width: 640px) {
+    .catalog-grid { grid-template-columns: 1fr; }
+  }
+  .cat-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 22px;
+  }
+  .cat-tabs a {
+    display: inline-block;
+    padding: 10px 18px;
+    border-radius: 999px;
+    border: 1px solid var(--border);
+    background: #fff;
+    color: var(--text);
+    font-weight: 700;
+    font-size: 0.92rem;
+  }
+  .cat-tabs a.active {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #fff;
+  }
+  .cat-tabs a:hover { color: var(--accent-dark); }
+  .cat-tabs a.active:hover { color: #fff; }
+  .section-title {
+    margin: 8px 0 14px;
+    font-size: 1.2rem;
+    font-weight: 700;
+  }
+  .section-note { color: var(--muted); font-size: 0.88rem; margin: -8px 0 16px; }
+  .panel-card { display: flex; flex-direction: column; margin-bottom: 0; }
+  .panel-mock {
+    aspect-ratio: 1.55;
+    background: linear-gradient(160deg, #1e293b, #0f172a);
+    border-radius: 10px;
+    border: 1px solid #334155;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #94a3b8;
+    font-weight: 800;
+    letter-spacing: 0.14em;
+    font-size: 1.05rem;
+    margin-bottom: 14px;
+    overflow: hidden;
+  }
+  .panel-photo { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .panel-card h2 { margin: 0 0 6px; font-size: 1.05rem; line-height: 1.3; }
+  .panel-card .desc {
+    color: var(--muted);
+    font-size: 0.85rem;
+    line-height: 1.5;
+    margin: 0 0 12px;
+    flex: 1;
+  }
+  .panel-meta {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 8px;
+    margin-bottom: 8px;
+  }
+  .price-tag { font-size: 1.35rem; font-weight: 800; color: var(--accent); margin: 0; }
+  .price-break {
+    font-size: 0.82rem;
+    color: var(--muted);
+    margin: 0 0 10px;
+    line-height: 1.5;
+  }
+  .price-break .total { color: var(--text); font-weight: 700; }
+  .weight-note { font-size: 0.78rem; color: var(--muted); }
+  .stock-box {
+    padding: 8px 10px;
+    background: var(--accent-soft);
+    border-radius: 8px;
+    margin-bottom: 12px;
+    font-size: 0.85rem;
+  }
+  .stock-ok { color: var(--ok); font-weight: 700; }
+  .stock-out { color: var(--err); font-weight: 700; }
+  .btn-buy {
+    width: 100%;
+    padding: 12px 16px;
+    font-size: 0.95rem;
+    font-weight: 700;
+    border: none;
+    border-radius: 10px;
+    cursor: pointer;
+  }
+  .btn-buy.ok { background: var(--accent); color: #fff; }
+  .btn-buy.ok:hover { background: var(--accent-dark); }
+  .btn-buy.no { background: #e2e8f0; color: #94a3b8; cursor: not-allowed; }
+  .card-buy-row {
+    display: flex; gap: 8px; align-items: center;
+  }
+  .card-buy-row input[name="qty"] {
+    width: 64px; padding: 10px 8px; border: 1px solid var(--border);
+    border-radius: 10px; background: transparent; color: inherit;
+    font-weight: 700; font-size: 0.95rem;
+  }
+  .card-buy-row .btn-buy { width: auto; flex: 1; }
+  .login-hint {
+    margin-top: 20px;
+    padding: 12px;
+    background: var(--bg);
+    border-radius: 8px;
+    font-size: 0.85rem;
+    color: var(--muted);
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+{% macro product_card(p) %}
+  <div class="card panel-card" data-product-id="{{ p.id }}">
+    <a href="{{ url_for('produkt', product_id=p.id) }}">
+      <div class="panel-mock" style="background: {{ mockup_style(p.code) }};">
+        {% if p.image_file %}
+          <img class="panel-photo" src="{{ url_for('static', filename='uploads/' + p.image_file) }}" alt="{{ p.name }}">
+        {% else %}
+          {{ p.code or p.name[:6] }}
+        {% endif %}
+      </div>
+    </a>
+    <h2><a href="{{ url_for('produkt', product_id=p.id) }}" style="color:inherit;">{{ p.name }}</a></h2>
+    <p class="desc">{{ p.description }}</p>
+    <div class="panel-meta">
+      <p class="price-tag">{{ p.price_eur|chf }} CHF{% if product_sold_per_piece(p) %} <span style="font-size:0.82rem;font-weight:600;color:var(--muted);">/ {{ t('pcs') }}</span>{% endif %}</p>
+      <span class="weight-note">{{ "%.2f"|format(p.customs_weight_kg or 0) }} kg · HS {{ p.customs_hs_code or customs_hs_code }}</span>
+    </div>
+    <div class="stock-box">
+    {% if product_is_coming_soon(p) %}
+      <span class="stock-out">{{ t('coming_soon') }}</span>
+    {% elif p.stock <= 0 %}
+      <span class="stock-out">{{ t('stock_out') }}</span>
+    {% else %}
+        <span class="stock-ok">{{ t('stock_ok', n=p.stock) }}</span>
+    {% endif %}
+    </div>
+    {% if product_is_coming_soon(p) or not sales_open %}
+      <button type="button" class="btn-buy no" disabled>{{ t('coming_soon') }}</button>
+    {% elif p.stock <= 0 %}
+      <button type="button" class="btn-buy no" disabled>{{ t('sold_out') }}</button>
+    {% elif p.stock > 0 %}
+      <form action="{{ url_for('warenkorb_add') }}" method="post">
+        <input type="hidden" name="product_id" value="{{ p.id }}">
+        <input type="hidden" name="next" value="{% if catalog_kind == '3d' %}{{ url_for('shop_3d') }}{% elif catalog_kind == 'mip' %}{{ url_for('shop_mip') }}{% elif catalog_kind == 'accessory' %}{{ url_for('shop_zubehoer') }}{% elif catalog_kind == 'pcb' %}{{ url_for('shop_pcb') }}{% else %}{{ url_for('index') }}{% endif %}">
+        <div class="card-buy-row">
+          {% if product_sold_per_piece(p) %}
+          <input type="number" name="qty" min="1" max="{{ p.stock }}" value="1" title="{{ t('qty') }}" aria-label="{{ t('qty') }}">
+          {% else %}
+          <input type="hidden" name="qty" value="1">
+          {% endif %}
+          <button type="submit" class="btn-buy ok">{{ t('in_cart') }}</button>
+        </div>
+      </form>
+    {% else %}
+      <button type="button" class="btn-buy no" disabled>{{ t('sold_out') }}</button>
+    {% endif %}
+  </div>
+{% endmacro %}
+<div class="shop-banner">
+  {% if catalog_kind == '3d' %}
+  <h1>{{ t('banner_3d_h') }}</h1>
+  <p>{{ t('banner_3d_p') }}</p>
+  {% elif catalog_kind == 'mip' %}
+  <h1>{{ t('banner_mip_h') }}</h1>
+  <p>{{ t('banner_mip_p') }}</p>
+  {% elif catalog_kind == 'pcb' %}
+  <h1>{{ t('banner_pcb_h') }}</h1>
+  <p>{{ t('banner_pcb_p') }}</p>
+  {% elif catalog_kind == 'accessory' %}
+  <h1>{{ t('banner_acc_h') }}</h1>
+  <p>{{ t('banner_acc_p') }}</p>
+  {% else %}
+  <h1>{{ t('banner_laser_h') }}</h1>
+  <p>{{ t('banner_laser_p') }}</p>
+  {% endif %}
+  <p style="margin:10px 0 0;opacity:0.9;font-size:0.9rem;">
+    {{ t('contact') }}: <span style="text-decoration:none;">{{ legal.email }}</span>
+    · {{ t('guest_home_hint') }}
+  </p>
+</div>
+
+<nav class="cat-tabs" aria-label="Katalog">
+  <a href="{{ url_for('index') }}" class="{% if catalog_kind == 'panel' %}active{% endif %}">{{ t('nav_panels') }}</a>
+  <a href="{{ url_for('shop_mip') }}" class="{% if catalog_kind == 'mip' %}active{% endif %}">{{ t('nav_mip') }}</a>
+  <a href="{{ url_for('shop_3d') }}" class="{% if catalog_kind == '3d' %}active{% endif %}">{{ t('nav_3d') }}</a>
+  <a href="{{ url_for('shop_zubehoer') }}" class="{% if catalog_kind == 'accessory' %}active{% endif %}">{{ t('nav_zubehoer') }}</a>
+  <a href="{{ url_for('shop_pcb') }}" class="{% if catalog_kind == 'pcb' %}active{% endif %}">{{ t('nav_pcb') }}</a>
+  <a href="{{ url_for('shop_herstellung') }}" class="{% if catalog_kind == 'herstellung' %}active{% endif %}">{{ t('nav_herstellung') }}</a>
+</nav>
+
+{% if catalog_kind == '3d' %}
+<h2 class="section-title" id="3d-druck">{{ t('sec_3d') }}</h2>
+<p class="section-note">{{ t('sec_3d_note') }}</p>
+<div class="catalog-grid">
+  {% if search_q and not print_products %}
+    <p>{{ t('no_hits', q=search_q) }}</p>
+  {% endif %}
+  {% for p in print_products %}
+    {{ product_card(p) }}
+  {% endfor %}
+  {% if not print_products and not search_q %}
+    <p>{{ t('no_3d') }}</p>
+  {% endif %}
+</div>
+{% elif catalog_kind == 'accessory' %}
+<h2 class="section-title" id="zubehoer">{{ t('sec_acc') }}</h2>
+<p class="section-note">{{ t('sec_acc_note') }}</p>
+<div class="catalog-grid">
+  {% if search_q and not accessory_products %}
+    <p>{{ t('no_hits', q=search_q) }}</p>
+  {% endif %}
+  {% for p in accessory_products %}
+    {{ product_card(p) }}
+  {% endfor %}
+  {% if not accessory_products and not search_q %}
+    <p>{{ t('no_acc') }}</p>
+  {% endif %}
+</div>
+{% elif catalog_kind == 'pcb' %}
+<h2 class="section-title" id="pcb">{{ t('sec_pcb') }}</h2>
+<p class="section-note">{{ t('sec_pcb_note') }}</p>
+<div class="catalog-grid">
+  {% if search_q and not pcb_products %}
+    <p>{{ t('no_hits', q=search_q) }}</p>
+  {% endif %}
+  {% for p in pcb_products %}
+    {{ product_card(p) }}
+  {% endfor %}
+  {% if not pcb_products and not search_q %}
+    <p>{{ t('no_pcb') }}</p>
+  {% endif %}
+</div>
+{% elif catalog_kind == 'mip' %}
+<h2 class="section-title" id="mip">{{ t('sec_mip') }}</h2>
+<p class="section-note">{{ t('sec_mip_note') }}</p>
+<div class="catalog-grid">
+  {% if search_q and not mip_products %}
+    <p>{{ t('no_hits', q=search_q) }}</p>
+  {% endif %}
+  {% for p in mip_products %}
+    {{ product_card(p) }}
+  {% endfor %}
+  {% if not mip_products and not search_q %}
+    <p>{{ t('no_mip') }}</p>
+  {% endif %}
+</div>
+{% else %}
+<h2 class="section-title" id="produkt">{{ t('sec_laser') }}</h2>
+<p class="section-note">{{ t('sec_laser_note') }}</p>
+<div class="catalog-grid">
+  {% if search_q and not panel_products %}
+    <p>{{ t('no_hits', q=search_q) }}</p>
+  {% endif %}
+  {% for p in panel_products %}
+    {{ product_card(p) }}
+  {% endfor %}
+</div>
+{% endif %}
+
+{% if not current_customer %}
+<div class="login-hint">
+  <a href="{{ url_for('konto_login') }}">{{ t('login') }}</a>
+  {{ t('login_hint') }}
+</div>
+{% elif not current_customer.street %}
+<div class="login-hint">
+  <a href="{{ url_for('konto_profil') }}">{{ t('addr_hint') }}</a>
+</div>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,111 @@
+{
+  "module_name": "PED-WXR",
+  "power_saving_time": 600,
+  "source_file": "c:\\Users\\skytycoon\\Desktop\\CTRL-WXR.mfmc",
+  "controller": "pro_micro",
+  "devices": [
+    {
+      "name": "MultiScan-MAN",
+      "type": "button",
+      "pins": {
+        "pin": "7"
+      }
+    },
+    {
+      "name": "MultiScan-AUTO",
+      "type": "button",
+      "pins": {
+        "pin": "2"
+      }
+    },
+    {
+      "name": "Gain",
+      "type": "analog",
+      "pins": {
+        "pin": "9",
+        "sensitivity": "5"
+      }
+    },
+    {
+      "name": "Tilt",
+      "type": "analog",
+      "pins": {
+        "pin": "8",
+        "sensitivity": "5"
+      }
+    },
+    {
+      "name": "MAP",
+      "type": "button",
+      "pins": {
+        "pin": "10"
+      }
+    },
+    {
+      "name": "WX+T",
+      "type": "button",
+      "pins": {
+        "pin": "14"
+      }
+    },
+    {
+      "name": "WX",
+      "type": "button",
+      "pins": {
+        "pin": "15"
+      }
+    },
+    {
+      "name": "TURB",
+      "type": "button",
+      "pins": {
+        "pin": "16"
+      }
+    },
+    {
+      "name": "SYS-2",
+      "type": "button",
+      "pins": {
+        "pin": "18"
+      }
+    },
+    {
+      "name": "SYS-1",
+      "type": "button",
+      "pins": {
+        "pin": "19"
+      }
+    },
+    {
+      "name": "PWS-Auto",
+      "type": "button",
+      "pins": {
+        "pin": "20"
+      }
+    },
+    {
+      "name": "GCS-Auto",
+      "type": "button",
+      "pins": {
+        "pin": "21"
+      }
+    },
+    {
+      "name": "Backlight_Brt",
+      "type": "led",
+      "pins": {
+        "pin": "3"
+      }
+    },
+    {
+      "name": "PED-WX-OUT",
+      "type": "shift_register",
+      "pins": {
+        "latchpin": "4",
+        "clockpin": "5",
+        "datapin": "6",
+        "nummodules": "1"
+      }
+    }
+  ]
+}

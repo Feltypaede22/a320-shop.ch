@@ -1,0 +1,150 @@
+{% extends "admin_base.html" %}
+{% block title %}Heute fertigen{% endblock %}
+
+{% block extra_css %}
+<style>
+  .board { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+  @media (max-width: 1100px) { .board { grid-template-columns: 1fr 1fr; } }
+  @media (max-width: 700px) { .board { grid-template-columns: 1fr; } }
+  .col { background: var(--adm-surface); border: 1px solid var(--adm-border); border-radius: 12px; padding: 12px; min-height: 200px; }
+  .col h3 { margin: 0 0 10px; font-size: 0.95rem; display: flex; justify-content: space-between; gap: 8px; }
+  .col h3 span { color: var(--adm-muted); font-weight: 500; }
+  .job { background: #151821; border: 1px solid var(--adm-border); border-radius: 10px; padding: 12px; margin-bottom: 10px; }
+  .job strong { display: block; }
+  .job .who { color: var(--adm-muted); font-size: 0.85rem; margin: 4px 0 8px; line-height: 1.35; }
+  .job .parts { font-size: 0.8rem; color: #cbd5e1; margin: 0 0 10px; }
+  .job-actions { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+  .scan-box { background: #0b1220; border: 1px solid #1e3a5f; border-radius: 12px; padding: 18px 20px; margin-top: 24px; }
+  .scan-input { font-size: 1.3rem !important; font-family: ui-monospace, Consolas, monospace; width: min(480px, 100%); padding: 12px 14px !important; }
+  .scan-toast { margin-top: 12px; padding: 10px 14px; border-radius: 8px; font-weight: 700; }
+  .scan-toast.ok { background: #142a1a; color: #86efac; }
+  .scan-toast.err { background: #2a1414; color: #fca5a5; }
+</style>
+{% endblock %}
+
+{% block content %}
+<h2>Heute fertigen</h2>
+<p style="margin-top:-8px;color:var(--adm-muted);max-width:900px;">
+  Bezahlte Aufträge von links nach rechts: <strong>Neu → Drucken/Lasern → Verpacken → Post</strong>.
+  Button rückt weiter; Kunde sieht parallel den Status. Scan unten für Sendungsnummer.
+</p>
+
+<div class="board">
+  <div class="col">
+    <h3>1 · Neu <span>{{ neu|length }}</span></h3>
+    {% for o in neu %}
+    <div class="job">
+      <strong><a href="{{ url_for('admin_order', order_id=o.id) }}" style="color:inherit;">{{ o.order_number }} · {{ o.customer_number }}</a></strong>
+      <div class="who">{{ o.ship_name or o.customer_name }}{% if o.ship_country and o.ship_country != 'Schweiz' %} · {{ o.ship_country }}{% endif %}</div>
+      <div class="parts">{{ o.product_name }}</div>
+      <div class="job-actions">
+        <form method="post" action="{{ url_for('admin_order_advance', order_id=o.id) }}">
+          <input type="hidden" name="to" value="fertigung">
+          <button type="submit" class="btn btn-amber">→ Fertigung</button>
+        </form>
+        <a class="btn btn-ghost" href="{{ url_for('admin_order', order_id=o.id) }}">Öffnen</a>
+      </div>
+    </div>
+    {% else %}
+    <p style="color:var(--adm-muted);">Keine neuen bezahlten Aufträge.</p>
+    {% endfor %}
+  </div>
+
+  <div class="col">
+    <h3>2 · Drucken / Lasern <span>{{ arbeit|length }}</span></h3>
+    {% for o in arbeit %}
+    <div class="job">
+      <strong><a href="{{ url_for('admin_order', order_id=o.id) }}" style="color:inherit;">{{ o.order_number }} · {{ o.customer_number }}</a></strong>
+      <div class="who">{{ o.ship_name or o.customer_name }}</div>
+      <div class="parts">{{ o.product_name }}</div>
+      <div class="job-actions">
+        <form method="post" action="{{ url_for('admin_order_advance', order_id=o.id) }}">
+          <input type="hidden" name="to" value="verpackt">
+          <button type="submit" class="btn btn-amber">→ Verpacken</button>
+        </form>
+        <a class="btn btn-ghost" href="{{ url_for('admin_order', order_id=o.id) }}">Öffnen</a>
+      </div>
+    </div>
+    {% else %}
+    <p style="color:var(--adm-muted);">Nichts in Fertigung.</p>
+    {% endfor %}
+  </div>
+
+  <div class="col">
+    <h3>3 · Verpacken <span>{{ paket|length }}</span></h3>
+    {% for o in paket %}
+    <div class="job">
+      <strong><a href="{{ url_for('admin_order', order_id=o.id) }}" style="color:inherit;">{{ o.order_number }} · {{ o.customer_number }}</a></strong>
+      <div class="who">{{ o.ship_name or o.customer_name }}</div>
+      <div class="parts">{{ o.product_name }}</div>
+      <div class="job-actions">
+        <a class="btn btn-amber" href="{{ url_for('admin_order', order_id=o.id) }}">Sendung eintragen</a>
+      </div>
+    </div>
+    {% else %}
+    <p style="color:var(--adm-muted);">Nichts zum Verpacken.</p>
+    {% endfor %}
+  </div>
+
+  <div class="col">
+    <h3>4 · Post heute <span>{{ post|length }}</span></h3>
+    {% for o in post %}
+    <div class="job">
+      <strong><a href="{{ url_for('admin_order', order_id=o.id) }}" style="color:inherit;">{{ o.order_number }}</a></strong>
+      <div class="who">{{ o.ship_name or o.customer_name }}</div>
+      <div class="parts">{{ o.tracking_number or '—' }}</div>
+    </div>
+    {% else %}
+    <p style="color:var(--adm-muted);">Heute noch nichts versendet.</p>
+    {% endfor %}
+  </div>
+</div>
+
+<div class="scan-box" id="paket">
+  <h3>{% if pending %}Paket: jetzt Post-Strichcode{% else %}Paket-Scanner{% endif %}</h3>
+  <p style="color:#94a3b8;margin-top:0;">Zuerst Lieferschein (K…A…), dann Post-Code — setzt automatisch auf Versendet + Tracking-Mail.</p>
+  <form id="versand-form" autocomplete="off" class="inline-form">
+    <input class="scan-input" id="versand-code" name="code" type="text" placeholder="Barcode …">
+    <button type="submit" class="btn btn-amber">Übernehmen</button>
+  </form>
+  <div id="scan-toast" class="scan-toast" hidden></div>
+  {% if pending %}
+  <p style="margin-top:12px;">Bereit: {{ pending.order_number }} · {{ pending.ship_name }}</p>
+  <form action="{{ url_for('admin_versand_reset') }}" method="post">
+    <button type="submit" class="btn btn-ghost">Scan zurücksetzen</button>
+  </form>
+  {% endif %}
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+(function () {
+  const form = document.getElementById("versand-form");
+  const input = document.getElementById("versand-code");
+  const toast = document.getElementById("scan-toast");
+  if (!form) return;
+  function show(text, ok) {
+    toast.hidden = false;
+    toast.className = "scan-toast " + (ok ? "ok" : "err");
+    toast.textContent = text;
+  }
+  form.addEventListener("submit", function (e) {
+    e.preventDefault();
+    const code = (input.value || "").trim();
+    if (!code) return;
+    fetch("{{ url_for('admin_versand_scan') }}", {
+      method: "POST",
+      headers: {"Content-Type": "application/json"},
+      body: JSON.stringify({code: code})
+    }).then(r => r.json()).then(d => {
+      show(d.message || (d.ok ? "OK" : "Fehler"), !!d.ok);
+      if (d.ok) setTimeout(() => location.reload(), 700);
+    }).catch(() => show("Netzwerkfehler", false));
+    input.value = "";
+    input.focus();
+  });
+  if (input) input.focus();
+})();
+</script>
+{% endblock %}

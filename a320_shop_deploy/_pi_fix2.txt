@@ -1,0 +1,31 @@
+SYNTAX_OK
+
+
+
+
+
+
+
+
+active
+active
+
+
+2
+
+
+Aug 22 15:07:01 PatrickS python[6799]: 15:07:01 P1P: Config fehlt/Platzhalter — übersprungen
+Aug 22 15:07:01 PatrickS python[6799]: 15:07:01 P1S: Verbinde P1S 192.168.1.228 …
+Aug 22 15:07:01 PatrickS python[6799]: 15:07:01 K40: Watcher starten15:07:01 Canon: nur unter Windows — auf Raspi übersprungen (bleibt am PC)
+Aug 22 15:07:01 PatrickS python[6799]: 15:07:01 K40: Überwache /home/feltypaede/Documents/SkyPanelLaser
+Aug 22 15:07:01 PatrickS python[6799]: 15:07:01 Etiketten: Queue starten (Datei bis Drucker da)
+Aug 22 15:07:01 PatrickS python[6799]: Label-Bridge verbunden (Etiketten-Queue)
+Aug 22 15:07:01 PatrickS python[6799]: 15:07:01 Etikett: Label-Bridge verbunden (Etiketten-Queue)
+Aug 22 15:07:01 PatrickS python[6799]: 15:07:01 K40: Bereit — LightBurn + SVG in aktiv/fertig
+Aug 22 15:07:02 PatrickS python[6799]: 15:07:02 P1S: P1S verbunden
+Aug 22 15:07:02 PatrickS python[6799]: 15:07:02 P1S: Beschaeftigt · RUNNING 3% · Einsatz 1x1 v2.STL + Einsatz 1x1 v2.STL + Einsatz 1x1 v2.STL + Einsatz 1x1 v2.STL + Einsatz 1x1 v...
+Aug 22 15:07:04 PatrickS python[6799]: 15:07:04 K40: Bereit — LightBurn + SVG in aktiv/fertig
+Aug 22 15:07:04 PatrickS python[6799]: 15:07:04 P1S: Beschaeftigt · RUNNING 3% · Einsatz 1x1 v2.STL + Einsatz 1x1 v2.STL + Einsatz 1x1 v2.STL + Einsatz 1x1 v2.STL + Einsatz 1x1 v...
+
+
+{"labels":{},"laser":{"filename":"","gcode_state":"IDLE","last_seen":"2026-08-22 13:07:04 UTC","online":true},"low_stock":[{"barcode":"LS000022","category":"pcb","id":40,"min_qty":0,"name":"ACP","qty":0},{"barcode":"LS000003","category":"pedestal","id":24,"min_qty":0,"name":"ACP (Audio Control Panel

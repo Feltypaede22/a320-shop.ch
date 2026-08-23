@@ -1,0 +1,9 @@
+Letztes Vollbackup: 23.06.2026 12:16
+
+Ordner:
+  c:\Users\skytycoon\Backups\FenixControlPanel_snapshot_2026-06-23_121604
+
+ZIP:
+  c:\Users\skytycoon\Backups\FenixControlPanel_snapshot_2026-06-23_121604.zip
+
+Anleitung: WIEDERHERSTELLEN.txt im Backup-Ordner lesen.

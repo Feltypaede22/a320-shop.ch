@@ -1,0 +1,24 @@
+{% extends "admin_base.html" %}
+{% block title %}Kunden — Admin{% endblock %}
+
+{% block content %}
+<h2>Kunden</h2>
+<p style="color:var(--adm-muted);">Klick auf den Namen → Bestellungen, Lieferscheine und Rechnungen dieses Kunden.</p>
+{% if customers %}
+<table>
+  <thead><tr><th>Name</th><th>E-Mail</th><th>Ort</th><th>Bestellungen</th></tr></thead>
+  <tbody>
+    {% for c in customers %}
+    <tr>
+      <td><a href="{{ url_for('admin_kunde', customer_id=c.id) }}" class="js-kunde-open" data-kunde-id="{{ c.id }}">{{ c.name }}</a></td>
+      <td>{{ c.email }}</td>
+      <td>{{ c.city }} {{ c.country }}</td>
+      <td>{{ c.order_count }}</td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% else %}
+<p>Noch keine Kundenkonten.</p>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,91 @@
+{% extends "admin_base.html" %}
+{% block title %}K40 Laser{% endblock %}
+
+{% block content %}
+<p><a href="{{ url_for('lager.dashboard') }}">&larr; Lager Bestand</a></p>
+<h2>K40 Laser (LightBurn)</h2>
+<p style="color:var(--adm-muted);max-width:720px;">
+  Datei-Regel wie beim P1S, aber <code>.svg</code>:
+  <code>Name Stückzahl+.svg</code> z.&nbsp;B. <code>RMP 5+.svg</code>.
+  Nur MIP- und Pedestal-Lagerteile. Nach Gravur-Ende: Bestand + Shop automatisch.
+</p>
+
+<div class="stat-row">
+  <div class="stat-card">
+    <div class="label">Bridge</div>
+    <div class="value" style="{% if laser_online %}color:#86efac{% else %}color:var(--adm-err){% endif %}">
+      {% if laser_online %}Verbunden{% else %}Nicht verbunden{% endif %}
+    </div>
+  </div>
+  <div class="stat-card">
+    <div class="label">Status</div>
+    <div class="value" style="font-size:1.15rem;{% if not laser_online %}color:var(--adm-muted){% elif laser_busy %}color:#fbbf24{% else %}color:#86efac{% endif %}">
+      {% if not laser_online %}—
+      {% elif laser_busy %}Gravur
+      {% else %}Frei
+      {% endif %}
+    </div>
+    {% if laser_online %}
+    <div style="font-size:0.8rem;color:var(--adm-muted);margin-top:4px;">
+      {{ laser.gcode_state or 'IDLE' }}{% if laser_busy and laser.progress is not none %} · {{ laser.progress }}%{% endif %}
+    </div>
+    {% endif %}
+  </div>
+</div>
+
+{% if laser_online and laser.filename %}
+<div class="adm-panel">
+  <h3>Aktuelle Datei</h3>
+  <p style="margin:0;"><code>{{ laser.filename }}</code></p>
+</div>
+{% endif %}
+
+{% if laser.last_booked_detail %}
+<div class="adm-panel">
+  <h3>Letztes Ergebnis</h3>
+  <p style="margin:0;">{{ laser.last_booked_detail }}
+    {% if laser.last_booked_at %}<span style="color:var(--adm-muted);">({{ laser.last_booked_at }})</span>{% endif %}
+  </p>
+</div>
+{% endif %}
+
+<div class="adm-panel">
+  <h3>Ordner für LightBurn / Bridge</h3>
+  <p style="margin:0 0 8px;color:var(--adm-muted);font-size:0.9rem;">
+    Bridge überwacht <code>%UserProfile%\Documents\SkyPanelLaser\</code>:
+  </p>
+  <ul style="margin:0;color:var(--adm-muted);font-size:0.9rem;">
+    <li><code>aktiv\</code> — SVG hier ablegen / speichern → Status «Gravur»</li>
+    <li><code>fertig\</code> — nach Job-Ende SVG hierher → automatische Buchung + Shop-Sync</li>
+    <li><code>archiv\</code> — verarbeitete Dateien</li>
+  </ul>
+  <form method="post" action="{{ url_for('lager.laser_test_book') }}" style="margin-top:14px;display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+    <input type="text" name="filename" placeholder="RMP 5+.svg" style="min-width:220px;">
+    <button type="submit" class="btn btn-amber">Test-Buchung</button>
+  </form>
+</div>
+
+{% if jobs %}
+<div class="adm-panel">
+  <h3>Letzte Laser-Ergebnisse</h3>
+  <table>
+    <thead><tr><th>Zeit</th><th>Datei</th><th>Status</th><th>Ergebnis</th></tr></thead>
+    <tbody>
+      {% for j in jobs[:20] %}
+      <tr>
+        <td>{{ j.created_at }}</td>
+        <td><code>{{ j.filename }}</code></td>
+        <td>
+          {% if j.status == 'booked' %}<span style="color:#86efac;">gebucht</span>
+          {% elif j.status == 'unmatched' %}<span style="color:var(--adm-err);">nicht übernommen</span>
+          {% elif j.status == 'ignored' %}<span style="color:var(--adm-err);">ungültig</span>
+          {% else %}{{ j.status }}{% endif %}
+        </td>
+        <td>{{ j.detail or '—' }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endif %}
+{% endblock %}

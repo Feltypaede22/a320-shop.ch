@@ -1,0 +1,202 @@
+{% extends "shop_base.html" %}
+{% block title %}{{ product.name }} — SkyPanel Store{% endblock %}
+
+{% block extra_css %}
+<style>
+  .prod-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 28px; }
+  @media (max-width: 800px) { .prod-grid { grid-template-columns: 1fr; } }
+  .panel-hero {
+    aspect-ratio: 1.4;
+    border-radius: 12px;
+    border: 1px solid #334155;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #e2e8f0;
+    font-weight: 800;
+    letter-spacing: 0.16em;
+    font-size: 2rem;
+    overflow: hidden;
+  }
+  .panel-hero img { width: 100%; height: 100%; object-fit: cover; border-radius: 12px; display: block; }
+  .spec-table { width: 100%; font-size: 0.9rem; border-collapse: collapse; }
+  .spec-table td { padding: 8px 0; border-bottom: 1px solid var(--border); vertical-align: top; }
+  .spec-table td:first-child { color: var(--muted); width: 38%; }
+  .howto { margin-top: 24px; }
+  .howto h2 { margin: 0 0 12px; }
+  .howto h3 { margin: 20px 0 8px; font-size: 1.05rem; }
+  .howto ol, .howto ul { margin: 0 0 12px; padding-left: 1.25rem; }
+  .howto li { margin: 0 0 6px; line-height: 1.45; }
+  .howto a { word-break: break-all; }
+  .howto .note { color: var(--muted); font-size: 0.92rem; margin: 8px 0; }
+  .btn-buy {
+    width: 100%; padding: 12px 16px; font-size: 0.95rem; font-weight: 700;
+    border: none; border-radius: 10px; cursor: pointer; background: var(--accent); color: #fff;
+  }
+  .prod-status { margin: 0 0 12px; }
+  .prod-status.stock-ok { color: var(--ok, #16a34a); font-weight: 700; }
+  .buy-form {
+    display: flex; flex-direction: column; gap: 12px; max-width: 320px;
+  }
+  .qty-wrap {
+    display: flex; flex-direction: column; gap: 6px;
+  }
+  .qty-wrap label {
+    font-size: 0.9rem; color: var(--muted); font-weight: 700;
+  }
+  .qty-wrap input {
+    width: 100%; max-width: 140px; padding: 12px 14px; border: 1px solid var(--border);
+    border-radius: 10px; background: var(--card, #0f172a); color: inherit;
+    font-size: 1.15rem; font-weight: 800;
+  }
+  .compat-badge {
+    display: inline-block; margin: 0 0 12px; padding: 6px 12px; border-radius: 999px;
+    background: #ecfdf5; color: #065f46; font-size: 0.82rem; font-weight: 700;
+    border: 1px solid #6ee7b7;
+  }
+  .prod-meta {
+    margin: 0 0 14px; padding: 12px 14px; border-radius: 10px;
+    background: var(--bg); border: 1px solid var(--border); font-size: 0.88rem; line-height: 1.5;
+  }
+  .notify-box {
+    margin-top: 16px; padding: 14px 16px; border-radius: 12px;
+    background: #fffbeb; border: 1px solid #fcd34d;
+  }
+  .notify-box input[type=email] {
+    width: 100%; max-width: 280px; padding: 10px 12px; margin: 8px 0;
+    border: 1px solid var(--border); border-radius: 8px;
+  }
+  .notify-box button {
+    padding: 10px 16px; border: none; border-radius: 8px;
+    background: var(--accent); color: #fff; font-weight: 700; cursor: pointer;
+  }
+  .related-grid {
+    display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 12px;
+  }
+  .related-card {
+    display: block; padding: 12px 14px; border-radius: 10px;
+    border: 1px solid var(--border); background: var(--surface); color: inherit; text-decoration: none;
+  }
+  .related-card:hover { border-color: var(--accent); color: var(--accent); }
+  .related-card strong { display: block; font-size: 0.92rem; }
+  .related-card span { font-size: 0.82rem; color: var(--muted); }
+</style>
+{% endblock %}
+
+{% block content %}
+<p class="page-sub"><a href="{{ url_for(back_catalog or 'index') }}">{{ t('back_shop') }}</a></p>
+<div class="prod-grid">
+  {% if product.image_file %}
+  <div class="panel-hero" style="padding:0;overflow:hidden;">
+    <img src="{{ url_for('static', filename='uploads/' + product.image_file) }}" alt="{{ product.name }}">
+  </div>
+  {% else %}
+  <div class="panel-hero" style="background: {{ mockup }};">{{ product.code }}</div>
+  {% endif %}
+  <div>
+    <h1 class="page-title">{{ product.name }}</h1>
+    <span class="compat-badge">{{ t('prod_compat_badge') }}</span>
+    <p>{{ product.description }}</p>
+    <p class="price-tag">{{ product.price_eur|chf }} CHF{% if product_sold_per_piece(product) %} <span style="font-size:0.85rem;font-weight:600;color:var(--muted);">/ {{ t('pcs') }}</span>{% endif %}</p>
+
+    {% if delivery %}
+    <div class="prod-meta">
+      <strong>{{ t('prod_delivery') }}:</strong> {{ delivery.range_text or '—' }} ({{ delivery.label }})<br>
+      {{ t('prod_delivery_note', days=production_days) }}<br>
+      {{ t('ship_cart_note', ship=ship|chf) }}
+    </div>
+    {% endif %}
+
+    {% if product_is_coming_soon(product) or not sales_open %}
+      <p class="prod-status"><strong>{{ t('coming_soon') }}</strong></p>
+      <button type="button" class="btn-buy" disabled style="background:#e2e8f0;color:#94a3b8;cursor:not-allowed;">{{ t('coming_soon') }}</button>
+    {% elif product.stock <= 0 %}
+      <p class="prod-status"><strong>{{ t('stock_out') }}</strong></p>
+      <button type="button" class="btn-buy" disabled style="background:#e2e8f0;color:#94a3b8;cursor:not-allowed;">{{ t('sold_out') }}</button>
+    {% else %}
+      <p class="prod-status stock-ok">{{ t('stock_ok', n=product.stock) }}</p>
+      <form action="{{ url_for('warenkorb_add') }}" method="post" class="buy-form">
+        <input type="hidden" name="product_id" value="{{ product.id }}">
+        {% if product.stock > 1 %}
+        <div class="qty-wrap">
+          <label for="prod-qty">{{ t('qty') }}</label>
+          <input id="prod-qty" type="number" name="qty" min="1" max="{{ product.stock }}" value="1" required>
+        </div>
+        {% else %}
+        <input type="hidden" name="qty" value="1">
+        {% endif %}
+        <button type="submit" class="btn-buy">{{ t('in_cart') }}</button>
+      </form>
+    {% endif %}
+
+    {% if product_is_coming_soon(product) or product.stock <= 0 or not sales_open %}
+    <div class="notify-box">
+      <strong>{{ t('notify_title') }}</strong>
+      <p style="margin:6px 0 0;font-size:0.88rem;">{{ t('notify_p') }}{% if notify_count %} ({{ notify_count }}){% endif %}</p>
+      <form action="{{ url_for('produkt_stock_notify', product_id=product.id) }}" method="post">
+        <input type="email" name="email" required placeholder="{{ t('email') }}"
+          value="{{ current_customer.email if current_customer else '' }}">
+        <button type="submit">{{ t('notify_btn') }}</button>
+      </form>
+    </div>
+    {% endif %}
+  </div>
+</div>
+
+<div class="card" style="margin-top:24px;">
+  <h2 style="margin-top:0;">{{ t('details') }}</h2>
+  <table class="spec-table">
+    <tr><td>{{ t('dims') }}</td><td>{{ details.dims }}</td></tr>
+    <tr><td>{{ t('compat') }}</td><td>{{ details.compat }}</td></tr>
+    <tr><td>{{ t('includes') }}</td><td>{{ details.includes }}</td></tr>
+    <tr><td>{{ t('weight') }}</td><td>{{ "%.2f"|format(product.customs_weight_kg or 0) }} kg</td></tr>
+    <tr><td>{{ t('hs') }}</td><td>{{ product.customs_hs_code or customs_hs_code }}</td></tr>
+    <tr><td>{{ t('stock') }}</td><td>{{ product.stock }} {{ t('pcs') }}</td></tr>
+  </table>
+</div>
+
+{% if related_products %}
+<div class="card" style="margin-top:24px;">
+  <h2 style="margin-top:0;">{{ t('prod_related') }}</h2>
+  <div class="related-grid">
+    {% for rel in related_products %}
+    <a class="related-card" href="{{ url_for('produkt', product_id=rel.id) }}">
+      <strong>{{ rel|locname }}</strong>
+      <span>{{ rel.price_eur|chf }} CHF</span>
+    </a>
+    {% endfor %}
+  </div>
+</div>
+{% endif %}
+
+{% if assembly %}
+<div class="card howto">
+  <h2>{{ t('assembly') }}</h2>
+  {% if assembly.intro %}<p>{{ assembly.intro }}</p>{% endif %}
+  {% for sec in assembly.sections %}
+    <h3>{{ sec.title }}</h3>
+    <ol>
+      {% for step in sec.steps %}
+      <li>{{ step }}</li>
+      {% endfor %}
+    </ol>
+  {% endfor %}
+  {% if assembly.parts %}
+    <h3>{{ assembly.parts_title }}</h3>
+    <ul>
+      {% for part in assembly.parts %}
+      <li>
+        {{ part.label }}
+        {% for url in part.urls or [] %}
+          <br><a href="{{ url }}" target="_blank" rel="noopener noreferrer">{{ url }}</a>
+        {% endfor %}
+      </li>
+      {% endfor %}
+    </ul>
+  {% endif %}
+  {% for note in assembly.notes or [] %}
+    <p class="note">{{ note|linkify }}</p>
+  {% endfor %}
+</div>
+{% endif %}
+{% endblock %}

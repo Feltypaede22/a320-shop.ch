@@ -1,0 +1,46 @@
+{% extends "admin_base.html" %}
+{% block title %}Monatsberichte Bestand{% endblock %}
+
+{% block content %}
+<h2>Monatsberichte — Shop &amp; Lager</h2>
+<p style="color:var(--adm-muted);margin-top:-6px;max-width:720px;">
+  PDF mit Shop- und Lagerbestand, sortiert nach Kategorie (3D-Druck, MIP, Pedestal, PCB …).
+  Bei neuem Produkt oder Lager-Aufstockung wird die PDF <strong>sofort</strong> neu erzeugt
+  und an Raspi + PC geschickt; auf dem IONOS-Server bleibt sie <strong>nicht</strong> liegen.
+  Sonst automatisch am <strong>1. jedes Monats um 18:00</strong>.
+</p>
+
+<p style="margin:16px 0;">
+  <a class="btn btn-amber" href="{{ url_for('lager.monthly_reports', regen=1) }}">Jetzt aktualisieren</a>
+</p>
+
+{% if reports %}
+<table>
+  <thead>
+    <tr>
+      <th>Datei</th>
+      <th>Aktualisiert</th>
+      <th>Grösse</th>
+      <th></th>
+    </tr>
+  </thead>
+  <tbody>
+    {% for r in reports %}
+    <tr>
+      <td><strong>{{ r.name }}</strong></td>
+      <td style="white-space:nowrap;font-size:0.85rem;">{{ r.mtime }}</td>
+      <td>{{ r.size_kb }} KB</td>
+      <td><a class="btn btn-ghost btn-sm" href="{{ url_for('lager.monthly_report_download', filename=r.name) }}">PDF laden</a></td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% else %}
+<p style="color:var(--adm-muted);">Noch keine Berichte — auf «Jetzt aktualisieren» klicken.</p>
+{% endif %}
+
+<p style="margin-top:20px;font-size:0.85rem;color:var(--adm-muted);">
+  Dauerhaft nur: Raspi-Desktop <code>PDF BACKUP</code> und
+  <code>Desktop\a320-shop.ch\PDF BACKUP</code> — Server speichert keine PDFs.
+</p>
+{% endblock %}

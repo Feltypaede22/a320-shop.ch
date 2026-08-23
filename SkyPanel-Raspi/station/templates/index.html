@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+  <title>SkyPanel Werkstatt</title>
+  <style>
+    :root {
+      --bg: #0b1220; --card: #111827; --text: #e2e8f0; --muted: #94a3b8;
+      --ok: #4ade80; --warn: #fbbf24; --err: #f87171; --accent: #38bdf8;
+      --border: #1f2937;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; font-family: "Segoe UI", system-ui, sans-serif;
+      background: var(--bg); color: var(--text); min-height: 100vh;
+    }
+    header {
+      display: flex; gap: 8px; flex-wrap: wrap; padding: 12px;
+      border-bottom: 1px solid var(--border); background: #0a0f1a;
+      position: sticky; top: 0; z-index: 5;
+    }
+    header button {
+      flex: 1; min-width: 110px; padding: 14px 10px; border-radius: 12px;
+      border: 1px solid var(--border); background: var(--card); color: var(--text);
+      font-weight: 800; font-size: 1rem; cursor: pointer;
+    }
+    header button.active { background: var(--accent); color: #082f49; border-color: var(--accent); }
+    main { padding: 14px; max-width: 980px; margin: 0 auto; }
+    .card {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 14px; padding: 14px; margin-bottom: 12px;
+    }
+    h2 { margin: 0 0 10px; font-size: 1.15rem; }
+    .muted { color: var(--muted); }
+    .ok { color: var(--ok); font-weight: 700; }
+    .err { color: var(--err); font-weight: 700; }
+    .warn { color: var(--warn); font-weight: 700; }
+    .row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+    input, select {
+      padding: 14px; border-radius: 12px; border: 1px solid #334155;
+      background: #020617; color: #fff; font-size: 1.1rem; font-weight: 700;
+    }
+    input[type=text], input[type=search] { flex: 1; min-width: 180px; }
+    input[type=number] { width: 100px; }
+    button.action {
+      padding: 14px 18px; border: none; border-radius: 12px;
+      background: var(--accent); color: #082f49; font-weight: 800; cursor: pointer;
+    }
+    table { width: 100%; border-collapse: collapse; font-size: 0.95rem; }
+    th, td { text-align: left; padding: 10px 8px; border-bottom: 1px solid var(--border); }
+    th { color: var(--muted); font-size: 0.78rem; text-transform: uppercase; }
+    .toast { margin-top: 12px; padding: 12px; border-radius: 10px; font-weight: 700; display: none; }
+    .toast.show { display: block; }
+    .toast.ok { background: #142a1a; color: var(--ok); }
+    .toast.err { background: #2a1414; color: var(--err); }
+    .pill {
+      display: inline-block; padding: 4px 10px; border-radius: 999px;
+      font-size: 0.8rem; font-weight: 800;
+    }
+    .pill.on { background: #14532d; color: var(--ok); }
+    .pill.off { background: #3f1d1d; color: var(--err); }
+    .pill.busy { background: #422006; color: var(--warn); }
+    .hidden { display: none !important; }
+    #scan-barcode { letter-spacing: 0.06em; text-align: center; width: 100%; font-size: 1.4rem; }
+  </style>
+</head>
+<body>
+  <div style="display:flex;align-items:center;gap:12px;padding:10px 14px;border-bottom:1px solid var(--border);background:#0a0f1a;">
+    <img src="/static/skypanel-logo.png" alt="SkyPanel" style="height:40px;width:auto;border-radius:6px;">
+    <strong style="font-size:1.15rem;">SkyPanel Werkstatt</strong>
+  </div>
+  <header>
+    <button type="button" class="tab active" data-tab="dash">Dashboard</button>
+    <button type="button" class="tab" data-tab="packen">Packen / Versand</button>
+    <button type="button" class="tab" data-tab="waren">Waren Ein/Aus</button>
+    <button type="button" class="tab" data-tab="lager">Lager Bestand</button>
+  </header>
+  <main>
+    <section id="tab-dash" class="panel">
+      <div class="card">
+        <h2>Drucker</h2>
+        <div id="printers" class="muted">Lade…</div>
+      </div>
+      <div class="card">
+        <h2>Versandetiketten</h2>
+        <div id="labels" class="muted">Lade…</div>
+      </div>
+      <div class="card">
+        <h2>Niedriger Bestand</h2>
+        <div id="low" class="muted">Lade…</div>
+      </div>
+    </section>
+
+    <section id="tab-packen" class="panel hidden">
+      <div class="card">
+        <h2>Packen / Versand</h2>
+        <p class="muted">
+          1) Auftragsbarcode (ORD… / K…A…) scannen → Fertigung / Verpackt<br>
+          2) Beim Verpacken: Versandetikett geht in die Queue (Absender + Empfänger)<br>
+          3) Danach Post-Strichcode scannen → Versendet
+        </p>
+        <p class="muted" id="pack-hint">Bereit — Auftrag scannen</p>
+        <input id="pack-barcode" type="text" placeholder="Barcode scannen…" autocomplete="off" style="width:100%;letter-spacing:0.06em;text-align:center;font-size:1.35rem;margin-top:10px;">
+        <div id="pack-toast" class="toast"></div>
+      </div>
+    </section>
+
+    <section id="tab-waren" class="panel hidden">
+      <div class="card">
+        <h2>Waren Ein- und Ausgang</h2>
+        <p class="muted">USB-Scanner tippt wie Tastatur. Menge wählen, dann scannen.</p>
+        <div class="row" style="margin: 12px 0;">
+          <label><input type="radio" name="mode" value="in"> <span class="ok">Eingang</span></label>
+          <label><input type="radio" name="mode" value="out" checked> <span class="err">Ausgang</span></label>
+          <label>Stückzahl <input id="scan-qty" type="number" min="1" max="99999" value="1"></label>
+        </div>
+        <input id="scan-barcode" type="text" placeholder="Bereit zum Scannen…" autocomplete="off" autofocus>
+        <div id="scan-toast" class="toast"></div>
+      </div>
+    </section>
+
+    <section id="tab-lager" class="panel hidden">
+      <div class="card">
+        <h2>Lager Bestand</h2>
+        <div class="row" style="margin-bottom: 12px;">
+          <input id="lager-q" type="search" placeholder="Suchen (Name / Barcode)">
+          <button type="button" class="action" id="lager-refresh">Aktualisieren</button>
+        </div>
+        <div id="lager-list" class="muted">Lade…</div>
+      </div>
+    </section>
+  </main>
+  <script>
+    const $ = (id) => document.getElementById(id);
+    let versandPending = null;
+    const tabs = document.querySelectorAll('.tab');
+    tabs.forEach(btn => btn.addEventListener('click', () => {
+      tabs.forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      document.querySelectorAll('.panel').forEach(p => p.classList.add('hidden'));
+      $('tab-' + btn.dataset.tab).classList.remove('hidden');
+      if (btn.dataset.tab === 'waren') $('scan-barcode').focus();
+      if (btn.dataset.tab === 'packen') $('pack-barcode').focus();
+      if (btn.dataset.tab === 'lager') loadParts();
+      if (btn.dataset.tab === 'dash') loadStatus();
+    }));
+
+    async function loadStatus() {
+      try {
+        const r = await fetch('/api/status');
+        const d = await r.json();
+        if (!d.ok) throw new Error(d.error || 'Fehler');
+        const box = $('printers');
+        box.innerHTML = (d.printers || []).map(p => {
+          const cls = !p.online ? 'off' : (p.busy ? 'busy' : 'on');
+          const label = !p.online ? 'offline' : (p.busy ? 'druckt' : 'frei');
+          return `<div style="margin:8px 0;padding:10px;border:1px solid var(--border);border-radius:10px;">
+            <strong>${p.label}</strong> <span class="pill ${cls}">${label}</span>
+            <div class="muted">${p.gcode_state || '-'} ${p.busy ? (p.progress + '%') : ''}
+            ${p.filename ? ' · ' + p.filename : ''}</div>
+          </div>`;
+        }).join('') || '<p class="muted">Keine Druckerdaten</p>';
+        const lc = d.labels || {};
+        const open = (lc.pending||0) + (lc.printing||0) + (lc.waiting_printer||0);
+        $('labels').innerHTML = open
+          ? `<p class="warn">${open} Etikett(en) offen (pending/waiting). Datei wird gespeichert bis Drucker da ist.</p>
+             <p class="muted">pending ${lc.pending||0} · waiting ${lc.waiting_printer||0} · done ${lc.done||0}</p>`
+          : `<p class="ok">Keine offenen Etikett-Jobs</p><p class="muted">done ${lc.done||0}</p>`;
+        const low = $('low');
+        if (!(d.low_stock || []).length) {
+          low.innerHTML = '<p class="ok">Alles ok — kein kritischer Bestand</p>';
+        } else {
+          low.innerHTML = `<table><thead><tr><th>Teil</th><th>Stück</th><th>Min</th></tr></thead><tbody>` +
+            d.low_stock.map(x => `<tr><td>${x.name}<div class="muted">${x.barcode}</div></td><td class="err">${x.qty}</td><td>${x.min_qty}</td></tr>`).join('') +
+            `</tbody></table>`;
+        }
+      } catch (e) {
+        $('printers').innerHTML = `<p class="err">${e.message}</p>`;
+        $('labels').innerHTML = '';
+        $('low').innerHTML = '';
+      }
+    }
+
+    async function loadParts() {
+      const q = $('lager-q').value.trim();
+      $('lager-list').textContent = 'Lade…';
+      try {
+        const r = await fetch('/api/parts' + (q ? ('?q=' + encodeURIComponent(q)) : ''));
+        const d = await r.json();
+        if (!d.ok) throw new Error(d.error || 'Fehler');
+        const rows = d.parts || [];
+        if (!rows.length) {
+          $('lager-list').innerHTML = '<p class="muted">Keine Teile</p>';
+          return;
+        }
+        $('lager-list').innerHTML = `<table><thead><tr><th>Teil</th><th>Barcode</th><th>Stück</th></tr></thead><tbody>` +
+          rows.map(p => `<tr><td>${p.name}<div class="muted">${p.category || ''}</div></td><td>${p.barcode}</td><td class="${p.qty <= (p.min_qty||0) ? 'err' : ''}">${p.qty}</td></tr>`).join('') +
+          `</tbody></table>`;
+      } catch (e) {
+        $('lager-list').innerHTML = `<p class="err">${e.message}</p>`;
+      }
+    }
+
+    function toast(msg, ok) {
+      const el = $('scan-toast');
+      el.className = 'toast show ' + (ok ? 'ok' : 'err');
+      el.textContent = msg;
+    }
+    function packToast(msg, ok) {
+      const el = $('pack-toast');
+      el.className = 'toast show ' + (ok ? 'ok' : 'err');
+      el.textContent = msg;
+    }
+
+    async function doScan() {
+      const barcode = $('scan-barcode').value.trim();
+      if (!barcode) return;
+      const mode = (document.querySelector('input[name=mode]:checked') || {}).value || 'out';
+      const qty = Math.max(1, parseInt($('scan-qty').value || '1', 10));
+      $('scan-barcode').value = '';
+      try {
+        const r = await fetch('/api/scan', {
+          method: 'POST',
+          headers: {'Content-Type': 'application/json'},
+          body: JSON.stringify({ barcode, mode, qty })
+        });
+        const d = await r.json();
+        if (!d.ok) throw new Error(d.error || 'Scan fehlgeschlagen');
+        toast(`${mode === 'in' ? 'Eingang' : 'Ausgang'} ${d.booked}× ${d.name} → jetzt ${d.qty}`, true);
+      } catch (e) {
+        toast(e.message, false);
+      }
+      $('scan-barcode').focus();
+    }
+
+    function looksLikeOrder(code) {
+      const c = code.replace(/\s+/g,'').toUpperCase();
+      return /^(ORD|K\d+A|A-?)\d+/i.test(c) || /^K\d+A\d+$/i.test(c);
+    }
+
+    async function doPackScan() {
+      const code = $('pack-barcode').value.trim();
+      if (!code) return;
+      $('pack-barcode').value = '';
+      try {
+        if (versandPending && !looksLikeOrder(code)) {
+          const r = await fetch('/api/versand', {
+            method: 'POST',
+            headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify({ code, pending_id: versandPending })
+          });
+          const d = await r.json();
+          if (!d.ok) throw new Error(d.error || 'Versand fehlgeschlagen');
+          versandPending = null;
+          $('pack-hint').textContent = 'Bereit — Auftrag scannen';
+          packToast(d.message || 'Versendet', true);
+        } else if (looksLikeOrder(code)) {
+          // Erst Fertigung/Verpackt versuchen
+          let r = await fetch('/api/fertigung', {
+            method: 'POST',
+            headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify({ code })
+          });
+          let d = await r.json();
+          if (d.ok && d.step === 'packed') {
+            packToast(d.message || 'Verpackt — Etikett in Queue', true);
+            $('pack-hint').textContent = 'Jetzt Post-Strichcode scannen (oder Auftrag für Versand vorbereiten)';
+            // auch für Tracking vorbereiten
+            const v = await fetch('/api/versand', {
+              method: 'POST',
+              headers: {'Content-Type': 'application/json'},
+              body: JSON.stringify({ code })
+            });
+            const vd = await v.json();
+            if (vd.ok && vd.step === 'need_tracking') {
+              versandPending = vd.order_id;
+              $('pack-hint').textContent = `#${vd.order_id} ${vd.customer || ''} — jetzt Post-Strichcode scannen`;
+            }
+          } else if (d.ok) {
+            packToast(d.message || 'OK', true);
+            $('pack-hint').textContent = d.step === 'in_progress'
+              ? 'In Bearbeitung — Auftrag nochmal scannen = Verpackt + Etikett'
+              : 'Bereit — Auftrag scannen';
+          } else {
+            // Fallback Versand (Packzettel für Tracking)
+            r = await fetch('/api/versand', {
+              method: 'POST',
+              headers: {'Content-Type': 'application/json'},
+              body: JSON.stringify({ code })
+            });
+            d = await r.json();
+            if (!d.ok) throw new Error(d.error || 'Scan fehlgeschlagen');
+            if (d.step === 'need_tracking') {
+              versandPending = d.order_id;
+              $('pack-hint').textContent = `#${d.order_id} — jetzt Post-Strichcode scannen`;
+            }
+            packToast(d.message || 'OK', true);
+          }
+        } else {
+          throw new Error('Unbekannter Code — ORD/K…A… oder Post-Tracking erwartet');
+        }
+      } catch (e) {
+        packToast(e.message, false);
+      }
+      $('pack-barcode').focus();
+    }
+
+    $('scan-barcode').addEventListener('keydown', (ev) => {
+      if (ev.key === 'Enter') { ev.preventDefault(); doScan(); }
+    });
+    $('pack-barcode').addEventListener('keydown', (ev) => {
+      if (ev.key === 'Enter') { ev.preventDefault(); doPackScan(); }
+    });
+    $('lager-refresh').addEventListener('click', loadParts);
+    $('lager-q').addEventListener('keydown', (ev) => {
+      if (ev.key === 'Enter') loadParts();
+    });
+
+    loadStatus();
+    setInterval(() => {
+      if (!$('tab-dash').classList.contains('hidden')) loadStatus();
+    }, 8000);
+  </script>
+</body>
+</html>

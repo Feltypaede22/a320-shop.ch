@@ -1,0 +1,9 @@
+{% extends "admin_base.html" %}
+{% block title %}Canon Druck — Admin{% endblock %}
+{% block content %}
+<h2>Canon Druck</h2>
+<p style="color:var(--adm-muted);margin:0;">
+  Läuft automatisch im Hintergrund (SkyPanel-P1S).
+  {% if pending %} · Warteschlange: {{ pending }}{% endif %}
+</p>
+{% endblock %}
