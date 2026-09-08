@@ -1,22 +1,38 @@
 {
-  "version": "2026.08.23",
+  "version": "2026.09.08",
   "repo": "Feltypaede22/a320-shop.ch",
   "panels": [
     {
       "slug": "rmp",
-      "title": "RMP (Captain)",
+      "title": "Captain RMP",
       "panel_name": "RMP",
       "filename": "RMP.hex",
       "version": "2.0",
-      "description": "Radio Management Panel Captain — Pro Micro"
+      "description": "Radio Management Panel — Captain (CPT) — Pro Micro HEX"
+    },
+    {
+      "slug": "rmp-fo",
+      "title": "First Officer RMP",
+      "panel_name": "RMP-FO",
+      "filename": "RMP-FO.hex",
+      "version": "2.0",
+      "description": "Radio Management Panel — First Officer (FO) — Pro Micro HEX"
     },
     {
       "slug": "acp",
-      "title": "ACP",
+      "title": "Captain ACP",
       "panel_name": "ACP",
       "filename": "ACP.hex",
       "version": "2.0",
-      "description": "Audio Control Panel — Pro Micro"
+      "description": "Audio Control Panel — Captain (CPT) — Pro Micro HEX"
+    },
+    {
+      "slug": "acp-fo",
+      "title": "First Officer ACP",
+      "panel_name": "ACP-FO",
+      "filename": "ACP-FO.hex",
+      "version": "2.0",
+      "description": "Audio Control Panel — First Officer (FO) — Pro Micro HEX"
     },
     {
       "slug": "atc-tcas",
@@ -24,7 +40,7 @@
       "panel_name": "ATC-TCAS",
       "filename": "ATC-TCAS.hex",
       "version": "1.0",
-      "description": "ATC / TCAS Panel — Pro Micro"
+      "description": "ATC / TCAS Panel — Pro Micro HEX"
     },
     {
       "slug": "ped-wxr",
@@ -32,7 +48,7 @@
       "panel_name": "PED-WXR",
       "filename": "PED-WXR.hex",
       "version": "1.0",
-      "description": "Weather Radar Panel — Pro Micro"
+      "description": "Weather Radar Panel — Pro Micro HEX"
     },
     {
       "slug": "ped-ecam-sw",
@@ -40,7 +56,7 @@
       "panel_name": "PED-ECAM-SW",
       "filename": "PED-ECAM-SW.hex",
       "version": "1.0",
-      "description": "ECAM Switch Panel — Pro Micro"
+      "description": "ECAM Switch Panel — Pro Micro HEX"
     },
     {
       "slug": "mip-hyd-prs",
@@ -48,7 +64,7 @@
       "panel_name": "MIP-HYD-PRS",
       "filename": "MIP-HYD-PRS.hex",
       "version": "1.0",
-      "description": "MIP Accumulator / Hydraulic Pressure — Pro Micro"
+      "description": "MIP Accumulator / Hydraulic Pressure — Pro Micro HEX"
     },
     {
       "slug": "chrono",
@@ -56,7 +72,7 @@
       "panel_name": "Chrono",
       "filename": "Chrono.hex",
       "version": "1.0",
-      "description": "Chrono Display Panel — Pro Micro"
+      "description": "Chrono Display Panel — Pro Micro HEX"
     },
     {
       "slug": "hyd-fuel",

@@ -8,8 +8,15 @@ from app.models.mcdu import COLOR_CYAN, MCDU_COLS, MCDU_ROWS
 from app.services.mcdu_splash import DEFAULT_SPLASH_LINES
 
 DEFAULT_GITHUB_REPO = "Feltypaede22/a320-shop.ch"
-DEFAULT_UPDATE_REPO = "ibiza1993/SkyPanel-update"
+DEFAULT_UPDATE_REPO = "Feltypaede22/a320-shop.ch"
 DEFAULT_FW_APP_UPDATE_REPO = "Feltypaede22/a320-shop.ch"
+# Alte/tote Update-Repos — einmalig auf DEFAULT_UPDATE_REPO umbiegen.
+_DEAD_UPDATE_REPOS = frozenset(
+    {
+        "ibiza1993/skypanel-update",
+        "ibiza1993/SkyPanel-update",
+    }
+)
 FIRMWARE_PANELS_PREFIXES = ("firmware/panels", "panels")
 
 
@@ -725,7 +732,11 @@ class SettingsManager:
     def update_repo(self) -> str:
         value = self._settings.value("update/repo", DEFAULT_UPDATE_REPO)
         cleaned = str(value).strip() if value else DEFAULT_UPDATE_REPO
-        return cleaned or DEFAULT_UPDATE_REPO
+        cleaned = cleaned or DEFAULT_UPDATE_REPO
+        if cleaned.lower() in {r.lower() for r in _DEAD_UPDATE_REPOS}:
+            self.set_update_repo(DEFAULT_UPDATE_REPO)
+            return DEFAULT_UPDATE_REPO
+        return cleaned
 
     def set_update_repo(self, repo: str) -> None:
         text = str(repo or DEFAULT_UPDATE_REPO).strip().strip("/")

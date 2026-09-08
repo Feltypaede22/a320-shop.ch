@@ -68,10 +68,14 @@ def check_for_updates(settings: SettingsManager) -> UpdateInfo:
                 data,
                 channel=settings.fw_app_update_channel,
                 current=current,
+                asset_kind="firmware_app",
             )
             info.current_version = current
             if not info.version:
                 last_err = "empty"
+                continue
+            if ("tag_name" in data or "assets" in data) and not info.download_url:
+                last_err = "no_fw_asset"
                 continue
             settings.set_fw_app_update_last_check_ts(time.time())
             return info

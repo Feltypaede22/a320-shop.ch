@@ -1,0 +1,11 @@
+{
+  "stable": {
+    "version": "0.5.2",
+    "channel": "stable",
+    "mandatory": false,
+    "changelog": "SkyPanel 0.5.2 — Update-Quelle online (Feltypaede22/a320-shop.ch).",
+    "download_url": "",
+    "sha256": "",
+    "size": 0
+  }
+}

@@ -88,7 +88,7 @@ def _http_json(url: str, timeout: float = 12.0) -> dict:
     return data
 
 
-def _pick_asset(release: dict, channel: str) -> dict:
+def _pick_asset(release: dict, channel: str, *, kind: str = "main") -> dict:
     assets = release.get("assets") or []
     if not isinstance(assets, list):
         return {}
@@ -101,10 +101,15 @@ def _pick_asset(release: dict, channel: str) -> dict:
             continue
         if "setup" in name or "inno" in name:
             continue
+        is_fw_app = "firmware" in name and "updater" in name
+        if kind == "main" and is_fw_app:
+            continue
+        if kind == "firmware_app" and not is_fw_app:
+            continue
         score = 0
         if "skypanel" in name:
             score += 3
-        if "firmware" in name and "updater" in name:
+        if is_fw_app:
             score += 4
         if channel == "beta" and "beta" in name:
             score += 3
@@ -117,10 +122,16 @@ def _pick_asset(release: dict, channel: str) -> dict:
     return scored[0][1]
 
 
-def _normalize_manifest(data: dict, *, channel: str, current: str) -> UpdateInfo:
+def _normalize_manifest(
+    data: dict,
+    *,
+    channel: str,
+    current: str,
+    asset_kind: str = "main",
+) -> UpdateInfo:
     if "tag_name" in data or "assets" in data:
         tag = str(data.get("tag_name") or data.get("name") or "").lstrip("vV")
-        asset = _pick_asset(data, channel)
+        asset = _pick_asset(data, channel, kind=asset_kind)
         body = str(data.get("body") or "")
         breaking = bool(data.get("breaking"))
         mandatory = bool(data.get("mandatory") or breaking)
@@ -180,18 +191,19 @@ def is_ignored(settings: SettingsManager, info: UpdateInfo) -> bool:
 
 def _load_local_manifest(channel: str) -> UpdateInfo | None:
     current = app_version()
-    path = runtime_root() / "updates" / "latest.json"
-    try:
-        if not path.is_file():
-            return None
-        data = json.loads(path.read_text(encoding="utf-8"))
-        if not isinstance(data, dict):
-            return None
-        info = _normalize_manifest(data, channel=channel, current=current)
-        if info.version:
-            return info
-    except Exception:
-        return None
+    for root in (runtime_root(), bundle_root()):
+        path = root / "updates" / "latest.json"
+        try:
+            if not path.is_file():
+                continue
+            data = json.loads(path.read_text(encoding="utf-8"))
+            if not isinstance(data, dict):
+                continue
+            info = _normalize_manifest(data, channel=channel, current=current)
+            if info.version:
+                return info
+        except Exception:
+            continue
     return None
 
 
@@ -214,9 +226,18 @@ def check_for_updates(settings: SettingsManager) -> UpdateInfo:
                     data = {}
             else:
                 data = _http_json(url)
-            info = _normalize_manifest(data, channel=settings.update_channel, current=current)
+            info = _normalize_manifest(
+                data,
+                channel=settings.update_channel,
+                current=current,
+                asset_kind="main",
+            )
             if not info.version:
                 last_err = "empty"
+                continue
+            # Release ohne SkyPanel-ZIP (nur Firmware-Updater) → weiterprobieren.
+            if ("tag_name" in data or "assets" in data) and not info.download_url:
+                last_err = "no_main_asset"
                 continue
             settings.set_update_last_check_ts(time.time())
             return info

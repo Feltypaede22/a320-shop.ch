@@ -102,13 +102,24 @@ class FirmwareUpdater:
             raise ValueError("Invalid GitHub repository")
 
         owner, name = parsed
+        # Panel-HEX liegen im Repo-Tree (firmware/manifest.json), nicht in
+        # App-Releases (SkyPanelFirmwareUpdater_*.zip). Zuerst Manifest/Snapshot.
+        try:
+            snapshot = self._fetch_repo_firmware_snapshot(owner, name)
+            if snapshot.assets:
+                return snapshot
+        except Exception:
+            snapshot = None
+
         url = f"https://api.github.com/repos/{owner}/{name}/releases/latest"
         try:
             payload = self._http_get_json(url, not_found_message="No GitHub release found")
         except ValueError as exc:
+            if snapshot is not None:
+                return snapshot
             if "No GitHub release found" not in str(exc):
                 return self._fetch_git_repo_snapshot(owner, name)
-            return self._fetch_repo_firmware_snapshot(owner, name)
+            raise
 
         tag = str(payload.get("tag_name") or payload.get("name") or "unknown")
         release_name = str(payload.get("name") or tag)
@@ -118,8 +129,14 @@ class FirmwareUpdater:
         for asset in payload.get("assets") or []:
             asset_name = str(asset.get("name") or "").strip()
             download_url = str(asset.get("browser_download_url") or "").strip()
-            if asset_name and download_url:
+            # Nur echte Panel-Firmware aus Release-Assets (nicht App-ZIPs).
+            if asset_name and download_url and asset_name.lower().endswith(".hex"):
                 assets[asset_name] = download_url
+
+        if not assets:
+            if snapshot is not None:
+                return snapshot
+            raise ValueError("No panel firmware found on GitHub")
 
         return FirmwareReleaseInfo(
             tag=tag,
